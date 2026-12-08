@@ -591,14 +591,30 @@ async function restaurarBackupArquivo(input){
    return;
   }
 
-  for(const encomenda of backup.encomendas){
-   await atualizarRegistro(encomenda);
-  }
+  const atuais=await todas();
+let adicionadas=0;
+let ignoradas=0;
+
+for(const encomenda of backup.encomendas){
+
+ const existe=atuais.some(d=>d.id===encomenda.id);
+
+ if(!existe){
+  await salvarRegistro(encomenda);
+  adicionadas++;
+ }else{
+  ignoradas++;
+ }
+
+}
 
   await atualizar();
 
-  alert("Backup restaurado com sucesso!");
-
+  alert(
+ "Backup restaurado!\n"+
+ "Novas encomendas: "+adicionadas+
+ "\nJá existentes: "+ignoradas
+);
  }catch(erro){
 
   alert("Erro ao restaurar backup.");
