@@ -338,7 +338,42 @@ async function guardarComprovante(id,input){
   console.error(erro);
  }
 }
+async function compartilharFoto(id){
+ try{
+  const dados=await todas();
+  const encomenda=dados.find(d=>d.id===Number(id));
 
+  if(!encomenda || !encomenda.comprovanteEntrega){
+   alert("Comprovante não encontrado.");
+   return;
+  }
+
+  const resposta=await fetch(encomenda.comprovanteEntrega);
+  const blob=await resposta.blob();
+
+  const arquivo=new File(
+   [blob],
+   "comprovante-entrega.jpg",
+   {type:"image/jpeg"}
+  );
+
+  if(navigator.canShare && navigator.canShare({files:[arquivo]})){
+   await navigator.share({
+    files:[arquivo],
+    title:"Comprovante de entrega",
+    text:"Cliente: "+encomenda.nome+
+     " - Data: "+new Date(encomenda.dataComprovante).toLocaleString("pt-BR")
+   });
+  }else{
+   alert("Compartilhamento de foto não disponível neste navegador.");
+  }
+
+ }catch(erro){
+  alert("Não foi possível compartilhar a foto.");
+  console.error(erro);
+ }
+}
+  
 async function alterarStatus(id,status){
  try{
   const dados=await todas();
@@ -532,6 +567,9 @@ ${d.comprovanteEntrega ? `
   <button onclick="alterarStatus(${d.id},'entregue')">✅ Marcar entregue</button>
   <button onclick="alterarStatus(${d.id},'nao_entregue')">❌ Não entregue</button>
   <button onclick="alterarStatus(${d.id},'pendente')">🟠 Voltar para pendente</button>
+ <button onclick="compartilharFoto(${d.id})">
+ 📸 Compartilhar foto do comprovante
+</button>
  </div>
  
   
