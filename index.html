@@ -453,8 +453,11 @@ const arquivo=new File(
  }
 }
   
+
 async function alterarStatus(id,status){
+
  try{
+
   const dados=await todas();
   const encomenda=dados.find(d=>d.id===Number(id));
 
@@ -469,40 +472,45 @@ async function alterarStatus(id,status){
   await atualizar();
 
   alert("Status atualizado com sucesso!");
+
+  if(status==="entregue"){
+
+   const restantes=await todas();
+
+   const pendentes=restantes.filter(d=>
+    !d.status || d.status==="pendente"
+   );
+
+   if(pendentes.length>0){
+
+    if(confirm(
+     "Entrega concluída!\n\n"+
+     "Existem "+pendentes.length+
+     " encomenda(s) pendente(s).\n\n"+
+     "Deseja ir para a próxima entrega?"
+    )){
+
+     await irParaProximaEntrega();
+
+    }
+
+   }else{
+
+    alert("Parabéns! Todas as entregas foram concluídas!");
+
+   }
+
+  }
+
  }catch(erro){
+
   console.error(erro);
   alert("Não foi possível atualizar o status.");
+
  }
+
 }
 
-  
-function abrir(tela){
- document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
- document.getElementById(tela).classList.remove("hidden");
- atualizar();
-}
-
-
-function fotoPreview(input,preview){
- document.getElementById(input).addEventListener("change",e=>{
-  const arquivo=e.target.files[0];
-  if(!arquivo)return;
-
-  const img=document.getElementById(preview);
-  const reader=new FileReader();
-
-  reader.onload=function(){
-   img.src=reader.result;
-   img.classList.remove("hidden");
-
-   if(input==="fachada"){
-    window.fotoCasaAtual=reader.result;
-   }
-  };
-
-  reader.readAsDataURL(arquivo);
- });
-}
 
 fotoPreview("etiqueta","prevEtiqueta");
 fotoPreview("fachada","prevFachada");
