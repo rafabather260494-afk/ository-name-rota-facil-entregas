@@ -466,6 +466,10 @@ async function verEndereco(id){
   <h2>Detalhes do cliente</h2>
   <h3>${seguro(d.nome)}</h3>
   <p>Telefone: ${seguro(d.telefone||"Não informado")}</p>
+  ${d.telefone ? `
+<a href="https://wa.me/55${String(d.telefone).replace(/\D/g,'')}" target="_blank">
+<button>🟢 Conversar pelo WhatsApp</button>
+</a>` : ""}
   <p>Rua: ${seguro(d.rua||"Não informada")}, ${seguro(d.numero||"")}</p>
   <p>Complemento: ${seguro(d.complemento||"Não informado")}</p>
   <p>Bairro: ${seguro(d.bairro||"Não informado")}</p>
