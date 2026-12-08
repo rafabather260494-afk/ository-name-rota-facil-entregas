@@ -350,7 +350,7 @@ async function compartilharFoto(id){
 
   const resposta=await fetch(encomenda.comprovanteEntrega);
   const blob=await resposta.blob();
-
+alert("Tipo: "+blob.type+" | Tamanho: "+blob.size+" bytes");
   const tipo=blob.type || "image/jpeg";
 
 const extensao=tipo.includes("png")?"png":
