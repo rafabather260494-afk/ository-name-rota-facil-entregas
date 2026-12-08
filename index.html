@@ -1273,6 +1273,35 @@ abrirBanco().then(atualizar).catch(()=>{
  alert("Erro ao iniciar o banco de dados. Abra o arquivo novamente pelo navegador.");
 });
 </script>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCv3UYAU1cr7eiaMhtQYC_8aeCIwGFGq7A",
+ authDomain: "rota-facil-entregas-d9ab3.firebaseapp.com",
+ projectId: "rota-facil-entregas-d9ab3",
+ storageBucket: "rota-facil-entregas-d9ab3.firebasestorage.app",
+ messagingSenderId: "461931720291",
+ appId: "1:461931720291:web:01dee69002b879de6e5256"
+};
+
+const appFirebase = initializeApp(firebaseConfig);
+const auth = getAuth(appFirebase);
+
+window.firebaseAuth = auth;
+window.firebaseCadastro = createUserWithEmailAndPassword;
+window.firebaseLogin = signInWithEmailAndPassword;
+window.firebaseObservador = onAuthStateChanged;
+window.firebaseSair = signOut;
+</script>
 
 </body>
 </html>
