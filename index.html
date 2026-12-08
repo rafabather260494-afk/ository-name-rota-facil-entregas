@@ -471,7 +471,12 @@ async function verEndereco(id){
   <p>Bairro: ${seguro(d.bairro||"Não informado")}</p>
   <p>Cidade: ${seguro(d.cidade||"Não informada")}</p>
   <p>CEP: ${seguro(d.cep||"Não informado")}</p>
-  <p>GPS: ${d.latitude||"Não registrado"}, ${d.longitude||"Não registrado"}</p>
+  <p>Latitude: ${d.latitude||"Não registrada"}</p>
+  <p>Longitude: ${d.longitude||"Não registrada"}</p>
+${d.latitude && d.longitude ? `
+<a href="https://www.google.com/maps?q=${d.latitude},${d.longitude}" target="_blank">
+<button>🗺️ Abrir localização no Google Maps</button>
+</a>` : "<p>Localização GPS ainda não registrada.</p>"}
   <button onclick="navegar(${d.id})">🗺️ Abrir no mapa</button>
   <button onclick="document.getElementById('detalhesCliente').style.display='none'">Voltar</button>
  </div>`;
