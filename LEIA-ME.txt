@@ -1,0 +1,25 @@
+ROTA FÁCIL – ENTREGAS | Arquivos PWA
+
+Envie estes cinco arquivos para a mesma pasta do index.html no repositório GitHub:
+- manifest.json
+- service-worker.js
+- icon-192.png
+- icon-512.png
+
+Depois, no index.html:
+1) Antes de </head>, adicione:
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#101d35">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+2) Antes de </body>, adicione:
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((erro) => console.error("Falha ao registrar o app:", erro));
+  });
+}
+</script>
+
+Importante: mantenha o caminho relativo ./ porque o site está publicado em um subdiretório do GitHub Pages.
