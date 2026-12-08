@@ -32,6 +32,17 @@ small{color:#718096}
 .record{border-bottom:1px solid #e5eaf0;padding:12px 0}
 footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 </style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#101d35">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((erro) => console.error("Falha ao registrar o app:", erro));
+  });
+}
+</script>
 </head>
 
 <body>
