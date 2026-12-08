@@ -44,31 +44,55 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 
 <main>
 
+
 <section id="home">
 <h2>Olá, entregador!</h2>
 <p>Organize suas encomendas e encontre seus destinos.</p>
 
+<h3>📊 Painel de entregas</h3>
+
 <div class="grid">
-<div class="card">
-<strong id="total">0</strong>
-<p><small>Encomendas cadastradas</small></p>
-</div>
-<div class="card">
-<strong id="clientes">0</strong>
-<p><small>Clientes registrados</small></p>
-</div>
+ <div class="card">
+  <strong id="total">0</strong>
+  <p><small>Total de encomendas</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="clientes">0</strong>
+  <p><small>Clientes registrados</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="pendentes">0</strong>
+  <p><small>🟠 Pendentes</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="entregues">0</strong>
+  <p><small>🟢 Entregues</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="naoEntregues">0</strong>
+  <p><small>🔴 Não entregues</small></p>
+ </div>
 </div>
 
 <h3>Central de entregas</h3>
+
 <div class="grid">
-<button class="menuitem" onclick="abrir('cadastro')"><span>📦</span>Nova encomenda</button>
-<button class="menuitem" onclick="abrir('lista')"><span>👥</span>Clientes salvos</button>
-<button class="menuitem" onclick="abrir('bairros')"><span>🏘️</span>Separar bairros</button>
-<button class="menuitem" onclick="abrir('historico')"><span>📋</span>Histórico</button>
-<button class="menuitem" onclick="abrir('mapa')"><span>🗺️</span>Mapa de entregas</button>
-<button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
+ <button class="menuitem" onclick="abrir('cadastro')"><span>📦</span>Nova encomenda</button>
+ <button class="menuitem" onclick="abrir('lista')"><span>👥</span>Clientes salvos</button>
+ <button class="menuitem" onclick="abrir('bairros')"><span>🏘️</span>Separar bairros</button>
+ <button class="menuitem" onclick="abrir('historico')"><span>📋</span>Histórico</button>
+  <button class="menuitem" onclick="abrir('relatorio')">
+<span>📊</span>Relatórios
+</button>
+ <button class="menuitem" onclick="abrir('mapa')"><span>🗺️</span>Mapa de entregas</button>
+ <button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
 </div>
 </section>
+
 
 <section id="cadastro" class="hidden">
 <button class="secondary" onclick="abrir('home')">← Voltar</button>
@@ -165,6 +189,18 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <div id="historicoLista" class="card"></div>
 </section>
 
+<section id="relatorio" class="hidden">
+ <button class="secondary" onclick="abrir('home')">← Voltar</button>
+
+ <h2>📊 Relatório de entregas</h2>
+
+ <div id="relatorioLista" class="card">
+  Carregando relatório...
+ </div>
+
+ <button onclick="window.print()">🖨️ Imprimir relatório / Salvar PDF</button>
+</section>
+
 <section id="mapa" class="hidden">
 <button class="secondary" onclick="abrir('home')">← Voltar</button>
 <h2>🗺️ Mapa de entregas</h2>
@@ -249,19 +285,108 @@ function salvarRegistro(dados){
  });
 }
 
+function atualizarRegistro(dados){
+ return new Promise((resolve,reject)=>{
+  const tx=banco.transaction("encomendas","readwrite");
+  const req=tx.objectStore("encomendas").put(dados);
+
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+async function guardarComprovante(id,input){
+ const arquivo=input.files[0];
+
+ if(!arquivo)return;
+
+ if(!arquivo.type.startsWith("image/")){
+  alert("Selecione uma imagem.");
+  return;
+ }
+
+ try{
+  const dados=await todas();
+  const encomenda=dados.find(d=>d.id===Number(id));
+
+  if(!encomenda){
+   alert("Encomenda não encontrada.");
+   return;
+  }
+
+  const reader=new FileReader();
+
+  reader.onload=async()=>{
+   try{
+    encomenda.comprovanteEntrega=reader.result;
+    encomenda.dataComprovante=new Date().toISOString();
+
+    await atualizarRegistro(encomenda);
+    await atualizar();
+
+    alert("Comprovante salvo com sucesso!");
+   }catch(erro){
+    alert("Erro ao salvar o comprovante.");
+    console.error(erro);
+   }
+  };
+
+  reader.readAsDataURL(arquivo);
+
+ }catch(erro){
+  alert("Não foi possível localizar a encomenda.");
+  console.error(erro);
+ }
+}
+
+async function alterarStatus(id,status){
+ try{
+  const dados=await todas();
+  const encomenda=dados.find(d=>d.id===Number(id));
+
+  if(!encomenda){
+   alert("Encomenda não encontrada.");
+   return;
+  }
+
+  encomenda.status=status;
+
+  await atualizarRegistro(encomenda);
+  await atualizar();
+
+  alert("Status atualizado com sucesso!");
+ }catch(erro){
+  console.error(erro);
+  alert("Não foi possível atualizar o status.");
+ }
+}
+
+  
 function abrir(tela){
  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
  document.getElementById(tela).classList.remove("hidden");
  atualizar();
 }
 
+
 function fotoPreview(input,preview){
  document.getElementById(input).addEventListener("change",e=>{
   const arquivo=e.target.files[0];
   if(!arquivo)return;
+
   const img=document.getElementById(preview);
-  img.src=URL.createObjectURL(arquivo);
-  img.classList.remove("hidden");
+  const reader=new FileReader();
+
+  reader.onload=function(){
+   img.src=reader.result;
+   img.classList.remove("hidden");
+
+   if(input==="fachada"){
+    window.fotoCasaAtual=reader.result;
+   }
+  };
+
+  reader.readAsDataURL(arquivo);
  });
 }
 
@@ -305,12 +430,15 @@ async function salvar(){
      etiqueta: document.getElementById("etiqueta").files[0] || null,
      fotoCasa: window.fotoCasaAtual || "",
      
+     
      data: new Date().toISOString()
    };
 
    await salvarRegistro(dados);
 
-   alert("Encomenda salva com sucesso!");
+window.fotoCasaAtual = "";
+
+alert("Encomenda salva com sucesso!");
 
    document.querySelector("#cadastro .card")
      .querySelectorAll("input,textarea")
@@ -319,6 +447,9 @@ async function salvar(){
    document.getElementById("prevEtiqueta").classList.add("hidden");
    document.getElementById("prevFachada").classList.add("hidden");
 
+   document.getElementById("etiqueta").value = "";
+document.getElementById("fachada").value = "";
+   
    latitudeEntrega = null;
    longitudeEntrega = null;
 
@@ -346,6 +477,15 @@ async function atualizar(){
  const nomes=[...new Set(dados.map(d=>d.nome.toLowerCase()))];
  document.getElementById("clientes").textContent=nomes.length;
 
+document.getElementById("pendentes").textContent=
+ dados.filter(d=>!d.status || d.status==="pendente").length;
+
+document.getElementById("entregues").textContent=
+ dados.filter(d=>d.status==="entregue").length;
+
+document.getElementById("naoEntregues").textContent=
+ dados.filter(d=>d.status==="nao_entregue").length;
+
  const clientes={};
  dados.forEach(d=>clientes[d.nome]=d);
 
@@ -367,14 +507,98 @@ async function atualizar(){
  <div class="record"><strong>${seguro(b)}</strong><p>${n} encomenda(s)</p></div>
  `).join("")||"Nenhum bairro cadastrado.";
 
- document.getElementById("historicoLista").innerHTML=
+ 
+document.getElementById("historicoLista").innerHTML=
  dados.slice().reverse().map(d=>`
  <div class="record">
- <strong>${seguro(d.nome)}</strong>
- <p>${seguro(d.produto||"Encomenda")}</p>
- <small>${seguro(d.plataforma)} • ${new Date(d.data).toLocaleDateString("pt-BR")}</small>
- </div>`).join("")||"Nenhuma encomenda registrada.";
+  <strong>${seguro(d.nome)}</strong>
+  <p>${seguro(d.produto||"Encomenda")}</p>
+  <small>${seguro(d.plataforma||"")} • ${new Date(d.data).toLocaleDateString("pt-BR")}</small>
+
+  <p>Status: <strong>${d.status==="entregue"?"🟢 Entregue":d.status==="nao_entregue"?"🔴 Não entregue":"🟠 Pendente"}</strong></p>
+${d.comprovanteEntrega ? `
+ <div>
+  <p>📸 Comprovante de entrega:</p>
+  <img src="${d.comprovanteEntrega}"
+   style="width:100%;max-width:300px;border-radius:12px;">
+  <p>Data: ${new Date(d.dataComprovante).toLocaleString("pt-BR")}</p>
+  <a
+ href="https://wa.me/?text=${encodeURIComponent('Comprovante de entrega - Cliente: '+d.nome+' - Data: '+new Date(d.dataComprovante).toLocaleString('pt-BR'))}"
+ target="_blank">
+ <button>📲 Compartilhar pelo WhatsApp</button>
+</a>
+ </div>
+` : ""}
+  <button onclick="alterarStatus(${d.id},'entregue')">✅ Marcar entregue</button>
+  <button onclick="alterarStatus(${d.id},'nao_entregue')">❌ Não entregue</button>
+  <button onclick="alterarStatus(${d.id},'pendente')">🟠 Voltar para pendente</button>
+ </div>
+ 
+  
+  ${d.status==="entregue" ? `
+ <p>📸 Foto do comprovante de entrega:</p>
+ <input
+  type="file"
+  accept="image/*"
+  capture="environment"
+  onchange="guardarComprovante(${d.id},this)"
+ >
+` : ""}
+
+ `).join("")||"Nenhuma encomenda registrada.";  atualizarRelatorio(dados); }
+  
+
+function atualizarRelatorio(dados){
+
+ const total=dados.length;
+
+ const entregues=dados.filter(d=>d.status==="entregue").length;
+
+ const naoEntregues=dados.filter(d=>d.status==="nao_entregue").length;
+
+ const pendentes=total-entregues-naoEntregues;
+
+ const dias={};
+
+ dados.forEach(d=>{
+  const dia=new Date(d.data).toLocaleDateString("pt-BR");
+
+  if(!dias[dia]){
+   dias[dia]={total:0,entregues:0,pendentes:0,naoEntregues:0};
+  }
+
+  dias[dia].total++;
+
+  if(d.status==="entregue"){
+   dias[dia].entregues++;
+  }else if(d.status==="nao_entregue"){
+   dias[dia].naoEntregues++;
+  }else{
+   dias[dia].pendentes++;
+  }
+ });
+
+ document.getElementById("relatorioLista").innerHTML=`
+  <h3>Resumo geral</h3>
+  <p>📦 Total: ${total}</p>
+  <p>🟢 Entregues: ${entregues}</p>
+  <p>🟠 Pendentes: ${pendentes}</p>
+  <p>🔴 Não entregues: ${naoEntregues}</p>
+
+  <h3>Relatório por dia</h3>
+
+  ${Object.entries(dias).map(([dia,r])=>`
+   <div class="record">
+    <strong>${dia}</strong>
+    <p>Total: ${r.total}</p>
+    <p>🟢 Entregues: ${r.entregues}</p>
+    <p>🟠 Pendentes: ${r.pendentes}</p>
+    <p>🔴 Não entregues: ${r.naoEntregues}</p>
+   </div>
+  `).join("")||"Nenhuma encomenda registrada."}
+ `;
 }
+
 
   
 async function registrarLocal(id){
