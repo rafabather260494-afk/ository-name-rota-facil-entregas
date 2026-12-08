@@ -242,6 +242,31 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <script>
 const DB = "RotaFacilDB";
 let banco;
+  function abrirBanco(){
+ return new Promise((resolve,reject)=>{
+  const pedido=indexedDB.open(DB,1);
+
+  pedido.onupgradeneeded=function(){
+   const db=pedido.result;
+
+   if(!db.objectStoreNames.contains("encomendas")){
+    db.createObjectStore("encomendas",{
+     keyPath:"id",
+     autoIncrement:true
+    });
+   }
+  };
+
+  pedido.onsuccess=function(){
+   banco=pedido.result;
+   resolve(banco);
+  };
+
+  pedido.onerror=function(){
+   reject(pedido.error);
+  };
+ });
+}
   let clienteEditando = null;
 
 let latitudeEntrega = null;
@@ -1244,8 +1269,7 @@ async function lerEtiqueta(){
    alert("Não foi possível ler a etiqueta. Tente outra foto.");
  }
 }
-
-iniciarBanco().then(atualizar).catch(()=>{
+abrirBanco().then(atualizar).catch(()=>{
  alert("Erro ao iniciar o banco de dados. Abra o arquivo novamente pelo navegador.");
 });
 </script>
