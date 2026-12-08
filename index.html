@@ -48,7 +48,27 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 <section id="home">
 <h2>Olá, entregador!</h2>
 <p>Organize suas encomendas e encontre seus destinos.</p>
+<hr>
 
+<h3>💾 Segurança dos dados</h3>
+
+<button onclick="fazerBackup()">
+💾 Fazer backup das encomendas
+</button>
+
+<br><br>
+
+<button onclick="restaurarBackup()">
+📥 Restaurar backup
+</button>
+
+<input
+ type="file"
+ id="arquivoBackup"
+ accept=".json"
+ style="display:none"
+ onchange="restaurarBackupArquivo(this)"
+>
 <h3>📊 Painel de entregas</h3>
 
 <div class="grid">
@@ -350,7 +370,7 @@ async function compartilharFoto(id){
 
   const resposta=await fetch(encomenda.comprovanteEntrega);
   const blob=await resposta.blob();
-alert("Tipo: "+blob.type+" | Tamanho: "+blob.size+" bytes");
+
   const tipo=blob.type || "image/jpeg";
 
 const extensao=tipo.includes("png")?"png":
@@ -505,6 +525,88 @@ document.getElementById("fachada").value = "";
  }finally{
 
    botao.disabled = false;
+
+ }
+}
+  async function fazerBackup(){
+
+ try{
+
+  const dados=await todas();
+
+  const backup={
+   aplicativo:"ROTA FÁCIL - ENTREGAS",
+   data:new Date().toISOString(),
+   encomendas:dados
+  };
+
+  const arquivo=new Blob(
+   [JSON.stringify(backup,null,2)],
+   {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(arquivo);
+
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="backup-rota-facil.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+
+  alert("Backup criado com sucesso!");
+
+ }catch(erro){
+
+  alert("Erro ao criar backup.");
+  console.error(erro);
+
+ }
+
+}
+  function restaurarBackup(){
+ document.getElementById("arquivoBackup").click();
+}
+
+async function restaurarBackupArquivo(input){
+
+ try{
+
+  const arquivo=input.files[0];
+
+  if(!arquivo)return;
+
+  const texto=await arquivo.text();
+  const backup=JSON.parse(texto);
+
+  if(
+   backup.aplicativo!=="ROTA FÁCIL - ENTREGAS" ||
+   !Array.isArray(backup.encomendas)
+  ){
+   alert("Arquivo de backup inválido.");
+   return;
+  }
+
+  if(!confirm("Deseja restaurar "+backup.encomendas.length+" encomendas?")){
+   return;
+  }
+
+  for(const encomenda of backup.encomendas){
+   await atualizarRegistro(encomenda);
+  }
+
+  await atualizar();
+
+  alert("Backup restaurado com sucesso!");
+
+ }catch(erro){
+
+  alert("Erro ao restaurar backup.");
+  console.error(erro);
+
+ }finally{
+
+  input.value="";
 
  }
 }
