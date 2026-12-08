@@ -464,6 +464,10 @@ async function verEndereco(id){
  tela.innerHTML=`
  <div class="record">
   <h2>Detalhes do cliente</h2>
+  ${d.fotoCasa ? `
+<img src="${d.fotoCasa}" alt="Foto da fachada"
+style="width:100%;max-width:400px;border-radius:12px;margin:10px 0;">
+` : "<p>📷 Nenhuma foto da fachada cadastrada.</p>"}
   <h3>${seguro(d.nome)}</h3>
   <p>Telefone: ${seguro(d.telefone||"Não informado")}</p>
   ${d.telefone ? `
