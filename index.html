@@ -351,12 +351,16 @@ async function compartilharFoto(id){
   const resposta=await fetch(encomenda.comprovanteEntrega);
   const blob=await resposta.blob();
 
-  const arquivo=new File(
-   [blob],
-   "comprovante-entrega.jpg",
-   {type:"image/jpeg"}
-  );
+  const tipo=blob.type || "image/jpeg";
 
+const extensao=tipo.includes("png")?"png":
+               tipo.includes("webp")?"webp":"jpg";
+
+const arquivo=new File(
+ [blob],
+ "comprovante-entrega."+extensao,
+ {type:tipo}
+);
   if(navigator.canShare && navigator.canShare({files:[arquivo]})){
    await navigator.share({
     files:[arquivo],
