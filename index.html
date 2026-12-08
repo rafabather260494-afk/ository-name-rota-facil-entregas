@@ -354,6 +354,7 @@ async function atualizar(){
  <strong>${seguro(d.nome)}</strong>
  <p>${seguro(d.rua)}, ${seguro(d.numero)} - ${seguro(d.bairro)}</p>
  <button onclick="navegar(${d.id})">📍 Abrir no mapa</button>
+ <button onclick="verEndereco(${d.id})">👁️ Ver endereço</button>
  </div>`).join("")||"Nenhum cliente cadastrado.";
 
  const bairros={};
@@ -372,6 +373,98 @@ async function atualizar(){
  <p>${seguro(d.produto||"Encomenda")}</p>
  <small>${seguro(d.plataforma)} • ${new Date(d.data).toLocaleDateString("pt-BR")}</small>
  </div>`).join("")||"Nenhuma encomenda registrada.";
+}
+
+  
+async function registrarLocal(id){
+ if(!navigator.geolocation){
+  alert("GPS não disponível neste aparelho.");
+  return;
+ }
+
+ alert("Aguardando localização GPS...");
+
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{
+   const latitude=pos.coords.latitude;
+   const longitude=pos.coords.longitude;
+
+   const dados=await todas();
+   const atualizado=dados.find(d=>d.id===id);
+
+   if(!atualizado){
+    alert("Cadastro não encontrado.");
+    return;
+   }
+
+   atualizado.latitude=latitude;
+   atualizado.longitude=longitude;
+   atualizado.localRegistradoEm=new Date().toISOString();
+
+   try{
+    const resposta=await fetch(
+     `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1&accept-language=pt-BR`
+    );
+
+    if(resposta.ok){
+     const endereco=await resposta.json();
+     const a=endereco.address||{};
+
+     atualizado.rua=a.road||a.pedestrian||atualizado.rua||"";
+     atualizado.numero=a.house_number||atualizado.numero||"";
+     atualizado.bairro=a.suburb||a.neighbourhood||a.city_district||atualizado.bairro||"";
+     atualizado.cidade=a.city||a.town||a.village||atualizado.cidade||"";
+     atualizado.cep=a.postcode||atualizado.cep||"";
+    }
+   }catch(e){
+    console.log("Não foi possível converter o GPS em endereço.",e);
+   }
+
+   const tx=banco.transaction("encomendas","readwrite");
+   tx.objectStore("encomendas").put(atualizado);
+
+   tx.oncomplete=()=>{
+    atualizar();
+    alert("Localização GPS e endereço salvos!");
+   };
+
+   tx.onerror=()=>{
+    alert("Erro ao salvar a localização.");
+   };
+
+  }catch(e){
+   alert("Erro ao registrar localização.");
+   console.log(e);
+  }
+ },
+ erro=>{
+  alert("Não foi possível obter o GPS. Verifique a permissão de localização.");
+ },
+ {enableHighAccuracy:true,timeout:20000,maximumAge:0}
+ );
+}
+
+async function verEndereco(id){
+ const dados=await todas();
+ const d=dados.find(item=>item.id===id);
+
+ if(!d){
+  alert("Cliente não encontrado.");
+  return;
+ }
+
+ alert(
+  "ENDEREÇO DO CLIENTE\n\n"+
+  "Nome: "+(d.nome||"Não informado")+"\n"+
+  "Rua: "+(d.rua||"Não informada")+"\n"+
+  "Número: "+(d.numero||"Não informado")+"\n"+
+  "Complemento: "+(d.complemento||"Não informado")+"\n"+
+  "Bairro: "+(d.bairro||"Não informado")+"\n"+
+  "Cidade: "+(d.cidade||"Não informada")+"\n"+
+  "CEP: "+(d.cep||"Não informado")+"\n\n"+
+  "Latitude: "+(d.latitude||"Não registrada")+"\n"+
+  "Longitude: "+(d.longitude||"Não registrada")
+ );
 }
 
 function seguro(v){
