@@ -638,7 +638,7 @@ document.getElementById("fachada").value = "";
  }catch(erro){
 
    console.error(erro);
-   alert("Erro ao salvar encomenda. Tente novamente.");
+   alert("ERRO: " + erro.name + " - " + erro.message);
 
  }finally{
 
