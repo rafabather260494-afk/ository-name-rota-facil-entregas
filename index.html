@@ -247,50 +247,99 @@ let banco;
 let latitudeEntrega = null;
 let longitudeEntrega = null;
 
+
 function capturarGPS(){
 
  if(!navigator.geolocation){
-   alert("GPS não disponível neste navegador.");
-   return;
+  alert("GPS não disponível.");
+  return;
  }
 
- document.getElementById("statusGPS").textContent =
-   "Buscando localização...";
+ latitudeEntrega=null;
+ longitudeEntrega=null;
 
- navigator.geolocation.getCurrentPosition(
-   position => {
-     latitudeEntrega = position.coords.latitude;
-     longitudeEntrega = position.coords.longitude;
+ const status=document.getElementById("statusGPS");
 
-     document.getElementById("statusGPS").textContent =
-       "Localização registrada com sucesso! 📍";
+ status.textContent="Buscando GPS em tempo real...";
 
-     alert("GPS da casa registrado!");
-   },
-   erro => {
-     document.getElementById("statusGPS").textContent =
-       "Não foi possível obter a localização.";
+ let melhor=null;
+ let finalizado=false;
 
-     alert("Autorize a localização e tente novamente. Verifique também se o site está aberto em uma conexão segura HTTPS.");
-   },
-   {
-     enableHighAccuracy: true,
-     timeout: 20000,
-     maximumAge: 0
+ const watchId=navigator.geolocation.watchPosition(
+  position=>{
+
+   const precisao=position.coords.accuracy;
+
+   if(!melhor || precisao<melhor.accuracy){
+    melhor={
+     latitude:position.coords.latitude,
+     longitude:position.coords.longitude,
+     accuracy:precisao
+    };
    }
- );
-}
 
-function iniciarBanco(){
- return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(DB,1);
-  req.onupgradeneeded=()=>{
-   const b=req.result;
-   b.createObjectStore("encomendas",{keyPath:"id",autoIncrement:true});
-  };
-  req.onsuccess=()=>{banco=req.result;resolve()};
-  req.onerror=()=>reject(req.error);
- });
+   status.textContent=
+    "Precisão do GPS: "+Math.round(precisao)+" metros.";
+
+   if(precisao<=20){
+    finalizar();
+   }
+  },
+  erro=>{
+   if(finalizado)return;
+   finalizado=true;
+   navigator.geolocation.clearWatch(watchId);
+
+   status.textContent="Falha ao localizar.";
+
+   alert("Não foi possível obter o GPS. Verifique a localização do celular.");
+  },
+  {
+   enableHighAccuracy:true,
+   maximumAge:0,
+   timeout:30000
+  }
+ );
+
+ function finalizar(){
+
+  if(finalizado)return;
+  finalizado=true;
+
+  navigator.geolocation.clearWatch(watchId);
+
+  if(!melhor || melhor.accuracy>50){
+   status.textContent="GPS com pouca precisão. Tente novamente.";
+   alert("GPS impreciso. Vá para um local aberto e tente novamente.");
+   return;
+  }
+
+  const metros=Math.round(melhor.accuracy);
+
+  if(confirm(
+   "Localização encontrada!\n"+
+   "Precisão aproximada: "+metros+" metros.\n\n"+
+   "Você está exatamente na casa do cliente?"
+  )){
+
+   latitudeEntrega=melhor.latitude;
+   longitudeEntrega=melhor.longitude;
+
+   status.textContent=
+    "GPS confirmado! 📍 Precisão: "+metros+" metros.";
+
+   alert("Localização do cliente registrada!");
+  }else{
+
+   status.textContent="Localização não confirmada.";
+  }
+ }
+
+ setTimeout(()=>{
+  if(!finalizado){
+   finalizar();
+  }
+ },20000);
 }
 
 function todas(){
