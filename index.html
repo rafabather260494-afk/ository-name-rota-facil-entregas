@@ -35,21 +35,7 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 </head>
 
 <body>
-<<div id="telaLogin" style="display:flex; position:fixed; inset:0; z-index:99999; background:#101d35; color:white; flex-direction:column; justify-content:center; align-items:center; padding:20px;"> id="telaLogin" style="display:none;">
 
-  <h2>ROTA FÁCIL – ENTREGAS</h2>
-  <h3>Acesse sua conta</h3>
-
-  <input id="emailLogin" type="email" placeholder="Seu e-mail">
-
-  <input id="senhaLogin" type="password" placeholder="Sua senha">
-
-  <button onclick="fazerLogin()">ENTRAR</button>
-
-  <button onclick="criarConta()">CRIAR CONTA</button>
-
-  <p id="mensagemLogin"></p>
-</div>
 <header>
 <h1>🚚 ROTA FÁCIL</h1>
 <p>ENTREGAS INTELIGENTES</p>
@@ -1285,83 +1271,7 @@ async function lerEtiqueta(){
 abrirBanco().then(atualizar).catch(()=>{
  alert("Erro ao iniciar o banco de dados. Abra o arquivo novamente pelo navegador.");
 });
-  async function fazerLogin(){
-
- try{
-
-  const email=document.getElementById("emailLogin").value;
-  const senha=document.getElementById("senhaLogin").value;
-
-  await window.firebaseLogin(
-   window.firebaseAuth,
-   email,
-   senha
-  );
-
-  alert("Login realizado com sucesso!");
-
- }catch(erro){
-
-  document.getElementById("mensagemLogin").textContent =
-   "Erro: "+erro.message;
-
- }
-
-}
-
-async function criarConta(){
-
- try{
-
-  const email=document.getElementById("emailLogin").value;
-  const senha=document.getElementById("senhaLogin").value;
-
-  await window.firebaseCadastro(
-   window.firebaseAuth,
-   email,
-   senha
-  );
-
-  alert("Conta criada com sucesso!");
-
- }catch(erro){
-
-  document.getElementById("mensagemLogin").textContent =
-   "Erro: "+erro.message;
-
- }
-
-}
-</script>
-  <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
-import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- onAuthStateChanged,
- signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-const firebaseConfig = {
- apiKey: "AIzaSyCv3UYAU1cr7eiaMhtQYC_8aeCIwGFGq7A",
- authDomain: "rota-facil-entregas-d9ab3.firebaseapp.com",
- projectId: "rota-facil-entregas-d9ab3",
- storageBucket: "rota-facil-entregas-d9ab3.firebasestorage.app",
- messagingSenderId: "461931720291",
- appId: "1:461931720291:web:01dee69002b879de6e5256"
-};
-
-const appFirebase = initializeApp(firebaseConfig);
-const auth = getAuth(appFirebase);
-console.log("Firebase inicializado:", appFirebase.options.projectId);
-console.log("Chave carregada:", appFirebase.options.apiKey);
-window.firebaseAuth = auth;
-window.firebaseCadastro = createUserWithEmailAndPassword;
-window.firebaseLogin = signInWithEmailAndPassword;
-window.firebaseObservador = onAuthStateChanged;
-window.firebaseSair = signOut;
+  
 </script>
 
 </body>
