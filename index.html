@@ -47,6 +47,12 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 
 <section id="home">
 <h2>Olá, entregador!</h2>
+  <button onclick="irParaProximaEntrega()"
+ style="background:#087f5b;color:white;padding:15px;width:100%;border-radius:10px;font-size:17px;">
+ 🚚 INICIAR ROTA INTELIGENTE
+</button>
+
+<br><br>
 <p>Organize suas encomendas e encontre seus destinos.</p>
 <hr>
 
@@ -1014,7 +1020,98 @@ const url = "https://maps.google.com/?q=" + encodeURIComponent(destino);
 
  window.location.href = url;
 }
+async function irParaProximaEntrega(){
 
+ try{
+
+  const lista=await todas();
+
+  const pendentes=lista.filter(d=>
+   !d.status || d.status==="pendente"
+  );
+
+  if(pendentes.length===0){
+   alert("Não existem entregas pendentes.");
+   return;
+  }
+
+  navigator.geolocation.getCurrentPosition(pos=>{
+
+   const latAtual=pos.coords.latitude;
+   const lonAtual=pos.coords.longitude;
+
+   function distancia(a,b){
+    const rad=v=>v*Math.PI/180;
+
+    const dLat=rad(b.latitude-a.latitude);
+    const dLon=rad(b.longitude-a.longitude);
+
+    const x=Math.sin(dLat/2)**2+
+     Math.cos(rad(a.latitude))*
+     Math.cos(rad(b.latitude))*
+     Math.sin(dLon/2)**2;
+
+    return 6371*2*Math.atan2(
+     Math.sqrt(x),Math.sqrt(1-x)
+    );
+   }
+
+   const comGPS=pendentes.filter(d=>
+    d.latitude!=null &&
+    d.longitude!=null
+   );
+
+   const semGPS=pendentes.filter(d=>
+    d.latitude==null ||
+    d.longitude==null
+   );
+
+   comGPS.sort((a,b)=>
+    distancia(
+     {latitude:latAtual,longitude:lonAtual},
+     a
+    )-
+    distancia(
+     {latitude:latAtual,longitude:lonAtual},
+     b
+    )
+   );
+
+   const proxima=comGPS[0]||semGPS[0];
+
+   const destino=proxima.latitude!=null &&
+    proxima.longitude!=null
+    ? proxima.latitude+","+proxima.longitude
+    : [
+       proxima.rua,
+       proxima.numero,
+       proxima.bairro,
+       proxima.cidade,
+       proxima.cep
+      ].filter(Boolean).join(", ");
+
+   if(!destino){
+    alert("Esta encomenda não possui endereço.");
+    return;
+   }
+
+   const url=
+    "https://www.google.com/maps/dir/?api=1&destination="+
+    encodeURIComponent(destino)+
+    "&travelmode=driving";
+
+   window.location.href=url;
+
+  },()=>{
+   alert("Não foi possível localizar seu GPS. Verifique a permissão de localização.");
+  });
+
+ }catch(erro){
+  console.error(erro);
+  alert("Erro ao organizar as entregas.");
+ }
+
+}
 async function lerEtiqueta(){
 
  const arquivo = document.getElementById("etiqueta").files[0];
