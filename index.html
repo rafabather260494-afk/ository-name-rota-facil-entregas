@@ -152,7 +152,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <h2>👥 Clientes salvos</h2>
 <div id="clientesLista" class="card"></div>
 </section>
-
+<div id="detalhesCliente" style="display:none;"></div>
 <section id="bairros" class="hidden">
 <button class="secondary" onclick="abrir('home')">← Voltar</button>
 <h2>🏘️ Separação por bairros</h2>
@@ -444,6 +444,7 @@ async function registrarLocal(id){
  );
 }
 
+
 async function verEndereco(id){
  const dados=await todas();
  const d=dados.find(item=>item.id===id);
@@ -453,19 +454,31 @@ async function verEndereco(id){
   return;
  }
 
- alert(
-  "ENDEREÇO DO CLIENTE\n\n"+
-  "Nome: "+(d.nome||"Não informado")+"\n"+
-  "Rua: "+(d.rua||"Não informada")+"\n"+
-  "Número: "+(d.numero||"Não informado")+"\n"+
-  "Complemento: "+(d.complemento||"Não informado")+"\n"+
-  "Bairro: "+(d.bairro||"Não informado")+"\n"+
-  "Cidade: "+(d.cidade||"Não informada")+"\n"+
-  "CEP: "+(d.cep||"Não informado")+"\n\n"+
-  "Latitude: "+(d.latitude||"Não registrada")+"\n"+
-  "Longitude: "+(d.longitude||"Não registrada")
- );
+ const tela=document.getElementById("detalhesCliente");
+
+ if(!tela){
+  alert("Tela de detalhes não encontrada.");
+  return;
+ }
+
+ tela.innerHTML=`
+ <div class="record">
+  <h2>Detalhes do cliente</h2>
+  <h3>${seguro(d.nome)}</h3>
+  <p>Telefone: ${seguro(d.telefone||"Não informado")}</p>
+  <p>Rua: ${seguro(d.rua||"Não informada")}, ${seguro(d.numero||"")}</p>
+  <p>Complemento: ${seguro(d.complemento||"Não informado")}</p>
+  <p>Bairro: ${seguro(d.bairro||"Não informado")}</p>
+  <p>Cidade: ${seguro(d.cidade||"Não informada")}</p>
+  <p>CEP: ${seguro(d.cep||"Não informado")}</p>
+  <p>GPS: ${d.latitude||"Não registrado"}, ${d.longitude||"Não registrado"}</p>
+  <button onclick="navegar(${d.id})">🗺️ Abrir no mapa</button>
+  <button onclick="document.getElementById('detalhesCliente').style.display='none'">Voltar</button>
+ </div>`;
+
+ tela.style.display="block";
 }
+
 
 function seguro(v){
  return String(v||"").replace(/[&<>"']/g,c=>({
