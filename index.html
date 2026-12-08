@@ -236,7 +236,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <script>
 const DB = "RotaFacilDB";
 let banco;
-  
+  let clienteEditando = null;
 
 let latitudeEntrega = null;
 let longitudeEntrega = null;
@@ -470,34 +470,61 @@ async function salvar(){
  try{
 
    const dados = {
-     nome: nome,
-     telefone: document.getElementById("telefone").value,
-     cep: document.getElementById("cep").value,
-     rua: rua,
-     numero: numero,
-     bairro: bairro,
-     complemento: document.getElementById("complemento").value,
-     cidade: document.getElementById("cidade").value,
-     produto: document.getElementById("produto").value,
-     plataforma: document.getElementById("plataforma").value,
-     referencia: document.getElementById("referencia").value,
+ nome: nome,
+ telefone: document.getElementById("telefone").value,
+ cep: document.getElementById("cep").value,
+ rua: rua,
+ numero: numero,
+ bairro: bairro,
+ complemento: document.getElementById("complemento").value,
+ cidade: document.getElementById("cidade").value,
+ produto: document.getElementById("produto").value,
+ plataforma: document.getElementById("plataforma").value,
+ referencia: document.getElementById("referencia").value,
+ latitude: latitudeEntrega,
+ longitude: longitudeEntrega,
+ fotoCasa: window.fotoCasaAtual || "",
+ data: new Date().toISOString()
+};
 
-     latitude: latitudeEntrega,
-     longitude: longitudeEntrega,
+if(clienteEditando){
 
-    
-     etiqueta: document.getElementById("etiqueta").files[0] || null,
-     fotoCasa: window.fotoCasaAtual || "",
-     
-     
-     data: new Date().toISOString()
-   };
+ const atuais=await todas();
+ const antigo=atuais.find(d=>d.id===clienteEditando);
 
-   await salvarRegistro(dados);
+ if(!antigo){
+  alert("Cliente não encontrado.");
+  return;
+ }
 
+ const atualizado={
+  ...antigo,
+  ...dados,
+  id:antigo.id,
+  etiqueta:document.getElementById("etiqueta").files[0] || antigo.etiqueta || null,
+  fotoCasa:window.fotoCasaAtual || antigo.fotoCasa || "",
+  comprovanteEntrega:antigo.comprovanteEntrega,
+  dataComprovante:antigo.dataComprovante,
+  status:antigo.status,
+  data:antigo.data
+ };
+
+ await atualizarRegistro(atualizado);
+ clienteEditando=null;
+
+}else{
+
+ dados.etiqueta=document.getElementById("etiqueta").files[0] || null;
+ await salvarRegistro(dados);
+
+}
 window.fotoCasaAtual = "";
-
-alert("Encomenda salva com sucesso!");
+const estavaEditando = clienteEditando !== null;
+if(estavaEditando){
+ alert("Cliente atualizado com sucesso!");
+}else{
+ alert("Encomenda salva com sucesso!");
+}
 
    document.querySelector("#cadastro .card")
      .querySelectorAll("input,textarea")
@@ -651,10 +678,16 @@ document.getElementById("naoEntregues").textContent=
  <div class="record">
  <strong>${seguro(d.nome)}</strong>
  <p>${seguro(d.rua)}, ${seguro(d.numero)} - ${seguro(d.bairro)}</p>
- <button onclick="navegar(${d.id})">📍 Abrir no mapa</button>
- <button onclick="verEndereco(${d.id})">👁️ Ver endereço</button>
- </div>`).join("")||"Nenhum cliente cadastrado.";
 
+ <button onclick="navegar(${d.id})">📍 Abrir no mapa</button>
+
+ <button onclick="verEndereco(${d.id})">👁️ Ver endereço</button>
+
+ <button onclick="editarCliente(${d.id})">✏️ Editar cliente</button>
+
+ <button onclick="excluirCliente(${d.id})">🗑️ Excluir cliente</button>
+
+ </div>`).join("")||"Nenhum cliente cadastrado.";
  const bairros={};
  dados.forEach(d=>{
   bairros[d.bairro]=(bairros[d.bairro]||0)+1;
@@ -883,7 +916,73 @@ function seguro(v){
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+async function editarCliente(id){
 
+ const dados=await todas();
+ const d=dados.find(item=>item.id===id);
+
+ if(!d){
+  alert("Cliente não encontrado.");
+  return;
+ }
+
+ clienteEditando=d.id;
+
+ document.getElementById("nome").value=d.nome||"";
+ document.getElementById("telefone").value=d.telefone||"";
+ document.getElementById("cep").value=d.cep||"";
+ document.getElementById("rua").value=d.rua||"";
+ document.getElementById("numero").value=d.numero||"";
+ document.getElementById("bairro").value=d.bairro||"";
+ document.getElementById("complemento").value=d.complemento||"";
+ document.getElementById("cidade").value=d.cidade||"";
+ document.getElementById("produto").value=d.produto||"";
+ document.getElementById("plataforma").value=d.plataforma||"";
+ document.getElementById("referencia").value=d.referencia||"";
+
+ latitudeEntrega=d.latitude||null;
+ longitudeEntrega=d.longitude||null;
+
+ window.fotoCasaAtual=d.fotoCasa||"";
+
+ abrir("cadastro");
+
+ alert("Altere os dados e toque em Salvar.");
+}
+  async function excluirCliente(id){
+
+ const confirmar=confirm(
+  "Deseja excluir somente esta encomenda? As outras serão mantidas."
+ );
+
+ if(!confirmar)return;
+
+ try{
+
+  await new Promise((resolve,reject)=>{
+
+   const tx=banco.transaction("encomendas","readwrite");
+
+   const req=tx.objectStore("encomendas").delete(id);
+
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error);
+
+  });
+
+  await atualizar();
+
+  alert("Encomenda excluída com sucesso!");
+
+ }catch(erro){
+
+  console.error(erro);
+  alert("Erro ao excluir encomenda.");
+
+ }
+
+}
 async function navegar(id){
  const lista = await todas();
  const item = lista.find(x => x.id === id);
