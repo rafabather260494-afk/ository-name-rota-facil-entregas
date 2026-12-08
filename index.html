@@ -510,7 +510,35 @@ async function alterarStatus(id,status){
  }
 
 }
+function abrir(tela){
+ document.querySelectorAll("main section").forEach(s=>
+  s.classList.add("hidden")
+ );
 
+ document.getElementById(tela).classList.remove("hidden");
+ atualizar();
+}
+
+function fotoPreview(input,preview){
+ document.getElementById(input).addEventListener("change",e=>{
+  const arquivo=e.target.files[0];
+  if(!arquivo)return;
+
+  const img=document.getElementById(preview);
+  const reader=new FileReader();
+
+  reader.onload=function(){
+   img.src=reader.result;
+   img.classList.remove("hidden");
+
+   if(input==="fachada"){
+    window.fotoCasaAtual=reader.result;
+   }
+  };
+
+  reader.readAsDataURL(arquivo);
+ });
+}
 
 fotoPreview("etiqueta","prevEtiqueta");
 fotoPreview("fachada","prevFachada");
