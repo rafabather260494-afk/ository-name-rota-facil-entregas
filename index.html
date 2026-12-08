@@ -36,7 +36,21 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 </head>
 
 <body>
+<<div id="telaLogin" style="display:flex; position:fixed; inset:0; z-index:99999; background:#101d35; color:white; flex-direction:column; justify-content:center; align-items:center; padding:20px;"> id="telaLogin" style="display:none;">
 
+  <h2>ROTA FÁCIL – ENTREGAS</h2>
+  <h3>Acesse sua conta</h3>
+
+  <input id="emailLogin" type="email" placeholder="Seu e-mail">
+
+  <input id="senhaLogin" type="password" placeholder="Sua senha">
+
+  <button onclick="fazerLogin()">ENTRAR</button>
+
+  <button onclick="criarConta()">CRIAR CONTA</button>
+
+  <p id="mensagemLogin"></p>
+</div>
 <header>
 <h1>🚚 ROTA FÁCIL</h1>
 <p>ENTREGAS INTELIGENTES</p>
@@ -1272,6 +1286,53 @@ async function lerEtiqueta(){
 abrirBanco().then(atualizar).catch(()=>{
  alert("Erro ao iniciar o banco de dados. Abra o arquivo novamente pelo navegador.");
 });
+  async function fazerLogin(){
+
+ try{
+
+  const email=document.getElementById("emailLogin").value;
+  const senha=document.getElementById("senhaLogin").value;
+
+  await window.firebaseLogin(
+   window.firebaseAuth,
+   email,
+   senha
+  );
+
+  alert("Login realizado com sucesso!");
+
+ }catch(erro){
+
+  document.getElementById("mensagemLogin").textContent =
+   "Erro: "+erro.message;
+
+ }
+
+}
+
+async function criarConta(){
+
+ try{
+
+  const email=document.getElementById("emailLogin").value;
+  const senha=document.getElementById("senhaLogin").value;
+
+  await window.firebaseCadastro(
+   window.firebaseAuth,
+   email,
+   senha
+  );
+
+  alert("Conta criada com sucesso!");
+
+ }catch(erro){
+
+  document.getElementById("mensagemLogin").textContent =
+   "Erro: "+erro.message;
+
+ }
+
+}
 </script>
   <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
