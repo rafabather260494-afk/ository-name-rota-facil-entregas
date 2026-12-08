@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d35">
+<title>ROTA FÁCIL - ENTREGAS</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f9;color:#17243a;font-family:Arial}
+header{background:#101d35;color:white;padding:23px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:24px}
+header p{color:#a9c5ed;font-size:13px}
+main{padding:18px}
+.card{background:white;padding:17px;border-radius:16px;margin-bottom:14px;box-shadow:0 3px 12px #00000009}
+h2{font-size:21px}
+h3{margin-top:0}
+label{display:block;font-weight:bold;font-size:13px;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d8e0eb;border-radius:10px;font-size:15px;background:white}
+button{border:0;border-radius:11px;padding:14px;background:#1479db;color:white;font-size:15px;font-weight:bold;width:100%;margin-top:10px}
+button.secondary{background:#e8f1fc;color:#145b9c}
+button.dark{background:#101d35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menuitem{background:white;color:#17243a;border:1px solid #e2e8f0;text-align:left;min-height:105px}
+.menuitem span{display:block;font-size:27px;margin-bottom:8px}
+.hidden{display:none}
+.photo{width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px}
+small{color:#718096}
+.record{border-bottom:1px solid #e5eaf0;padding:12px 0}
+footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🚚 ROTA FÁCIL</h1>
+<p>ENTREGAS INTELIGENTES</p>
+</header>
+
+<main>
+
+<section id="home">
+<h2>Olá, entregador!</h2>
+<p>Organize suas encomendas e encontre seus destinos.</p>
+
+<div class="grid">
+<div class="card">
+<strong id="total">0</strong>
+<p><small>Encomendas cadastradas</small></p>
+</div>
+<div class="card">
+<strong id="clientes">0</strong>
+<p><small>Clientes registrados</small></p>
+</div>
+</div>
+
+<h3>Central de entregas</h3>
+<div class="grid">
+<button class="menuitem" onclick="abrir('cadastro')"><span>📦</span>Nova encomenda</button>
+<button class="menuitem" onclick="abrir('lista')"><span>👥</span>Clientes salvos</button>
+<button class="menuitem" onclick="abrir('bairros')"><span>🏘️</span>Separar bairros</button>
+<button class="menuitem" onclick="abrir('historico')"><span>📋</span>Histórico</button>
+<button class="menuitem" onclick="abrir('mapa')"><span>🗺️</span>Mapa de entregas</button>
+<button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
+</div>
+</section>
+
+<section id="cadastro" class="hidden">
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
+<h2>📦 Nova encomenda</h2>
+
+<div class="card">
+<label>Plataforma</label>
+<select id="plataforma">
+<option>Shopee</option>
+<option>Mercado Livre</option>
+<option>Outra</option>
+</select>
+
+<label>Fotografar etiqueta</label>
+<input type="file" id="etiqueta" accept="image/*" capture="environment">
+<img id="prevEtiqueta" class="photo hidden">
+  
+<button type="button" onclick="lerEtiqueta()">
+🔎 LER ETIQUETA AUTOMATICAMENTE
+</button>
+
+<div class="card">
+<strong>Texto reconhecido na etiqueta:</strong>
+<textarea id="textoOCR" rows="6"
+placeholder="O texto identificado aparecerá aqui..."></textarea>
+</div>
+
+<small>Fotografe a etiqueta para consultar os dados. O preenchimento será confirmado manualmente nesta etapa.</small>
+
+<label>Nome do cliente</label>
+<input id="nome" placeholder="Nome completo">
+
+<label>Telefone (opcional)</label>
+<input id="telefone" placeholder="Telefone do cliente">
+
+<label>CEP</label>
+<input id="cep" placeholder="CEP">
+
+<label>Rua / Avenida</label>
+<input id="rua" placeholder="Nome da rua">
+
+<div class="grid">
+<div>
+<label>Número</label>
+<input id="numero" placeholder="Número">
+</div>
+<div>
+<label>Complemento</label>
+<input id="complemento" placeholder="Casa, bloco...">
+</div>
+</div>
+
+<label>Bairro</label>
+<input id="bairro" placeholder="Nome do bairro">
+
+<label>Cidade</label>
+<input id="cidade" placeholder="Cidade">
+
+<label>Produto / Código da encomenda</label>
+<input id="produto" placeholder="Descrição ou código">
+
+<label>Foto da fachada da casa</label>
+<input type="file" id="fachada" accept="image/*" capture="environment">
+<img id="prevFachada" class="photo hidden">
+  
+<button type="button" onclick="capturarGPS()">
+📍 REGISTRAR LOCALIZAÇÃO DA CASA
+</button>
+
+<p id="statusGPS">Localização ainda não registrada.</p>
+
+<label>Referência do local</label>
+<textarea id="referencia" placeholder="Ex.: portão preto, casa ao lado da padaria"></textarea>
+
+<button onclick="salvar()">💾 SALVAR ENCOMENDA</button>
+</div>
+</section>
+
+<section id="lista" class="hidden">
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
+<h2>👥 Clientes salvos</h2>
+<div id="clientesLista" class="card"></div>
+</section>
+
+<section id="bairros" class="hidden">
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
+<h2>🏘️ Separação por bairros</h2>
+<div id="listaBairros" class="card"></div>
+</section>
+
+<section id="historico" class="hidden">
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
+<h2>📋 Histórico de encomendas</h2>
+<div id="historicoLista" class="card"></div>
+</section>
+
+<section id="mapa" class="hidden">
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
+<h2>🗺️ Mapa de entregas</h2>
+<div class="card">
+<p>Selecione uma encomenda nos clientes salvos para abrir seu endereço no mapa.</p>
+</div>
+</section>
+
+</main>
+
+<footer>ROTA FÁCIL – ENTREGAS © 2026</footer>
+
+<script>
+const DB = "RotaFacilDB";
+let banco;
+  
+
+let latitudeEntrega = null;
+let longitudeEntrega = null;
+
+function capturarGPS(){
+
+ if(!navigator.geolocation){
+   alert("GPS não disponível neste navegador.");
+   return;
+ }
+
+ document.getElementById("statusGPS").textContent =
+   "Buscando localização...";
+
+ navigator.geolocation.getCurrentPosition(
+   position => {
+     latitudeEntrega = position.coords.latitude;
+     longitudeEntrega = position.coords.longitude;
+
+     document.getElementById("statusGPS").textContent =
+       "Localização registrada com sucesso! 📍";
+
+     alert("GPS da casa registrado!");
+   },
+   erro => {
+     document.getElementById("statusGPS").textContent =
+       "Não foi possível obter a localização.";
+
+     alert("Autorize a localização e tente novamente. Verifique também se o site está aberto em uma conexão segura HTTPS.");
+   },
+   {
+     enableHighAccuracy: true,
+     timeout: 20000,
+     maximumAge: 0
+   }
+ );
+}
+
+function iniciarBanco(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB,1);
+  req.onupgradeneeded=()=>{
+   const b=req.result;
+   b.createObjectStore("encomendas",{keyPath:"id",autoIncrement:true});
+  };
+  req.onsuccess=()=>{banco=req.result;resolve()};
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function todas(){
+ return new Promise((resolve,reject)=>{
+  const tx=banco.transaction("encomendas","readonly");
+  const req=tx.objectStore("encomendas").getAll();
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function salvarRegistro(dados){
+ return new Promise((resolve,reject)=>{
+  const tx=banco.transaction("encomendas","readwrite");
+  const req=tx.objectStore("encomendas").add(dados);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+function abrir(tela){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(tela).classList.remove("hidden");
+ atualizar();
+}
+
+function fotoPreview(input,preview){
+ document.getElementById(input).addEventListener("change",e=>{
+  const arquivo=e.target.files[0];
+  if(!arquivo)return;
+  const img=document.getElementById(preview);
+  img.src=URL.createObjectURL(arquivo);
+  img.classList.remove("hidden");
+ });
+}
+
+fotoPreview("etiqueta","prevEtiqueta");
+fotoPreview("fachada","prevFachada");
+
+async function salvar(){
+
+ const nome = document.getElementById("nome").value.trim();
+ const rua = document.getElementById("rua").value.trim();
+ const numero = document.getElementById("numero").value.trim();
+ const bairro = document.getElementById("bairro").value.trim();
+
+ if(!nome || !rua || !numero || !bairro){
+   alert("Preencha nome, rua, número e bairro.");
+   return;
+ }
+
+ const botao = document.querySelector("#cadastro button:last-of-type");
+ botao.disabled = true;
+
+ try{
+
+   const dados = {
+     nome: nome,
+     telefone: document.getElementById("telefone").value,
+     cep: document.getElementById("cep").value,
+     rua: rua,
+     numero: numero,
+     bairro: bairro,
+     complemento: document.getElementById("complemento").value,
+     cidade: document.getElementById("cidade").value,
+     produto: document.getElementById("produto").value,
+     plataforma: document.getElementById("plataforma").value,
+     referencia: document.getElementById("referencia").value,
+
+     latitude: latitudeEntrega,
+     longitude: longitudeEntrega,
+
+     etiqueta: document.getElementById("etiqueta").files[0] || null,
+     fachada: document.getElementById("fachada").files[0] || null,
+
+     data: new Date().toISOString()
+   };
+
+   await salvarRegistro(dados);
+
+   alert("Encomenda salva com sucesso!");
+
+   document.querySelector("#cadastro .card")
+     .querySelectorAll("input,textarea")
+     .forEach(el => el.value = "");
+
+   document.getElementById("prevEtiqueta").classList.add("hidden");
+   document.getElementById("prevFachada").classList.add("hidden");
+
+   latitudeEntrega = null;
+   longitudeEntrega = null;
+
+   document.getElementById("statusGPS").textContent =
+     "Localização ainda não registrada.";
+
+   abrir("home");
+
+ }catch(erro){
+
+   console.error(erro);
+   alert("Erro ao salvar encomenda. Tente novamente.");
+
+ }finally{
+
+   botao.disabled = false;
+
+ }
+}
+
+async function atualizar(){
+ if(!banco)return;
+ const dados=await todas();
+ document.getElementById("total").textContent=dados.length;
+ const nomes=[...new Set(dados.map(d=>d.nome.toLowerCase()))];
+ document.getElementById("clientes").textContent=nomes.length;
+
+ const clientes={};
+ dados.forEach(d=>clientes[d.nome]=d);
+
+ document.getElementById("clientesLista").innerHTML=
+ Object.values(clientes).map(d=>`
+ <div class="record">
+ <strong>${seguro(d.nome)}</strong>
+ <p>${seguro(d.rua)}, ${seguro(d.numero)} - ${seguro(d.bairro)}</p>
+ <button onclick="navegar(${d.id})">📍 Abrir no mapa</button>
+ </div>`).join("")||"Nenhum cliente cadastrado.";
+
+ const bairros={};
+ dados.forEach(d=>{
+  bairros[d.bairro]=(bairros[d.bairro]||0)+1;
+ });
+ document.getElementById("listaBairros").innerHTML=
+ Object.entries(bairros).map(([b,n])=>`
+ <div class="record"><strong>${seguro(b)}</strong><p>${n} encomenda(s)</p></div>
+ `).join("")||"Nenhum bairro cadastrado.";
+
+ document.getElementById("historicoLista").innerHTML=
+ dados.slice().reverse().map(d=>`
+ <div class="record">
+ <strong>${seguro(d.nome)}</strong>
+ <p>${seguro(d.produto||"Encomenda")}</p>
+ <small>${seguro(d.plataforma)} • ${new Date(d.data).toLocaleDateString("pt-BR")}</small>
+ </div>`).join("")||"Nenhuma encomenda registrada.";
+}
+
+function seguro(v){
+ return String(v||"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function navegar(id){
+ const lista = await todas();
+ const item = lista.find(x => x.id === id);
+
+ if(!item){
+  alert("Encomenda não encontrada.");
+  return;
+ }
+
+ let destino = "";
+
+ if(item.latitude && item.longitude){
+  destino = item.latitude + "," + item.longitude;
+ }else{
+  destino = [
+   item.rua,
+   item.numero,
+   item.bairro,
+   item.cidade,
+   item.cep
+  ].filter(Boolean).join(", ");
+ }
+
+ if(!destino){
+  alert("Endereço não cadastrado.");
+  return;
+ }
+
+const url = "https://maps.google.com/?q=" + encodeURIComponent(destino);
+
+ window.location.href = url;
+}
+
+async function lerEtiqueta(){
+
+ const arquivo = document.getElementById("etiqueta").files[0];
+
+ if(!arquivo){
+   alert("Primeiro fotografe a etiqueta.");
+   return;
+ }
+
+ if(!window.Tesseract){
+   alert("Reconhecimento indisponível. Verifique sua internet.");
+   return;
+ }
+
+ const campo = document.getElementById("textoOCR");
+ campo.value = "Lendo etiqueta... aguarde.";
+
+ try{
+   const resultado = await Tesseract.recognize(
+     arquivo,
+     "por",
+     {
+       logger: info => {
+         if(info.status === "recognizing text"){
+           campo.value = "Reconhecendo: " +
+             Math.round(info.progress * 100) + "%";
+         }
+       }
+     }
+   );
+
+   const texto = resultado.data.text.trim();
+   campo.value = texto;
+
+   const cep = texto.match(/\b\d{5}-?\d{3}\b/);
+
+   if(cep){
+     document.getElementById("cep").value = cep[0];
+   }
+
+   alert("Leitura concluída! Confira os dados reconhecidos.");
+
+ }catch(erro){
+   campo.value = "";
+   alert("Não foi possível ler a etiqueta. Tente outra foto.");
+ }
+}
+
+iniciarBanco().then(atualizar).catch(()=>{
+ alert("Erro ao iniciar o banco de dados. Abra o arquivo novamente pelo navegador.");
+});
+</script>
+
+</body>
+</html>
