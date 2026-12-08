@@ -670,11 +670,10 @@ document.getElementById("entregues").textContent=
 document.getElementById("naoEntregues").textContent=
  dados.filter(d=>d.status==="nao_entregue").length;
 
- const clientes={};
- dados.forEach(d=>clientes[d.nome]=d);
+ 
 
  document.getElementById("clientesLista").innerHTML=
- Object.values(clientes).map(d=>`
+ dados.map(d=>`
  <div class="record">
  <strong>${seguro(d.nome)}</strong>
  <p>${seguro(d.rua)}, ${seguro(d.numero)} - ${seguro(d.bairro)}</p>
