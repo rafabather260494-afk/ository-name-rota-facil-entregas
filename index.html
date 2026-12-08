@@ -1355,7 +1355,8 @@ const firebaseConfig = {
 
 const appFirebase = initializeApp(firebaseConfig);
 const auth = getAuth(appFirebase);
-
+console.log("Firebase inicializado:", appFirebase.options.projectId);
+console.log("Chave carregada:", appFirebase.options.apiKey);
 window.firebaseAuth = auth;
 window.firebaseCadastro = createUserWithEmailAndPassword;
 window.firebaseLogin = signInWithEmailAndPassword;
