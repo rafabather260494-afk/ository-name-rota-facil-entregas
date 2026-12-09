@@ -32,17 +32,6 @@ small{color:#718096}
 .record{border-bottom:1px solid #e5eaf0;padding:12px 0}
 footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 </style>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#101d35">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch((erro) => console.error("Falha ao registrar o app:", erro));
-  });
-}
-</script>
 </head>
 
 <body>
@@ -385,7 +374,49 @@ function todas(){
   req.onerror=()=>reject(req.error);
  });
 }
+function normalizarTexto(valor){
+ return String(valor || "")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase()
+  .replace(/[^a-z0-9]/g,"");
+}
 
+async function buscarClienteCadastrado(texto){
+
+ const dados = await todas();
+ const textoLimpo = normalizarTexto(texto);
+ const numerosOCR = texto.replace(/\D/g,"");
+
+ for(const cliente of dados){
+
+  const telefone = String(cliente.telefone || "").replace(/\D/g,"");
+
+  if(
+   telefone.length >= 10 &&
+   numerosOCR.includes(telefone)
+  ){
+   return cliente;
+  }
+
+  const nome = normalizarTexto(cliente.nome);
+  const endereco = normalizarTexto(
+   (cliente.rua || "") + (cliente.numero || "")
+  );
+
+  if(
+   nome.length >= 6 &&
+   textoLimpo.includes(nome) &&
+   endereco.length >= 5 &&
+   textoLimpo.includes(endereco)
+  ){
+   return cliente;
+  }
+ }
+
+ return null;
+}
+  
 function salvarRegistro(dados){
  return new Promise((resolve,reject)=>{
   const tx=banco.transaction("encomendas","readwrite");
@@ -1271,7 +1302,24 @@ async function lerEtiqueta(){
    if(cep){
      document.getElementById("cep").value = cep[0];
    }
+const cliente = await buscarClienteCadastrado(texto);
 
+if(cliente){
+
+ document.getElementById("nome").value = cliente.nome || "";
+ document.getElementById("telefone").value = cliente.telefone || "";
+ document.getElementById("cep").value = cliente.cep || "";
+ document.getElementById("rua").value = cliente.rua || "";
+ document.getElementById("numero").value = cliente.numero || "";
+ document.getElementById("bairro").value = cliente.bairro || "";
+ document.getElementById("complemento").value = cliente.complemento || "";
+ document.getElementById("cidade").value = cliente.cidade || "";
+
+ latitudeEntrega = cliente.latitude || null;
+ longitudeEntrega = cliente.longitude || null;
+
+ alert("Cliente encontrado! Endereço e GPS recuperados.");
+}
    alert("Leitura concluída! Confira os dados reconhecidos.");
 
  }catch(erro){
