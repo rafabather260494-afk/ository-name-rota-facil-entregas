@@ -121,6 +121,7 @@ body.tema-escuro .record{border-color:#374151;}
 </button>
  <button class="menuitem" onclick="abrir('mapa')"><span>🗺️</span>Mapa de entregas</button>
  <button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
+ <button class="menuitem" onclick="abrir('ganhos')"><span>💰</span>Controle de ganhos</button>
 <button class="menuitem" onclick="abrir('personalizar')"><span>⚙️</span>Personalizar tela inicial</button>
 </div>
 </section>
@@ -253,6 +254,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </div>
 </section>
 
+ <section id="ganhos" class="hidden"><button class="secondary" onclick="abrir('home')">← Voltar</button><h2>💰 CONTROLE DE GANHOS</h2><div class="card"><label>Comissão fixa por pacote (R$)</label><input id="comissaoPacote" type="number" min="0" step="0.01" placeholder="Ex.: 2.00"><button onclick="salvarComissao()">💾 Salvar comissão</button></div><div class="card"><h3>📦 Pacotes entregues</h3><h2 id="totalPacotesGanhos">0</h2><h3>💵 Ganhos de hoje</h3><h2 id="ganhosHoje">R$ 0,00</h2><h3>📅 Ganhos deste mês</h3><h2 id="ganhosMes">R$ 0,00</h2><h3>🏆 Ganhos acumulados</h3><h2 id="ganhosTotal">R$ 0,00</h2></div><div class="card"><h3>📋 Histórico de comissões</h3><div id="historicoGanhos">Nenhuma comissão registrada.</div></div></section>
 <section id="personalizar" class="hidden">
 <button class="secondary" onclick="abrir('home')">← Voltar</button>
 <h2>⚙️ Personalizar tela inicial</h2>
@@ -569,6 +571,11 @@ async function alterarStatus(id,status){
    return;
   }
 
+  if(status==="entregue" && !encomenda.comissaoRegistrada){
+   encomenda.valorComissao=Number(localStorage.getItem("rotaComissaoPacote") || 0);
+   encomenda.dataComissao=new Date().toISOString();
+   encomenda.comissaoRegistrada=true;
+  }
   encomenda.status=status;
 
   await atualizarRegistro(encomenda);
@@ -614,6 +621,35 @@ async function alterarStatus(id,status){
 
 }
 
+function salvarComissao(){
+ const campo=document.getElementById("comissaoPacote");
+ const valor=Number(campo.value);
+ if(!campo.value || !Number.isFinite(valor) || valor<0){alert("Informe um valor válido.");return;}
+ localStorage.setItem("rotaComissaoPacote",String(valor));
+ atualizarGanhos();
+ alert("Comissão salva com sucesso!");
+}
+async function atualizarGanhos(){
+ const campo=document.getElementById("comissaoPacote");
+ if(campo) campo.value=localStorage.getItem("rotaComissaoPacote") || "";
+ const dados=await todas();
+ const entregues=dados.filter(d=>d.status==="entregue" && d.comissaoRegistrada);
+ const agora=new Date();
+ const dataLocal=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
+ const mesAtual=agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0");
+ const total=lista=>lista.reduce((s,d)=>s+Number(d.valorComissao||0),0);
+ const moeda=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+ document.getElementById("totalPacotesGanhos").textContent=entregues.length;
+ document.getElementById("ganhosHoje").textContent=moeda(total(entregues.filter(d=>d.dataComissao && dataLocal(d.dataComissao)===dataLocal(agora))));
+ document.getElementById("ganhosMes").textContent=moeda(total(entregues.filter(d=>d.dataComissao && dataLocal(d.dataComissao).slice(0,7)===mesAtual)));
+ document.getElementById("ganhosTotal").textContent=moeda(total(entregues));
+ const historico=document.getElementById("historicoGanhos");
+ if(historico){
+  historico.style.whiteSpace="pre-line";
+  historico.textContent=entregues.slice().sort((a,b)=>new Date(b.dataComissao)-new Date(a.dataComissao)).map(d=>(d.nome||"Cliente")+" - "+new Date(d.dataComissao).toLocaleString("pt-BR")+" - "+moeda(Number(d.valorComissao||0))).join("\n") || "Nenhuma comissão registrada.";
+ }
+}
+
 function mostrarTela(tela){
  document.querySelectorAll("main section").forEach(s=>
   s.classList.add("hidden")
@@ -624,6 +660,7 @@ function mostrarTela(tela){
  if(destino){
   destino.classList.remove("hidden");
   atualizar();
+  if(tela==="ganhos") atualizarGanhos();
  }
 }
 
@@ -1113,6 +1150,7 @@ async function registrarLocal(id){
 
    tx.oncomplete=()=>{
     atualizar();
+  if(tela==="ganhos") atualizarGanhos();
     alert("Localização GPS e endereço salvos!");
    };
 
