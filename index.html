@@ -138,6 +138,9 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 <button type="button" onclick="lerEtiqueta()">
 🔎 LER ETIQUETA AUTOMATICAMENTE
 </button>
+  <button type="button" onclick="lerCodigoRastreio()">
+📦 LER QR CODE / CÓDIGO DE BARRAS
+</button>
 
 <div class="card">
 <strong>Texto reconhecido na etiqueta:</strong>
@@ -1330,7 +1333,52 @@ if(cliente){
 abrirBanco().then(atualizar).catch(()=>{
  alert("Erro ao iniciar o banco de dados. Abra o arquivo novamente pelo navegador.");
 });
-  
+  async function lerCodigoRastreio(){
+
+ const arquivo = document.getElementById("etiqueta").files[0];
+
+ if(!arquivo){
+  alert("Fotografe a etiqueta primeiro.");
+  return;
+ }
+
+ try{
+  if(!window.ZXing){
+   await new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js";
+    s.onload=resolve;
+    s.onerror=reject;
+    document.head.appendChild(s);
+   });
+  }
+
+  const leitor=new ZXing.BrowserMultiFormatReader();
+  const imagem=new Image();
+  imagem.src=URL.createObjectURL(arquivo);
+
+  imagem.onload=async()=>{
+   try{
+    const resultado=await leitor.decodeFromImageElement(imagem);
+    const codigo=resultado.getText();
+    document.getElementById("textoOCR").value=codigo;
+    alert("Código encontrado: "+codigo);
+   }catch(e){
+    alert("Não consegui ler. Tente fotografar o código mais de perto.");
+   }finally{
+    URL.revokeObjectURL(imagem.src);
+   }
+  };
+
+  imagem.onerror=()=>{
+   URL.revokeObjectURL(imagem.src);
+   alert("Não foi possível abrir a foto.");
+  };
+
+ }catch(e){
+  alert("Não foi possível carregar o leitor. Verifique a internet.");
+ }
+}
 </script>
 
 </body>
