@@ -602,23 +602,37 @@ function mostrarTela(tela){
  }
 }
 
+let telaAtual = "home";
+let pilhaTelas = [];
+
+history.replaceState({rotaFacil:true}, "");
+history.pushState({rotaFacil:true}, "");
+
 function abrir(tela){
- history.pushState({tela:tela}, "");
+ if(tela === telaAtual){
+  mostrarTela(tela);
+  return;
+ }
+
+ pilhaTelas.push(telaAtual);
+ telaAtual = tela;
+
+ history.pushState({rotaFacil:true}, "");
  mostrarTela(tela);
 }
 
-if(!history.state || !history.state.tela){
- history.replaceState({tela:"home"}, "");
-}
+window.addEventListener("popstate", function(){
 
-window.addEventListener("popstate", function(event){
- const tela = event.state && event.state.tela
-  ? event.state.tela
-  : "home";
+ if(pilhaTelas.length > 0){
+  telaAtual = pilhaTelas.pop();
+ }else{
+  telaAtual = "home";
+ }
 
- mostrarTela(tela);
+ mostrarTela(telaAtual);
+
+ history.pushState({rotaFacil:true}, "");
 });
-
 
 function fotoPreview(input,preview){
  document.getElementById(input).addEventListener("change",e=>{
