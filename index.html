@@ -1109,13 +1109,60 @@ ${d.latitude && d.longitude ? `
 <button>🗺️ Abrir localização no Google Maps</button>
 </a>` : "<p>Localização GPS ainda não registrada.</p>"}
   <button onclick="navegar(${d.id})">🗺️ Abrir no mapa</button>
+  <button onclick="novaEncomendaCliente(${d.id})">
+📦 NOVA ENCOMENDA PARA ESTE CLIENTE
+</button>
   <button onclick="document.getElementById('detalhesCliente').style.display='none'">Voltar</button>
  </div>`;
 
  tela.style.display="block";
 }
 
+async function novaEncomendaCliente(id){
 
+ const dados = await todas();
+ const d = dados.find(item => item.id === id);
+
+ if(!d){
+  alert("Cliente não encontrado.");
+  return;
+ }
+
+ clienteEditando = null;
+
+ document.getElementById("nome").value = d.nome || "";
+ document.getElementById("telefone").value = d.telefone || "";
+ document.getElementById("cep").value = d.cep || "";
+ document.getElementById("rua").value = d.rua || "";
+ document.getElementById("numero").value = d.numero || "";
+ document.getElementById("bairro").value = d.bairro || "";
+ document.getElementById("complemento").value = d.complemento || "";
+ document.getElementById("cidade").value = d.cidade || "";
+ document.getElementById("referencia").value = d.referencia || "";
+
+ document.getElementById("produto").value = "";
+ document.getElementById("codigoRastreio").value = "";
+ document.getElementById("etiqueta").value = "";
+
+ document.getElementById("prevEtiqueta").classList.add("hidden");
+
+ window.fotoCasaAtual = d.fotoCasa || "";
+
+ const fachada = document.getElementById("prevFachada");
+ if(d.fotoCasa){
+  fachada.src = d.fotoCasa;
+  fachada.classList.remove("hidden");
+ }
+
+ latitudeEntrega = d.latitude || null;
+ longitudeEntrega = d.longitude || null;
+
+ document.getElementById("detalhesCliente").style.display = "none";
+
+ abrir("cadastro");
+
+ alert("Dados recuperados! Fotografe a nova etiqueta e informe o código de rastreamento.");
+}
 function seguro(v){
  return String(v||"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
