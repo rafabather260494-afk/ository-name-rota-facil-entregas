@@ -1397,7 +1397,7 @@ async function irParaProximaEntrega(){
     encodeURIComponent(destino)+
     "&travelmode=driving";
 
-   window.location.href=url;
+   mostrarFichaEntrega(proxima,url);
 
   },()=>{
    alert("Não foi possível localizar seu GPS. Verifique a permissão de localização.");
@@ -1409,6 +1409,64 @@ async function irParaProximaEntrega(){
  }
 
 }
+  
+function mostrarFichaEntrega(d,url){
+
+ window.urlEntregaAtual=url;
+
+ let ficha=document.getElementById("fichaEntrega");
+
+ if(!ficha){
+  ficha=document.createElement("div");
+  ficha.id="fichaEntrega";
+  ficha.style.cssText="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);overflow:auto;padding:15px;";
+  document.body.appendChild(ficha);
+ }
+
+ const endereco=[
+  d.rua,
+  d.numero,
+  d.complemento,
+  d.bairro,
+  d.cidade,
+  d.cep
+ ].filter(Boolean).join(", ");
+
+ ficha.innerHTML=`
+  <div style="background:white;color:#222;max-width:450px;margin:25px auto;padding:18px;border-radius:15px;">
+   <h2>📦 DADOS DA ENTREGA</h2>
+
+   <h3>${seguro(d.nome)}</h3>
+
+   <p>📍 ${seguro(endereco)}</p>
+
+   ${d.fotoCasa
+    ? `<img src="${d.fotoCasa}" style="width:100%;border-radius:12px;margin:10px 0;">`
+    : `<p>📷 Nenhuma foto da fachada cadastrada.</p>`
+   }
+
+   <button onclick="abrirGpsFicha()" style="width:100%;padding:15px;background:#16803c;color:white;border:0;border-radius:10px;font-weight:bold;">
+    🗺️ ABRIR GPS
+   </button>
+
+   <button onclick="fecharFichaEntrega()" style="width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;">
+    FECHAR
+   </button>
+  </div>
+ `;
+
+ ficha.style.display="block";
+}
+
+function abrirGpsFicha(){
+ window.location.href=window.urlEntregaAtual;
+}
+
+function fecharFichaEntrega(){
+ document.getElementById("fichaEntrega").style.display="none";
+}
+
+
 async function lerEtiqueta(){
 
  const arquivo = document.getElementById("etiqueta").files[0];
