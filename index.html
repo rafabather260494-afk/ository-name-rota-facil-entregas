@@ -1383,7 +1383,7 @@ abrirBanco().then(atualizar).catch(()=>{
 
   fecharLeitorRastreio();
 
-  alert("Não foi possível abrir a câmera. Verifique a permissão e a internet.");
+  alert("Erro encontrado: " + (erro.message || erro));
  }
 }
 
