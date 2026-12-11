@@ -177,16 +177,16 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 <label>Cidade</label>
 <input id="cidade" placeholder="Cidade">
-
 <label>Produto / Código da encomenda</label>
 <input id="produto" placeholder="Descrição ou código">
+
 <label>Código de rastreamento</label>
 <input id="codigoRastreio" placeholder="Código lido no pacote">
-
 <div id="leitorRastreio" style="display:none;margin:12px 0">
-<video id="videoRastreio" autoplay playsinline style="width:100%;max-height:350px;background:#000;border-radius:12px"></video>
-<p>Aponte para o QR Code ou código de barras.</p>
-<button type="button" onclick="fecharLeitorRastreio()">FECHAR CÂMERA</button>
+  <video id="videoRastreio" autoplay playsinline
+  style="width:100%;max-height:350px;background:#000;border-radius:12px"></video>
+  <p>Aponte para o QR Code ou código de barras.</p>
+  <button type="button" onclick="fecharLeitorRastreio()">FECHAR CÂMERA</button>
 </div>
 <label>Foto da fachada da casa</label>
 <input type="file" id="fachada" accept="image/*" capture="environment">
@@ -618,6 +618,37 @@ function fotoPreview(input,preview){
 fotoPreview("etiqueta","prevEtiqueta");
 fotoPreview("fachada","prevFachada");
 
+async function prepararImagemEtiqueta(arquivo){
+ const imagem = await createImageBitmap(arquivo);
+ const canvas = document.createElement("canvas");
+
+ const escala = Math.max(2, 2000 / imagem.width);
+ canvas.width = Math.round(imagem.width * escala);
+ canvas.height = Math.round(imagem.height * escala);
+
+ const ctx = canvas.getContext("2d");
+ ctx.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+
+ const dados = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+ for(let i = 0; i < dados.data.length; i += 4){
+   const cinza =
+    0.299 * dados.data[i] +
+    0.587 * dados.data[i+1] +
+    0.114 * dados.data[i+2];
+
+   const contraste = Math.max(0, Math.min(255, (cinza - 128) * 1.5 + 128));
+
+   dados.data[i] = contraste;
+   dados.data[i+1] = contraste;
+   dados.data[i+2] = contraste;
+ }
+
+ ctx.putImageData(dados, 0, 0);
+
+ return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+}
+
 async function salvar(){
 
  const nome = document.getElementById("nome").value.trim();
@@ -645,7 +676,7 @@ async function salvar(){
  complemento: document.getElementById("complemento").value,
  cidade: document.getElementById("cidade").value,
  produto: document.getElementById("produto").value,
- codigoRastreio: document.getElementById("codigoRastreio").value.trim(),
+     codigoRastreio: document.getElementById("codigoRastreio").value.trim(),
  plataforma: document.getElementById("plataforma").value,
  referencia: document.getElementById("referencia").value,
  latitude: latitudeEntrega,
@@ -1292,7 +1323,7 @@ async function lerEtiqueta(){
 
  try{
    const resultado = await Tesseract.recognize(
-     arquivo,
+     await prepararImagemEtiqueta(arquivo),
      "por",
      {
        logger: info => {
@@ -1324,9 +1355,10 @@ if(cliente){
  document.getElementById("bairro").value = cliente.bairro || "";
  document.getElementById("complemento").value = cliente.complemento || "";
  document.getElementById("cidade").value = cliente.cidade || "";
-
  document.getElementById("referencia").value = cliente.referencia || "";
+
  window.fotoCasaAtual = cliente.fotoCasa || "";
+
  const preview = document.getElementById("prevFachada");
  if(preview && cliente.fotoCasa){
    preview.src = cliente.fotoCasa;
@@ -1379,8 +1411,7 @@ abrirBanco().then(atualizar).catch(()=>{
       const codigo = resultado.getText();
 
       document.getElementById("textoOCR").value = codigo;
-      document.getElementById("codigoRastreio").value = codigo;
-
+document.getElementById("codigoRastreio").value = codigo;
       controles.stop();
       area.style.display = "none";
 
@@ -1395,7 +1426,7 @@ abrirBanco().then(atualizar).catch(()=>{
 
   fecharLeitorRastreio();
 
-  alert("Erro encontrado: " + (erro.message || erro));
+  alert("Não foi possível abrir a câmera. Verifique a permissão e a internet.");
  }
 }
 
