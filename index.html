@@ -588,14 +588,37 @@ async function alterarStatus(id,status){
  }
 
 }
-function abrir(tela){
+
+function mostrarTela(tela){
  document.querySelectorAll("main section").forEach(s=>
   s.classList.add("hidden")
  );
 
- document.getElementById(tela).classList.remove("hidden");
- atualizar();
+ const destino = document.getElementById(tela);
+
+ if(destino){
+  destino.classList.remove("hidden");
+  atualizar();
+ }
 }
+
+function abrir(tela){
+ history.pushState({tela:tela}, "");
+ mostrarTela(tela);
+}
+
+if(!history.state || !history.state.tela){
+ history.replaceState({tela:"home"}, "");
+}
+
+window.addEventListener("popstate", function(event){
+ const tela = event.state && event.state.tela
+  ? event.state.tela
+  : "home";
+
+ mostrarTela(tela);
+});
+
 
 function fotoPreview(input,preview){
  document.getElementById(input).addEventListener("change",e=>{
