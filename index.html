@@ -1083,6 +1083,14 @@ async function verEndereco(id){
 <img src="${d.fotoCasa}" alt="Foto da fachada"
 style="width:100%;max-width:400px;border-radius:12px;margin:10px 0;">
 ` : "<p>📷 Nenhuma foto da fachada cadastrada.</p>"}
+  ${d.etiqueta ? `
+<img src="${URL.createObjectURL(d.etiqueta)}"
+alt="Foto da etiqueta"
+style="width:100%;max-width:400px;border-radius:12px;margin:10px 0;">
+` : "<p>📦 Foto da etiqueta não cadastrada.</p>"}
+
+<p><strong>Código de rastreamento:</strong>
+${seguro(d.codigoRastreio||"Não informado")}</p>
   <h3>${seguro(d.nome)}</h3>
   <p>Telefone: ${seguro(d.telefone||"Não informado")}</p>
   ${d.telefone ? `
@@ -1134,7 +1142,8 @@ async function editarCliente(id){
  document.getElementById("complemento").value=d.complemento||"";
  document.getElementById("cidade").value=d.cidade||"";
  document.getElementById("produto").value=d.produto||"";
- document.getElementById("plataforma").value=d.plataforma||"";
+ document.getElementById("codigoRastreio").value=d.codigoRastreio||"";
+  document.getElementById("plataforma").value=d.plataforma||"";
  document.getElementById("referencia").value=d.referencia||"";
 
  latitudeEntrega=d.latitude||null;
