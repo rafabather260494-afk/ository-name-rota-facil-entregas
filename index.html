@@ -180,6 +180,8 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 <label>Produto / Código da encomenda</label>
 <input id="produto" placeholder="Descrição ou código">
+<label>Código de rastreamento</label>
+<input id="codigoRastreio" placeholder="Código lido no pacote">
 
 <label>Foto da fachada da casa</label>
 <input type="file" id="fachada" accept="image/*" capture="environment">
@@ -638,6 +640,7 @@ async function salvar(){
  complemento: document.getElementById("complemento").value,
  cidade: document.getElementById("cidade").value,
  produto: document.getElementById("produto").value,
+ codigoRastreio: document.getElementById("codigoRastreio").value.trim(),
  plataforma: document.getElementById("plataforma").value,
  referencia: document.getElementById("referencia").value,
  latitude: latitudeEntrega,
@@ -1364,6 +1367,7 @@ abrirBanco().then(atualizar).catch(()=>{
       const codigo = resultado.getText();
 
       document.getElementById("textoOCR").value = codigo;
+      document.getElementById("codigoRastreio").value = codigo;
 
       controles.stop();
       area.style.display = "none";
