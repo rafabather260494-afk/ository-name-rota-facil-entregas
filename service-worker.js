@@ -1,4 +1,4 @@
-const CACHE_NAME = "rota-facil-v2";
+const CACHE_NAME = "rota-facil-v3";
 const ARQUIVOS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ARQUIVOS)));
