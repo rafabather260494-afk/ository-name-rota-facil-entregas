@@ -183,6 +183,11 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <label>Código de rastreamento</label>
 <input id="codigoRastreio" placeholder="Código lido no pacote">
 
+<div id="leitorRastreio" style="display:none;margin:12px 0">
+<video id="videoRastreio" autoplay playsinline style="width:100%;max-height:350px;background:#000;border-radius:12px"></video>
+<p>Aponte para o QR Code ou código de barras.</p>
+<button type="button" onclick="fecharLeitorRastreio()">FECHAR CÂMERA</button>
+</div>
 <label>Foto da fachada da casa</label>
 <input type="file" id="fachada" accept="image/*" capture="environment">
 <img id="prevFachada" class="photo hidden">
