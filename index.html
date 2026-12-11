@@ -138,10 +138,9 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 <button type="button" onclick="lerEtiqueta()">
 🔎 LER ETIQUETA AUTOMATICAMENTE
 </button>
-  <button type="button" onclick="lerCodigoRastreio()">
+<button type="button" onclick="lerCodigoRastreio()">
 📦 LER QR CODE / CÓDIGO DE BARRAS
 </button>
-
 <div class="card">
 <strong>Texto reconhecido na etiqueta:</strong>
 <textarea id="textoOCR" rows="6"
@@ -1335,50 +1334,66 @@ abrirBanco().then(atualizar).catch(()=>{
 });
   async function lerCodigoRastreio(){
 
- const arquivo = document.getElementById("etiqueta").files[0];
-
- if(!arquivo){
-  alert("Fotografe a etiqueta primeiro.");
-  return;
- }
-
- let url = "";
+ const area = document.getElementById("leitorRastreio");
+ const video = document.getElementById("videoRastreio");
 
  try{
+
   if(!window.ZXingBrowser){
    await new Promise((resolve,reject)=>{
-    const s=document.createElement("script");
-    s.src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
-    s.onload=resolve;
-    s.onerror=reject;
+    const s = document.createElement("script");
+    s.src = "https://unpkg.com/@zxing/browser@0.2.1";
+    s.onload = resolve;
+    s.onerror = reject;
     document.head.appendChild(s);
    });
   }
 
-  if(!window.ZXingBrowser ||
-     !window.ZXingBrowser.BrowserMultiFormatReader){
-   throw new Error("Leitor indisponível");
-  }
+  const leitor = new ZXingBrowser.BrowserMultiFormatReader();
 
-  const leitor = new window.ZXingBrowser.BrowserMultiFormatReader();
+  area.style.display = "block";
 
-  const imagem = new Image();
-  url = URL.createObjectURL(arquivo);
-  imagem.src = url;
+  window.controlesLeitorRastreio =
+   await leitor.decodeFromVideoDevice(
+    undefined,
+    video,
+    (resultado, erro, controles)=>{
 
-  await imagem.decode();
+     if(resultado){
 
-  const resultado = await leitor.decodeFromImageElement(imagem);
-  const codigo = resultado.getText();
+      const codigo = resultado.getText();
 
-  document.getElementById("textoOCR").value = codigo;
+      document.getElementById("textoOCR").value = codigo;
 
-  alert("Código encontrado: " + codigo);
+      controles.stop();
+      area.style.display = "none";
+
+      window.controlesLeitorRastreio = null;
+
+      alert("Código encontrado: " + codigo);
+     }
+    }
+   );
 
  }catch(erro){
-  alert("Não consegui identificar o código. Tente uma foto mais nítida e próxima.");
- }finally{
-  if(url) URL.revokeObjectURL(url);
+
+  fecharLeitorRastreio();
+
+  alert("Não foi possível abrir a câmera. Verifique a permissão e a internet.");
+ }
+}
+
+function fecharLeitorRastreio(){
+
+ if(window.controlesLeitorRastreio){
+  window.controlesLeitorRastreio.stop();
+  window.controlesLeitorRastreio = null;
+ }
+
+ const area = document.getElementById("leitorRastreio");
+
+ if(area){
+  area.style.display = "none";
  }
 }
 </script>
