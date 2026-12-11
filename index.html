@@ -1342,41 +1342,43 @@ abrirBanco().then(atualizar).catch(()=>{
   return;
  }
 
+ let url = "";
+
  try{
   if(!window.ZXingBrowser){
    await new Promise((resolve,reject)=>{
     const s=document.createElement("script");
-    s.src="https://unpkg.com/@zxing/browser@latest";
+    s.src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
     s.onload=resolve;
     s.onerror=reject;
     document.head.appendChild(s);
    });
   }
 
-  const leitor=new ZXingBrowser.BrowserMultiFormatReader();
-  const imagem=new Image();
-  imagem.src=URL.createObjectURL(arquivo);
+  if(!window.ZXingBrowser ||
+     !window.ZXingBrowser.BrowserMultiFormatReader){
+   throw new Error("Leitor indisponível");
+  }
 
-  imagem.onload=async()=>{
-   try{
-    const resultado=await leitor.decodeFromImageElement(imagem);
-    const codigo=resultado.getText();
-    document.getElementById("textoOCR").value=codigo;
-    alert("Código encontrado: "+codigo);
-   }catch(e){
-    alert("Não consegui ler. Tente fotografar o código mais de perto.");
-   }finally{
-    URL.revokeObjectURL(imagem.src);
-   }
-  };
+  const leitor = new window.ZXingBrowser.BrowserMultiFormatReader();
 
-  imagem.onerror=()=>{
-   URL.revokeObjectURL(imagem.src);
-   alert("Não foi possível abrir a foto.");
-  };
+  const imagem = new Image();
+  url = URL.createObjectURL(arquivo);
+  imagem.src = url;
 
- }catch(e){
-  alert("Não foi possível carregar o leitor. Verifique a internet.");
+  await imagem.decode();
+
+  const resultado = await leitor.decodeFromImageElement(imagem);
+  const codigo = resultado.getText();
+
+  document.getElementById("textoOCR").value = codigo;
+
+  alert("Código encontrado: " + codigo);
+
+ }catch(erro){
+  alert("Não consegui identificar o código. Tente uma foto mais nítida e próxima.");
+ }finally{
+  if(url) URL.revokeObjectURL(url);
  }
 }
 </script>
