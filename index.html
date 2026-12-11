@@ -623,6 +623,14 @@ function abrir(tela){
 
 window.addEventListener("popstate", function(){
 
+ const detalhes = document.getElementById("detalhesCliente");
+
+ if(detalhes && detalhes.style.display === "block"){
+  detalhes.style.display = "none";
+  history.pushState({rotaFacil:true}, "");
+  return;
+ }
+
  if(pilhaTelas.length > 0){
   telaAtual = pilhaTelas.pop();
  }else{
@@ -1152,9 +1160,10 @@ ${d.latitude && d.longitude ? `
   <button onclick="novaEncomendaCliente(${d.id})">
 📦 NOVA ENCOMENDA PARA ESTE CLIENTE
 </button>
-  <button onclick="document.getElementById('detalhesCliente').style.display='none'">Voltar</button>
+  <button onclick="history.back()">Voltar</button>
  </div>`;
 
+ history.pushState({detalhesCliente:true}, "");
  tela.style.display="block";
 }
 
