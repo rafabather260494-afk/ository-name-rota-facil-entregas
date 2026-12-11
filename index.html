@@ -31,14 +31,20 @@ button.dark{background:#101d35}
 small{color:#718096}
 .record{border-bottom:1px solid #e5eaf0;padding:12px 0}
 footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
+body.tema-escuro{background:#111827;color:#f1f5f9;}
+body.tema-escuro .card,body.tema-escuro .menuitem{background:#1f2937;color:#f1f5f9;border-color:#374151;}
+body.tema-escuro input,body.tema-escuro select,body.tema-escuro textarea{background:#111827;color:#f1f5f9;border-color:#475569;}
+body.tema-escuro small{color:#cbd5e1;}
+body.tema-escuro .record{border-color:#374151;}
 </style>
 </head>
 
 <body>
 
-<header>
-<h1>🚚 ROTA FÁCIL</h1>
-<p>ENTREGAS INTELIGENTES</p>
+<header id="cabecalhoApp">
+<img id="logoCabecalho" style="display:none;width:65px;height:65px;object-fit:contain;margin-bottom:8px;">
+<h1 id="tituloApp">🚚 ROTA FÁCIL</h1>
+<p id="descricaoApp">ENTREGAS INTELIGENTES</p>
 </header>
 
 <main>
@@ -115,6 +121,7 @@ footer{text-align:center;padding:20px;color:#8793a5;font-size:11px}
 </button>
  <button class="menuitem" onclick="abrir('mapa')"><span>🗺️</span>Mapa de entregas</button>
  <button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
+<button class="menuitem" onclick="abrir('personalizar')"><span>⚙️</span>Personalizar tela inicial</button>
 </div>
 </section>
 
@@ -246,6 +253,24 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </div>
 </section>
 
+<section id="personalizar" class="hidden">
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
+<h2>⚙️ Personalizar tela inicial</h2>
+<div class="card">
+<label>Nome do aplicativo</label>
+<input id="nomeApp" placeholder="ROTA FÁCIL">
+<label>Subtítulo</label>
+<input id="subtituloApp" placeholder="ENTREGAS INTELIGENTES">
+<h3>Logotipo</h3>
+<input type="file" id="logoApp" accept="image/*">
+<img id="previewLogo" class="photo hidden">
+<h3>Cor principal</h3>
+<input type="color" id="corApp" value="#101d35">
+<h3>Tema</h3>
+<select id="temaApp"><option value="claro">Modo claro</option><option value="escuro">Modo escuro</option></select>
+<button onclick="salvarPersonalizacao()">💾 SALVAR PERSONALIZAÇÃO</button>
+</div>
+</section>
 </main>
 
 <footer>ROTA FÁCIL – ENTREGAS © 2026</footer>
@@ -1641,6 +1666,54 @@ function fecharLeitorRastreio(){
   area.style.display = "none";
  }
 }
+function aplicarPersonalizacao(){
+ const nome=localStorage.getItem("rotaNomeApp")||"🚚 ROTA FÁCIL";
+ const subtitulo=localStorage.getItem("rotaSubtituloApp")||"ENTREGAS INTELIGENTES";
+ const cor=localStorage.getItem("rotaCorApp")||"#101d35";
+ const tema=localStorage.getItem("rotaTemaApp")||"claro";
+ const logo=localStorage.getItem("rotaLogoApp");
+ document.getElementById("tituloApp").textContent=nome;
+ document.getElementById("descricaoApp").textContent=subtitulo;
+ document.getElementById("cabecalhoApp").style.background=cor;
+ document.querySelectorAll("button:not(.secondary):not(.menuitem)").forEach(b=>b.style.background=cor);
+ document.body.classList.toggle("tema-escuro",tema==="escuro");
+ if(logo){const img=document.getElementById("logoCabecalho");img.src=logo;img.style.display="block";}
+ document.getElementById("nomeApp").value=nome;
+ document.getElementById("subtituloApp").value=subtitulo;
+ document.getElementById("corApp").value=cor;
+ document.getElementById("temaApp").value=tema;
+}
+function salvarPersonalizacao(){
+ const nome=document.getElementById("nomeApp").value.trim();
+ const subtitulo=document.getElementById("subtituloApp").value.trim();
+ const cor=document.getElementById("corApp").value;
+ const tema=document.getElementById("temaApp").value;
+ localStorage.setItem("rotaNomeApp",nome||"🚚 ROTA FÁCIL");
+ localStorage.setItem("rotaSubtituloApp",subtitulo||"ENTREGAS INTELIGENTES");
+ localStorage.setItem("rotaCorApp",cor);
+ localStorage.setItem("rotaTemaApp",tema);
+ const arquivo=document.getElementById("logoApp").files[0];
+ if(arquivo){
+ const leitor=new FileReader();
+ leitor.onload=function(){
+ const imagem=new Image();
+ imagem.onload=function(){
+ const canvas=document.createElement("canvas");canvas.width=250;canvas.height=250;
+ const ctx=canvas.getContext("2d");
+ const escala=Math.min(250/imagem.width,250/imagem.height);
+ const largura=imagem.width*escala;const altura=imagem.height*escala;
+ ctx.drawImage(imagem,(250-largura)/2,(250-altura)/2,largura,altura);
+ localStorage.setItem("rotaLogoApp",canvas.toDataURL("image/jpeg",0.75));
+ finalizarPersonalizacao();
+ };
+ imagem.src=leitor.result;
+ };
+ leitor.readAsDataURL(arquivo);
+ }else{finalizarPersonalizacao();}
+}
+function finalizarPersonalizacao(){aplicarPersonalizacao();alert("Personalização salva com sucesso!");}
+document.addEventListener("DOMContentLoaded",aplicarPersonalizacao);
+
 </script>
 
 </body>
