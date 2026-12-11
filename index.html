@@ -1325,6 +1325,13 @@ if(cliente){
  document.getElementById("complemento").value = cliente.complemento || "";
  document.getElementById("cidade").value = cliente.cidade || "";
 
+ document.getElementById("referencia").value = cliente.referencia || "";
+ window.fotoCasaAtual = cliente.fotoCasa || "";
+ const preview = document.getElementById("prevFachada");
+ if(preview && cliente.fotoCasa){
+   preview.src = cliente.fotoCasa;
+   preview.style.display = "block";
+ }
  latitudeEntrega = cliente.latitude || null;
  longitudeEntrega = cliente.longitude || null;
 
