@@ -1440,6 +1440,7 @@ function mostrarFichaEntrega(d,url){
    <h3>${seguro(d.nome)}</h3>
 
    <p>📍 ${seguro(endereco)}</p>
+   ${d.referencia ? `<p>🧭 Referência: ${seguro(d.referencia)}</p>` : ""}
 
    ${d.fotoCasa
     ? `<img src="${d.fotoCasa}" style="width:100%;border-radius:12px;margin:10px 0;">`
