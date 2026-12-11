@@ -186,6 +186,9 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
   <video id="videoRastreio" autoplay playsinline
   style="width:100%;max-height:350px;background:#000;border-radius:12px"></video>
   <p>Aponte para o QR Code ou código de barras.</p>
+  <button type="button" onclick="capturarCodigoRastreio()">
+📷 CAPTURAR CÓDIGO
+</button>
   <button type="button" onclick="fecharLeitorRastreio()">FECHAR CÂMERA</button>
 </div>
 <label>Foto da fachada da casa</label>
@@ -1483,6 +1486,39 @@ document.getElementById("codigoRastreio").value = codigo;
   fecharLeitorRastreio();
 
   alert("Não foi possível abrir a câmera. Verifique a permissão e a internet.");
+ }
+}
+
+async function capturarCodigoRastreio(){
+
+ const video = document.getElementById("videoRastreio");
+
+ if(!video.videoWidth){
+  alert("Aguarde a câmera carregar.");
+  return;
+ }
+
+ try{
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const contexto = canvas.getContext("2d");
+  contexto.drawImage(video,0,0);
+
+  const leitor = new ZXingBrowser.BrowserMultiFormatReader();
+const imagem = canvas.toDataURL("image/png");
+const resultado = await leitor.decodeFromImageUrl(imagem);
+   const codigo = resultado.getText();
+
+  document.getElementById("codigoRastreio").value = codigo;
+  document.getElementById("textoOCR").value = codigo;
+
+  fecharLeitorRastreio();
+  alert("Código capturado: " + codigo);
+
+ }catch(erro){
+  alert("Código não encontrado. Aproxime a câmera e tente novamente.");
  }
 }
 
