@@ -23,8 +23,8 @@ input,select,textarea{width:100%;padding:13px;border:1px solid #d8e0eb;border-ra
 button{border:0;border-radius:11px;padding:14px;background:#1479db;color:white;font-size:15px;font-weight:bold;width:100%;margin-top:10px}
 button.secondary{background:#e8f1fc;color:#145b9c}
 button.dark{background:#101d35}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.menuitem{background:white;color:#17243a;border:1px solid #dce5ef;text-align:left;min-height:105px;border-radius:15px;box-shadow:0 4px 14px #102c4b0d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.menuitem{background:white;color:#17243a;border:1px solid #dce5ef;text-align:left;min-height:115px;border-radius:17px;box-shadow:0 4px 14px #102c4b0d}
 .menuitem span{display:block;font-size:27px;margin-bottom:8px}
 .hidden{display:none}
 .photo{width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px}
@@ -52,9 +52,9 @@ body.tema-escuro .record{border-color:#374151;}
 
 
 <section id="home">
-<h2>Olá, entregador!</h2>
+<div style="background:linear-gradient(135deg,#102b50,#167b91);color:white;padding:22px;border-radius:18px;margin-bottom:16px;box-shadow:0 8px 22px #102b5030"><small style="color:#c5e8f2">PAINEL DE OPERAÇÕES</small><h2 style="color:white;margin:10px 0">Olá, entregador!</h2><p style="color:#e0f2f7;margin:0">Sua logística em um só lugar.</p><p style="font-size:12px;color:#c5e8f2">ROTA FÁCIL PRO • GESTÃO INTELIGENTE</p></div>
   <button onclick="irParaProximaEntrega()"
- style="background:#087f5b;color:white;padding:15px;width:100%;border-radius:10px;font-size:17px;">
+ style="background:linear-gradient(135deg,#087f5b,#13a879);color:white;padding:19px;width:100%;border-radius:14px;font-size:18px;box-shadow:0 6px 16px #087f5b40;">
  🚚 INICIAR ROTA INTELIGENTE
 </button>
 
@@ -81,38 +81,39 @@ body.tema-escuro .record{border-color:#374151;}
  style="display:none"
  onchange="restaurarBackupArquivo(this)"
 >
-<h3>📊 Painel de entregas</h3>
+<div class="card" style="background:linear-gradient(135deg,#e8f5ff,#ffffff);border-left:5px solid #167b91"><h3>💼 CENTRAL DE RESULTADOS</h3><p>📦 Acompanhe seus pacotes entregues</p><p>💰 Consulte suas comissões e ganhos</p><button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO</button></div>
+<h3>📊 RESUMO OPERACIONAL</h3>
 
-<div class="grid">
+<div class="grid" style="align-items:stretch">
  <div class="card">
-  <strong id="total">0</strong>
+  <strong id="total" style="font-size:30px;color:#176b83">0</strong>
   <p><small>Total de encomendas</small></p>
  </div>
 
  <div class="card">
-  <strong id="clientes">0</strong>
+  <strong id="clientes" style="font-size:30px;color:#176b83">0</strong>
   <p><small>Clientes registrados</small></p>
  </div>
 
  <div class="card">
-  <strong id="pendentes">0</strong>
+  <strong id="pendentes" style="font-size:30px;color:#d97706">0</strong>
   <p><small>🟠 Pendentes</small></p>
  </div>
 
  <div class="card">
-  <strong id="entregues">0</strong>
+  <strong id="entregues" style="font-size:30px;color:#16845b">0</strong>
   <p><small>🟢 Entregues</small></p>
  </div>
 
  <div class="card">
-  <strong id="naoEntregues">0</strong>
+  <strong id="naoEntregues" style="font-size:30px;color:#dc2626">0</strong>
   <p><small>🔴 Não entregues</small></p>
  </div>
 </div>
 
-<h3>Central de entregas</h3>
+<h3>CENTRAL DE OPERAÇÕES</h3>
 
-<div class="grid">
+<div class="grid" style="align-items:stretch">
  <button class="menuitem" onclick="abrir('cadastro')"><span>📦</span>Nova encomenda</button>
  <button class="menuitem" onclick="abrir('lista')"><span>👥</span>Clientes salvos</button>
  <button class="menuitem" onclick="abrir('bairros')"><span>🏘️</span>Separar bairros</button>
@@ -170,7 +171,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <label>Rua / Avenida</label>
 <input id="rua" placeholder="Nome da rua">
 
-<div class="grid">
+<div class="grid" style="align-items:stretch">
 <div>
 <label>Número</label>
 <input id="numero" placeholder="Número">
