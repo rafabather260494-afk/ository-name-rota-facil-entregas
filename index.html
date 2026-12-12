@@ -434,33 +434,25 @@ function normalizarTexto(valor){
 
 async function buscarClienteCadastrado(texto){
  const dados = await todas();
- const normal = v => normalizarTexto(v);
- const palavrasOCR = normal(texto).match(/[a-z0-9]{3,}/g) || [];
+ function palavras(valor){
+  return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(p => p.length >= 2);
+ }
+ const palavrasOCR = palavras(texto);
+ const numerosOCR = texto.replace(/\D/g,"");
  let melhor = null;
  let maior = 0;
-
  for(const c of dados){
+  const nome = palavras(c.nome);
   let pontos = 0;
-  const nome = normal(c.nome);
-  const palavrasNome = nome.match(/[a-z0-9]{3,}/g) || [];
-
-  for(const palavra of palavrasNome){
+  for(const palavra of nome){
    if(palavrasOCR.includes(palavra)) pontos += palavra.length >= 5 ? 5 : 2;
   }
-
   const telefone = String(c.telefone || "").replace(/\D/g,"");
-  const numeros = texto.replace(/\D/g,"");
-  if(telefone.length >= 10 && numeros.includes(telefone)) pontos += 20;
-
   const cep = String(c.cep || "").replace(/\D/g,"");
-  if(cep.length >= 8 && numeros.includes(cep)) pontos += 15;
-
-  if(pontos > maior){
-   maior = pontos;
-   melhor = c;
-  }
+  if(telefone.length >= 10 && numerosOCR.includes(telefone)) pontos += 20;
+  if(cep.length >= 8 && numerosOCR.includes(cep)) pontos += 15;
+  if(pontos > maior){ maior = pontos; melhor = c; }
  }
-
  return maior >= 5 ? melhor : null;
 }
 
