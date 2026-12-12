@@ -434,21 +434,34 @@ function normalizarTexto(valor){
 
 async function buscarClienteCadastrado(texto){
  const dados = await todas();
- const textoLimpo = normalizarTexto(texto);
- const numerosOCR = texto.replace(/\D/g,"");
- let melhorCliente = null;
- let melhorPontuacao = 0;
- for(const cliente of dados){
-  const nome = normalizarTexto(cliente.nome);
-  const telefone = String(cliente.telefone || "").replace(/\D/g,"");
-  const endereco = normalizarTexto((cliente.rua || "") + (cliente.numero || ""));
+ const normal = v => normalizarTexto(v);
+ const palavrasOCR = normal(texto).match(/[a-z0-9]{3,}/g) || [];
+ let melhor = null;
+ let maior = 0;
+
+ for(const c of dados){
   let pontos = 0;
-  if(nome.length >= 5 && textoLimpo.includes(nome)) pontos += 10;
-  if(telefone.length >= 10 && numerosOCR.includes(telefone)) pontos += 15;
-  if(endereco.length >= 5 && textoLimpo.includes(endereco)) pontos += 5;
-  if(pontos > melhorPontuacao){ melhorPontuacao = pontos; melhorCliente = cliente; }
+  const nome = normal(c.nome);
+  const palavrasNome = nome.match(/[a-z0-9]{3,}/g) || [];
+
+  for(const palavra of palavrasNome){
+   if(palavrasOCR.includes(palavra)) pontos += palavra.length >= 5 ? 5 : 2;
+  }
+
+  const telefone = String(c.telefone || "").replace(/\D/g,"");
+  const numeros = texto.replace(/\D/g,"");
+  if(telefone.length >= 10 && numeros.includes(telefone)) pontos += 20;
+
+  const cep = String(c.cep || "").replace(/\D/g,"");
+  if(cep.length >= 8 && numeros.includes(cep)) pontos += 15;
+
+  if(pontos > maior){
+   maior = pontos;
+   melhor = c;
+  }
  }
- return melhorPontuacao >= 10 ? melhorCliente : null;
+
+ return maior >= 5 ? melhor : null;
 }
 
 async function sugerirClientes(texto){
