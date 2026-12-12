@@ -82,6 +82,7 @@ body.tema-escuro .record{border-color:#374151;}
  onchange="restaurarBackupArquivo(this)"
 >
 <div class="card" style="background:linear-gradient(135deg,#e8f5ff,#ffffff);border-left:5px solid #167b91"><h3>💼 CENTRAL DE RESULTADOS</h3><p>📦 Acompanhe seus pacotes entregues</p><p>💰 Consulte suas comissões e ganhos</p><button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO</button></div>
+<div class="grid"><div class="card"><small>💰 GANHOS DE HOJE</small><h2 id="homeGanhosHoje">R$ 0,00</h2></div><div class="card"><small>📅 GANHOS DO MÊS</small><h2 id="homeGanhosMes">R$ 0,00</h2></div><div class="card"><small>📦 PACOTES ENTREGUES</small><h2 id="homePacotes">0</h2></div><div class="card"><small>🏆 GANHOS ACUMULADOS</small><h2 id="homeGanhosTotal">R$ 0,00</h2></div></div>
 <h3>📊 RESUMO OPERACIONAL</h3>
 
 <div class="grid" style="align-items:stretch">
@@ -645,6 +646,14 @@ async function atualizarGanhos(){
  document.getElementById("ganhosHoje").textContent=moeda(total(entregues.filter(d=>d.dataComissao && dataLocal(d.dataComissao)===dataLocal(agora))));
  document.getElementById("ganhosMes").textContent=moeda(total(entregues.filter(d=>d.dataComissao && dataLocal(d.dataComissao).slice(0,7)===mesAtual)));
  document.getElementById("ganhosTotal").textContent=moeda(total(entregues));
+ const homeHoje=document.getElementById("homeGanhosHoje");
+ if(homeHoje) homeHoje.textContent=moeda(total(entregues.filter(d=>d.dataComissao && dataLocal(d.dataComissao)===dataLocal(agora))));
+ const homeMes=document.getElementById("homeGanhosMes");
+ if(homeMes) homeMes.textContent=moeda(total(entregues.filter(d=>d.dataComissao && dataLocal(d.dataComissao).slice(0,7)===mesAtual)));
+ const homePacotes=document.getElementById("homePacotes");
+ if(homePacotes) homePacotes.textContent=entregues.length;
+ const homeTotal=document.getElementById("homeGanhosTotal");
+ if(homeTotal) homeTotal.textContent=moeda(total(entregues));
  const historico=document.getElementById("historicoGanhos");
  if(historico){
   historico.style.whiteSpace="pre-line";
@@ -662,7 +671,7 @@ function mostrarTela(tela){
  if(destino){
   destino.classList.remove("hidden");
   atualizar();
-  if(tela==="ganhos") atualizarGanhos();
+  if(tela==="ganhos" || tela==="home") atualizarGanhos();
  }
 }
 
@@ -1152,7 +1161,7 @@ async function registrarLocal(id){
 
    tx.oncomplete=()=>{
     atualizar();
-  if(tela==="ganhos") atualizarGanhos();
+  if(tela==="ganhos" || tela==="home") atualizarGanhos();
     alert("Localização GPS e endereço salvos!");
    };
 
