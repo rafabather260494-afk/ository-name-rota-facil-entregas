@@ -37,6 +37,158 @@ body.tema-escuro input,body.tema-escuro select,body.tema-escuro textarea{backgro
 body.tema-escuro small{color:#cbd5e1;}
 body.tema-escuro .record{border-color:#374151;}
 #cabecalhoApp{background:linear-gradient(135deg,#0e3158,#176b83)}
+
+/* PAINEL PROFISSIONAL DE ENTREGAS */
+.entregas-pro{
+ background:#f1f4f8;
+ padding:12px;
+ border-radius:20px;
+}
+
+.entregas-pro .painel-entregas{
+ background:linear-gradient(135deg,#0b1d32,#173b5b);
+ color:white;
+ padding:23px 18px;
+ border-radius:20px;
+ margin:15px 0;
+ box-shadow:0 8px 22px #10243d25;
+}
+
+.entregas-pro .painel-entregas h1{
+ font-size:27px;
+ margin:8px 0;
+}
+
+.entregas-pro .painel-entregas p{
+ color:#b9cde0;
+ font-size:13px;
+}
+
+.entregas-pro .painel-entregas small{
+ color:#b9cde0;
+}
+
+.entregas-pro .resumo-entregas{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin-top:20px;
+}
+
+.entregas-pro .resumo-entregas div{
+ background:#1c3b58;
+ border-radius:13px;
+ padding:14px;
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+}
+
+.entregas-pro .resumo-entregas span{
+ font-size:22px;
+}
+
+.entregas-pro .resumo-entregas strong{
+ font-size:27px;
+ color:#ffffff;
+}
+
+.entregas-pro .botao-rota-pro{
+ background:linear-gradient(135deg,#087f5b,#10a878);
+ border-radius:15px;
+ padding:19px;
+ text-align:left;
+ box-shadow:0 6px 15px #087f5b30;
+}
+
+.entregas-pro .botao-rota-pro small{
+ display:block;
+ color:#d7f5e9;
+ margin-top:6px;
+}
+
+.entregas-pro h3{
+ color:#173b5b;
+ margin:24px 0 13px;
+}
+
+.entregas-pro .grade-bairros{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+
+.entregas-pro .record{
+ background:white;
+ border:1px solid #e1e8ef;
+ border-radius:15px;
+ padding:14px;
+ margin:0 0 12px;
+ box-shadow:0 3px 12px #10243d0c;
+}
+
+.entregas-pro details summary{
+ cursor:pointer;
+ font-weight:bold;
+ color:#173b5b;
+}
+
+.entregas-pro button.secondary{
+ width:auto;
+}
+.entregas-pro .cartao-bairro{
+ background:#18334D;
+ color:white;
+ border-radius:16px;
+ padding:15px;
+ box-shadow:0 5px 14px #10243d18;
+ margin:0;
+ min-width:0;
+}
+
+.entregas-pro .cabecalho-bairro{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+
+.entregas-pro .icone-bairro{
+ font-size:27px;
+}
+
+.entregas-pro .cabecalho-bairro h3{
+ color:#fff;
+ margin:0 0 4px;
+ font-size:15px;
+}
+
+.entregas-pro .cabecalho-bairro p{
+ color:#c1d2e2;
+ margin:0;
+ font-size:12px;
+}
+
+.entregas-pro .quantidade-bairro{
+ margin-left:auto;
+ color:#43D6A0;
+ font-size:24px;
+}
+
+.entregas-pro .cartao-bairro details{
+ background:#fff;
+ color:#173b5b;
+ border-radius:12px;
+ padding:12px;
+ margin-top:12px;
+}
+
+.entregas-pro .cartao-bairro details p{
+ color:#17243a;
+}
+
+.entregas-pro .cartao-bairro details button{
+ font-size:13px;
+}
 </style>
 </head>
 
@@ -235,18 +387,44 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <div id="clientesLista" class="card"></div>
 </section>
 <div id="detalhesCliente" style="display:none;"></div>
+
 <section id="bairros" class="hidden">
+
+<div class="entregas-pro">
+
 <button class="secondary" onclick="abrir('home')">← Voltar</button>
 
-<h2>📦 ENTREGAS</h2>
+<header class="painel-entregas">
+ <small>ROTA FÁCIL PRO</small>
+ <h1>📦 ENTREGAS</h1>
+ <p>Central de operações logísticas</p>
 
-<h3>🏘️ Separação por bairros</h3>
-<div id="listaBairros" class="card"></div>
+ <div class="resumo-entregas">
+  <div>
+   <span>📦</span>
+   <strong id="totalPainel">0</strong>
+   <small>Total de pacotes</small>
+  </div>
+  <div>
+   <span>✅</span>
+   <strong id="entreguesPainel">0</strong>
+   <small>Entregues</small>
+  </div>
+ </div>
+</header>
 
-<hr>
-<h3>📋 Histórico completo de encomendas</h3>
+<button class="botao-rota-pro" onclick="irParaProximaEntrega()">
+ 🚚 INICIAR ROTA INTELIGENTE
+ <small>Organizar próximas entregas</small>
+</button>
 
+<h3>🏘️ BAIRROS DE ENTREGA</h3>
+
+<div id="listaBairros" class="grade-bairros"></div>
+
+</div>
 </section>
+
 
 <section id="relatorio" class="hidden">
  <button class="secondary" onclick="abrir('home')">← Voltar</button>
@@ -1048,7 +1226,10 @@ document.getElementById("pendentes").textContent=
 
 document.getElementById("entregues").textContent=
  dados.filter(d=>d.status==="entregue").length;
+document.getElementById("totalPainel").textContent=dados.length;
 
+document.getElementById("entreguesPainel").textContent=
+ dados.filter(d=>d.status==="entregue").length;
 document.getElementById("naoEntregues").textContent=
  dados.filter(d=>d.status==="nao_entregue").length;
 
@@ -1072,16 +1253,16 @@ document.getElementById("naoEntregues").textContent=
   const bairrosFixos=["Vila Bela","Vila Nova","Itebe","Sete"];
  const grupos={};
 
- bairrosFixos.forEach(b=>grupos[b]=[]);
+bairrosFixos.forEach(b=>grupos[b]=[]);
 
+grupos["Outros bairros"]=[];
  dados.forEach(d=>{
   const bairroOriginal=String(d.bairro||"").trim();
   const bairroEncontrado=bairrosFixos.find(
    b=>b.toLowerCase()===bairroOriginal.toLowerCase()
   );
 
-  const bairro=bairroEncontrado||bairroOriginal||"Outros bairros";
-
+const bairro=bairroEncontrado||"Outros bairros";
   if(!grupos[bairro]) grupos[bairro]=[];
 
   const nome=String(d.nome||"").trim().toLowerCase();
@@ -1103,9 +1284,18 @@ document.getElementById("naoEntregues").textContent=
 
 
 document.getElementById("listaBairros").innerHTML=
- Object.entries(grupos).map(([bairro,clientes])=>`
-  <div class="record">
-   <h3>🏘️ ${seguro(bairro)}</h3>
+  Object.entries(grupos).map(([bairro,clientes])=>`
+  <div class="cartao-bairro">
+   <div class="cabecalho-bairro">
+    <span class="icone-bairro">🏘️</span>
+    <div>
+     <h3>${seguro(bairro)}</h3>
+     <p>${clientes.length} cliente(s)</p>
+    </div>
+    <strong class="quantidade-bairro">${
+     clientes.reduce((s,c)=>s+c.encomendas.length,0)
+    }</strong>
+   </div>
    <p>${clientes.length} cliente(s) • ${
     clientes.reduce((s,c)=>s+c.encomendas.length,0)
    } encomenda(s)</p>
