@@ -269,7 +269,39 @@ body.tema-escuro .record{border-color:#374151;}
 <div class="card" style="background:linear-gradient(135deg,#e8f5ff,#ffffff);border-left:5px solid #167b91"><h3>💼 CENTRAL DE RESULTADOS</h3><p>📦 Acompanhe seus pacotes entregues</p><p>💰 Consulte suas comissões e ganhos</p><button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO</button></div>
 <div class="grid"><div class="card"><small>💰 GANHOS DE HOJE</small><h2 id="homeGanhosHoje">R$ 0,00</h2></div><div class="card"><small>📅 GANHOS DO MÊS</small><h2 id="homeGanhosMes">R$ 0,00</h2></div><div class="card"><small>📦 PACOTES ENTREGUES</small><h2 id="homePacotes">0</h2></div><div class="card"><small>🏆 GANHOS ACUMULADOS</small><h2 id="homeGanhosTotal">R$ 0,00</h2></div></div>
 <h3>📊 RESUMO OPERACIONAL</h3>
+<div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:18px;margin-top:15px">
 
+ <h3 style="color:#43D6A0">⏱️ PREVISÃO INTELIGENTE DA ROTA</h3>
+
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+  <div>
+   <small>📦 ENTREGAS PENDENTES</small>
+   <h2 id="homeRotaPendentes">0</h2>
+  </div>
+
+  <div>
+   <small>⏱️ TEMPO ESTIMADO</small>
+   <h2 id="homeRotaTempo">Calculando...</h2>
+  </div>
+
+  <div>
+   <small>📍 DISTÂNCIA ESTIMADA</small>
+   <h2 id="homeRotaDistancia">Calculando...</h2>
+  </div>
+
+  <div>
+   <small>🏘️ BAIRRO PRIORITÁRIO</small>
+   <h2 id="homeRotaBairro">Calculando...</h2>
+  </div>
+
+ </div>
+
+ <p style="color:#c1d2e2;font-size:12px">
+ Previsão baseada nas encomendas cadastradas e nas coordenadas GPS.
+ </p>
+
+</div>
 <div class="grid" style="align-items:stretch">
  <div class="card">
   <strong id="total" style="font-size:30px;color:#176b83">0</strong>
@@ -764,7 +796,8 @@ async function guardarComprovante(id,input){
 
  try{
   const dados=await todas();
-  const encomenda=dados.find(d=>d.id===Number(id));
+   
+   const encomenda=dados.find(d=>d.id===Number(id));
 
   if(!encomenda){
    alert("Encomenda não encontrada.");
@@ -798,7 +831,7 @@ async function guardarComprovante(id,input){
 async function compartilharFoto(id){
  try{
   const dados=await todas();
-  const encomenda=dados.find(d=>d.id===Number(id));
+    const encomenda=dados.find(d=>d.id===Number(id));
 
   if(!encomenda || !encomenda.comprovanteEntrega){
    alert("Comprovante não encontrado.");
@@ -910,6 +943,102 @@ async function atualizarGanhos(){
  const campo=document.getElementById("comissaoPacote");
  if(campo) campo.value=localStorage.getItem("rotaComissaoPacote") || "";
  const dados=await todas();
+ const pendentesRota=dados.filter(d=>
+  !d.status || d.status==="pendente"
+ );
+
+ const campoPendentes=document.getElementById("homeRotaPendentes");
+ if(campoPendentes){
+  campoPendentes.textContent=pendentesRota.length;
+ }
+
+ const contagemBairros={};
+
+ pendentesRota.forEach(d=>{
+  const bairro=(d.bairro||"Sem bairro").trim();
+  contagemBairros[bairro]=(contagemBairros[bairro]||0)+1;
+ });
+
+ const bairroPrioritario=Object.entries(contagemBairros)
+  .sort((a,b)=>b[1]-a[1])[0];
+
+ const campoBairro=document.getElementById("homeRotaBairro");
+
+ if(campoBairro){
+  campoBairro.textContent=bairroPrioritario
+   ? bairroPrioritario[0]+" ("+bairroPrioritario[1]+")"
+   : "Nenhum";
+ }
+ // PREVISAO DE DISTANCIA E TEMPO DA ROTA
+
+ const pontosGPS=pendentesRota.filter(d=>
+  d.latitude!=null &&
+  d.longitude!=null
+ );
+
+ let distanciaTotal=0;
+ const restantes=pontosGPS.slice();
+
+ function calcularDistancia(a,b){
+  const rad=v=>v*Math.PI/180;
+  const dLat=rad(b.latitude-a.latitude);
+  const dLon=rad(b.longitude-a.longitude);
+
+  const x=Math.sin(dLat/2)**2+
+   Math.cos(rad(a.latitude))*
+   Math.cos(rad(b.latitude))*
+   Math.sin(dLon/2)**2;
+
+  return 6371*2*Math.atan2(
+   Math.sqrt(x),Math.sqrt(1-x)
+  );
+ }
+
+ if(restantes.length>1){
+  let atual=restantes.shift();
+
+  while(restantes.length){
+   let melhor=0;
+   let menor=Infinity;
+
+   restantes.forEach((p,i)=>{
+    const distancia=calcularDistancia(atual,p);
+    if(distancia<menor){
+     menor=distancia;
+     melhor=i;
+    }
+   });
+
+   distanciaTotal+=menor;
+   atual=restantes.splice(melhor,1)[0];
+  }
+ }
+
+ const campoDistancia=document.getElementById("homeRotaDistancia");
+ const campoTempo=document.getElementById("homeRotaTempo");
+
+ if(campoDistancia){
+  campoDistancia.textContent=pontosGPS.length
+   ? distanciaTotal.toFixed(1)+" km"
+   : "GPS pendente";
+ }
+
+ if(campoTempo){
+  if(pontosGPS.length){
+   const minutos=Math.ceil(
+    (distanciaTotal/25)*60+
+    pendentesRota.length*5
+   );
+
+   const horas=Math.floor(minutos/60);
+   const resto=minutos%60;
+
+   campoTempo.textContent=
+    (horas?horas+"h ":"")+resto+" min";
+  }else{
+   campoTempo.textContent="GPS pendente";
+  }
+ }
  const entregues=dados.filter(d=>d.status==="entregue" && d.comissaoRegistrada);
  const agora=new Date();
  const dataLocal=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
