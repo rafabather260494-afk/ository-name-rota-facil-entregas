@@ -152,6 +152,9 @@ body.tema-escuro .record{border-color:#374151;}
 <button type="button" onclick="lerCodigoRastreio()">
 📦 LER QR CODE / CÓDIGO DE BARRAS
 </button>
+<button type="button" onclick="lerEtiquetaAoVivo()">
+📷 LER ETIQUETA AO VIVO
+</button>
 <div class="card">
 <strong>Texto reconhecido na etiqueta:</strong>
 <textarea id="textoOCR" rows="6"
@@ -1764,13 +1767,24 @@ const resultado = await leitor.decodeFromImageUrl(imagem);
 
 function fecharLeitorRastreio(){
 
+ window.ocrAoVivoAtivo = false;
+
+ if(window.streamEtiquetaAoVivo){
+  window.streamEtiquetaAoVivo.getTracks().forEach(track => track.stop());
+  window.streamEtiquetaAoVivo = null;
+ }
+
  if(window.controlesLeitorRastreio){
   window.controlesLeitorRastreio.stop();
   window.controlesLeitorRastreio = null;
  }
 
- const area = document.getElementById("leitorRastreio");
+ const video = document.getElementById("videoRastreio");
+ if(video){
+  video.srcObject = null;
+ }
 
+ const area = document.getElementById("leitorRastreio");
  if(area){
   area.style.display = "none";
  }
@@ -1822,6 +1836,82 @@ function salvarPersonalizacao(){
 }
 function finalizarPersonalizacao(){aplicarPersonalizacao();alert("Personalização salva com sucesso!");}
 document.addEventListener("DOMContentLoaded",aplicarPersonalizacao);
+
+  
+async function lerEtiquetaAoVivo(){
+ const area=document.getElementById("leitorRastreio");
+ const video=document.getElementById("videoRastreio");
+ const campo=document.getElementById("textoOCR");
+
+ if(!window.Tesseract){
+  alert("Reconhecimento indisponível. Verifique a internet.");
+  return;
+ }
+
+ area.style.display="block";
+
+ try{
+  window.streamEtiquetaAoVivo=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"environment"},
+   audio:false
+  });
+
+  video.srcObject=window.streamEtiquetaAoVivo;
+  await video.play();
+
+  window.ocrAoVivoAtivo=true;
+  campo.value="Câmera ativa. Procurando cliente...";
+
+  const canvas=document.createElement("canvas");
+  const contexto=canvas.getContext("2d");
+
+  while(window.ocrAoVivoAtivo){
+   canvas.width=video.videoWidth;
+   canvas.height=video.videoHeight;
+
+   if(canvas.width && canvas.height){
+    contexto.drawImage(video,0,0);
+
+    const resultado=await Tesseract.recognize(canvas,"por");
+    const texto=resultado.data.text.trim();
+
+    if(texto){
+     campo.value=texto;
+     const cliente=await buscarClienteCadastrado(texto);
+
+     if(cliente && window.ocrAoVivoAtivo){
+      if(confirm("Cliente encontrado: "+cliente.nome+"\nDeseja preencher os dados salvos?")){
+       ["nome","telefone","cep","rua","numero","bairro","complemento","cidade","referencia"].forEach(id=>{
+        document.getElementById(id).value=cliente[id]||"";
+       });
+
+       window.fotoCasaAtual=cliente.fotoCasa||"";
+       const preview=document.getElementById("prevFachada");
+
+       if(preview && cliente.fotoCasa){
+        preview.src=cliente.fotoCasa;
+        preview.style.display="block";
+       }
+
+       latitudeEntrega=cliente.latitude||null;
+       longitudeEntrega=cliente.longitude||null;
+
+       fecharLeitorRastreio();
+       alert("Dados do cliente recuperados!");
+       return;
+      }
+     }
+    }
+   }
+
+   await new Promise(resolve=>setTimeout(resolve,1800));
+  }
+
+ }catch(erro){
+  fecharLeitorRastreio();
+  alert("Erro ao abrir a câmera. Verifique a permissão.");
+ }
+}
 
 </script>
 
