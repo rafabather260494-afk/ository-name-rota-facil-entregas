@@ -1069,15 +1069,65 @@ document.getElementById("naoEntregues").textContent=
  <button onclick="excluirCliente(${d.id})">🗑️ Excluir cliente</button>
 
  </div>`).join("")||"Nenhum cliente cadastrado.";
- const bairros={};
- dados.forEach(d=>{
-  bairros[d.bairro]=(bairros[d.bairro]||0)+1;
- });
- document.getElementById("listaBairros").innerHTML=
- Object.entries(bairros).map(([b,n])=>`
- <div class="record"><strong>${seguro(b)}</strong><p>${n} encomenda(s)</p></div>
- `).join("")||"Nenhum bairro cadastrado.";
+  const bairrosFixos=["Vila Bela","Vila Nova","Itebe","Sete"];
+ const grupos={};
 
+ bairrosFixos.forEach(b=>grupos[b]=[]);
+
+ dados.forEach(d=>{
+  const bairroOriginal=String(d.bairro||"").trim();
+  const bairroEncontrado=bairrosFixos.find(
+   b=>b.toLowerCase()===bairroOriginal.toLowerCase()
+  );
+
+  const bairro=bairroEncontrado||bairroOriginal||"Outros bairros";
+
+  if(!grupos[bairro]) grupos[bairro]=[];
+
+  const nome=String(d.nome||"").trim().toLowerCase();
+  const rua=String(d.rua||"").trim().toLowerCase();
+  const numero=String(d.numero||"").trim().toLowerCase();
+  const cep=String(d.cep||"").replace(/\D/g,"");
+
+  const chave=[nome,rua,numero,cep].join("|");
+
+  let cliente=grupos[bairro].find(c=>c.chave===chave);
+
+  if(!cliente){
+   cliente={chave,nome:d.nome,encomendas:[]};
+   grupos[bairro].push(cliente);
+  }
+
+  cliente.encomendas.push(d);
+ });
+
+ document.getElementById("listaBairros").innerHTML=
+ Object.entries(grupos).map(([bairro,clientes])=>`
+  <div class="record">
+   <h3>🏘️ ${seguro(bairro)}</h3>
+   <p>${clientes.length} cliente(s) • ${
+    clientes.reduce((s,c)=>s+c.encomendas.length,0)
+   } encomenda(s)</p>
+
+   ${clientes.map(c=>`
+    <div class="record">
+     <strong>👤 ${seguro(c.nome)}</strong>
+     <p>📦 ${c.encomendas.length} encomenda(s)</p>
+
+     ${c.encomendas.map(e=>`
+      <p>• ${seguro(e.produto||"Encomenda")} — ${
+       e.status==="entregue"?"🟢 Entregue":
+       e.status==="nao_entregue"?"🔴 Não entregue":"🟠 Pendente"
+      }</p>
+     `).join("")}
+
+     <button onclick="navegar(${c.encomendas[0].id})">
+      📍 Ir até o cliente
+     </button>
+    </div>
+   `).join("")}
+  </div>
+ `).join("");
  
 document.getElementById("historicoLista").innerHTML=
  dados.slice().reverse().map(d=>`
