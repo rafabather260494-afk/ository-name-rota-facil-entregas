@@ -1385,13 +1385,13 @@ document.getElementById("listaBairros").innerHTML=
         <input type="file" accept="image/*" capture="environment"
          onchange="guardarComprovante(${e.id},this)">
        ` : ""}
-      </div>
+            </div>
      `).join("")}
+    </details>
         `;
    }).join("")}
   </details>
  `).join("") || "Nenhuma encomenda registrada.";
-
 atualizarRelatorio(dados);
 }
 
