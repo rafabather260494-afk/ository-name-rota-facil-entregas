@@ -195,6 +195,33 @@ body.tema-escuro .record{border-color:#374151;}
 .entregas-pro .cartao-bairro details button{
  font-size:13px;
 }
+  .entregas-pro .cliente-entrega{
+ background:#ffffff;
+ color:#173b5b;
+ border:1px solid #dce6ef;
+ border-radius:14px;
+ padding:14px;
+ margin-top:12px;
+ box-shadow:0 3px 10px #00000012;
+}
+
+.entregas-pro .resumo-cliente{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ cursor:pointer;
+}
+
+.entregas-pro .contador-cliente{
+ background:#d9f7eb;
+ color:#087f5b;
+ padding:7px 10px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+ white-space:nowrap;
+}
 </style>
 </head>
 
@@ -1307,10 +1334,12 @@ document.getElementById("listaBairros").innerHTML=
    ${clientes.map(c=>{
     const d=c.encomendas[0];
     return `
-    <details class="record">
-     <summary>
-      👤 <strong>${seguro(c.nome)}</strong>
-      — 📦 ${c.encomendas.length} encomenda(s)
+        <details class="cliente-entrega">
+     <summary class="resumo-cliente">
+      <strong>👤 ${seguro(c.nome)}</strong>
+      <span class="contador-cliente">
+       📦 ${c.encomendas.length} encomendas
+      </span>
      </summary>
 
      <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
