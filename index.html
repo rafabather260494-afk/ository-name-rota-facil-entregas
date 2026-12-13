@@ -40,7 +40,7 @@ body.tema-escuro .record{border-color:#374151;}
 
 /* PAINEL PROFISSIONAL DE ENTREGAS */
 .entregas-pro{
- background:#f1f4f8;
+ background:#0b1d32;
  padding:12px;
  border-radius:20px;
 }
@@ -1285,21 +1285,19 @@ const bairro=bairroEncontrado||"Outros bairros";
 
 document.getElementById("listaBairros").innerHTML=
   Object.entries(grupos).map(([bairro,clientes])=>`
-  <div class="cartao-bairro">
-   <div class="cabecalho-bairro">
-    <span class="icone-bairro">🏘️</span>
-    <div>
-     <h3>${seguro(bairro)}</h3>
-     <p>${clientes.length} cliente(s)</p>
-    </div>
-    <strong class="quantidade-bairro">${
-     clientes.reduce((s,c)=>s+c.encomendas.length,0)
-    }</strong>
-   </div>
-   <p>${clientes.length} cliente(s) • ${
+  
+<details class="cartao-bairro">
+ <summary class="cabecalho-bairro">
+  <span class="icone-bairro">🏘️</span>
+  <div>
+   <h3>${seguro(bairro)}</h3>
+   <p>${
     clientes.reduce((s,c)=>s+c.encomendas.length,0)
-   } encomenda(s)</p>
-
+   } entregas • ${clientes.length} clientes</p>
+  </div>
+  <strong class="quantidade-bairro">⌄</strong>
+ </summary>
+     
    ${clientes.map(c=>{
     const d=c.encomendas[0];
     return `
@@ -1354,10 +1352,9 @@ document.getElementById("listaBairros").innerHTML=
        ` : ""}
       </div>
      `).join("")}
-    </details>
-    `;
+        `;
    }).join("")}
-  </div>
+  </details>
  `).join("") || "Nenhuma encomenda registrada.";
 
 atualizarRelatorio(dados);
