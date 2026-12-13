@@ -117,7 +117,7 @@ body.tema-escuro .record{border-color:#374151;}
 <div class="grid" style="align-items:stretch">
  <button class="menuitem" onclick="abrir('cadastro')"><span>📦</span>Nova encomenda</button>
  <button class="menuitem" onclick="abrir('lista')"><span>👥</span>Clientes salvos</button>
-<button class="menuitem" onclick="abrir('bairros')"><span>📦</span>ENTREGAS — BAIRROS E HISTÓRICO</button>
+<button class="menuitem" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
   <button class="menuitem" onclick="abrir('relatorio')">
 <span>📊</span>Relatórios
 </button>
@@ -244,9 +244,8 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <div id="listaBairros" class="card"></div>
 
 <hr>
-
 <h3>📋 Histórico completo de encomendas</h3>
-<div id="historicoLista" class="card"></div>
+
 </section>
 
 <section id="relatorio" class="hidden">
@@ -1102,7 +1101,8 @@ document.getElementById("naoEntregues").textContent=
   cliente.encomendas.push(d);
  });
 
- document.getElementById("listaBairros").innerHTML=
+
+document.getElementById("listaBairros").innerHTML=
  Object.entries(grupos).map(([bairro,clientes])=>`
   <div class="record">
    <h3>🏘️ ${seguro(bairro)}</h3>
@@ -1110,68 +1110,68 @@ document.getElementById("naoEntregues").textContent=
     clientes.reduce((s,c)=>s+c.encomendas.length,0)
    } encomenda(s)</p>
 
-   ${clientes.map(c=>`
-    <div class="record">
-     <strong>👤 ${seguro(c.nome)}</strong>
-     <p>📦 ${c.encomendas.length} encomenda(s)</p>
+   ${clientes.map(c=>{
+    const d=c.encomendas[0];
+    return `
+    <details class="record">
+     <summary>
+      👤 <strong>${seguro(c.nome)}</strong>
+      — 📦 ${c.encomendas.length} encomenda(s)
+     </summary>
 
-     ${c.encomendas.map(e=>`
-      <p>• ${seguro(e.produto||"Encomenda")} — ${
-       e.status==="entregue"?"🟢 Entregue":
-       e.status==="nao_entregue"?"🔴 Não entregue":"🟠 Pendente"
-      }</p>
+     <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
+     <p>📍 ${seguro(d.rua||"")} ${seguro(d.numero||"")}</p>
+     <p>${seguro(d.complemento||"")} — ${seguro(d.bairro||"")}</p>
+     <p>${seguro(d.cidade||"")} • CEP: ${seguro(d.cep||"")}</p>
+
+     <button onclick="navegar(${d.id})">📍 Ir até o cliente</button>
+     <button onclick="verEndereco(${d.id})">👁️ Ver dados completos</button>
+
+     <h4>📦 Encomendas deste cliente</h4>
+
+     ${c.encomendas.slice().reverse().map(e=>`
+      <div class="record">
+       <strong>${seguro(e.produto||"Encomenda")}</strong>
+       <p>${seguro(e.plataforma||"")} • ${
+        new Date(e.data).toLocaleDateString("pt-BR")
+       }</p>
+
+       <p>Status: <strong>${
+        e.status==="entregue"?"🟢 Entregue":
+        e.status==="nao_entregue"?"🔴 Não entregue":"🟠 Pendente"
+       }</strong></p>
+
+       <button onclick="verEndereco(${e.id})">👁️ Abrir detalhes</button>
+       <button onclick="alterarStatus(${e.id},'entregue')">✅ Entregue</button>
+       <button onclick="alterarStatus(${e.id},'nao_entregue')">❌ Não entregue</button>
+       <button onclick="alterarStatus(${e.id},'pendente')">🟠 Pendente</button>
+       <button onclick="compartilharFoto(${e.id})">📸 Compartilhar comprovante</button>
+
+       ${e.comprovanteEntrega ? `
+        <p>📸 Comprovante:</p>
+        <img src="${e.comprovanteEntrega}"
+         style="width:100%;max-width:300px;border-radius:12px;">
+        <p>Data: ${e.dataComprovante?new Date(e.dataComprovante).toLocaleString("pt-BR"):""}</p>
+        <a href="https://wa.me/?text=${encodeURIComponent('Comprovante de entrega - Cliente: '+e.nome+' - Data: '+(e.dataComprovante||''))}" target="_blank">
+         <button>📲 Compartilhar pelo WhatsApp</button>
+        </a>
+       ` : ""}
+
+       ${e.status==="entregue" ? `
+        <p>📸 Fotografar comprovante:</p>
+        <input type="file" accept="image/*" capture="environment"
+         onchange="guardarComprovante(${e.id},this)">
+       ` : ""}
+      </div>
      `).join("")}
-
-     <button onclick="navegar(${c.encomendas[0].id})">
-      📍 Ir até o cliente
-     </button>
-    </div>
-   `).join("")}
+    </details>
+    `;
+   }).join("")}
   </div>
- `).join("");
- 
-document.getElementById("historicoLista").innerHTML=
- dados.slice().reverse().map(d=>`
- <div class="record">
-  <strong>${seguro(d.nome)}</strong>
-  <p>${seguro(d.produto||"Encomenda")}</p>
-  <small>${seguro(d.plataforma||"")} • ${new Date(d.data).toLocaleDateString("pt-BR")}</small>
+ `).join("") || "Nenhuma encomenda registrada.";
 
-  <p>Status: <strong>${d.status==="entregue"?"🟢 Entregue":d.status==="nao_entregue"?"🔴 Não entregue":"🟠 Pendente"}</strong></p>
-${d.comprovanteEntrega ? `
- <div>
-  <p>📸 Comprovante de entrega:</p>
-  <img src="${d.comprovanteEntrega}"
-   style="width:100%;max-width:300px;border-radius:12px;">
-  <p>Data: ${new Date(d.dataComprovante).toLocaleString("pt-BR")}</p>
-  <a
- href="https://wa.me/?text=${encodeURIComponent('Comprovante de entrega - Cliente: '+d.nome+' - Data: '+new Date(d.dataComprovante).toLocaleString('pt-BR'))}"
- target="_blank">
- <button>📲 Compartilhar pelo WhatsApp</button>
-</a>
- </div>
-` : ""}
-  <button onclick="alterarStatus(${d.id},'entregue')">✅ Marcar entregue</button>
-  <button onclick="alterarStatus(${d.id},'nao_entregue')">❌ Não entregue</button>
-  <button onclick="alterarStatus(${d.id},'pendente')">🟠 Voltar para pendente</button>
- <button onclick="compartilharFoto(${d.id})">
- 📸 Compartilhar foto do comprovante
-</button>
- </div>
- 
-  
-  ${d.status==="entregue" ? `
- <p>📸 Foto do comprovante de entrega:</p>
- <input
-  type="file"
-  accept="image/*"
-  capture="environment"
-  onchange="guardarComprovante(${d.id},this)"
- >
-` : ""}
-
- `).join("")||"Nenhuma encomenda registrada.";  atualizarRelatorio(dados); }
-  
+atualizarRelatorio(dados);
+}
 
 function atualizarRelatorio(dados){
 
