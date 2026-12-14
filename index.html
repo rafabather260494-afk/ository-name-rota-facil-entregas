@@ -1182,11 +1182,14 @@ function mostrarTela(tela){
 
  if(destino){
   destino.classList.remove("hidden");
-  atualizar();
 
-  if(tela==="home") atualizarMapaEntregas();
-
-  if(tela==="ganhos" || tela==="home") atualizarGanhos();
+  if(tela==="home"){
+   atualizarMapaEntregas();
+   atualizarGanhos();
+  }else{
+   atualizar();
+   if(tela==="ganhos") atualizarGanhos();
+  }
  }
 }
 
