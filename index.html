@@ -948,10 +948,19 @@ function salvarComissao(){
  atualizarGanhos();
  alert("Comissão salva com sucesso!");
 }
+async function carregarDadosPainel(){
+ if(!window.dadosPainelPromise){
+  window.dadosPainelPromise=todas().finally(()=>{
+   setTimeout(()=>{window.dadosPainelPromise=null;},1000);
+  });
+ }
+ return window.dadosPainelPromise;
+}
+
 async function atualizarGanhos(){
  const campo=document.getElementById("comissaoPacote");
  if(campo) campo.value=localStorage.getItem("rotaComissaoPacote") || "";
- const dados=await todas();
+ const dados=await carregarDadosPainel();
  const pendentesRota=dados.filter(d=>
   !d.status || d.status==="pendente"
  );
@@ -1080,7 +1089,7 @@ async function atualizarMapaEntregas(){
 
  if(!area || !lista) return;
 
- const dados=await todas();
+ const dados=await carregarDadosPainel();
 
  const pendentes=dados.filter(d=>
   !d.status || d.status==="pendente"
