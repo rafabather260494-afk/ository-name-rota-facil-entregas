@@ -2,11 +2,13 @@
 <html lang="pt-BR">
 <head>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101d35">
-<title>ROTA FÁCIL - ENTREGAS</title>
+<meta name="theme-color" content="#101d35">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <title>ROTA FÁCIL - ENTREGAS</title>
 
 <style>
 *{box-sizing:border-box}
@@ -503,13 +505,39 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
  <button onclick="window.print()">🖨️ Imprimir relatório / Salvar PDF</button>
 </section>
 
+
 <section id="mapa" class="hidden">
+
 <button class="secondary" onclick="abrir('home')">← Voltar</button>
-<h2>🗺️ Mapa de entregas</h2>
-<div class="card">
-<p>Selecione uma encomenda nos clientes salvos para abrir seu endereço no mapa.</p>
+
+<h2>🗺️ MAPA INTELIGENTE DE ENTREGAS</h2>
+
+<div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:18px">
+
+ <h3 style="color:#43D6A0">📍 CENTRAL DE LOCALIZAÇÃO</h3>
+
+ <p>Visualização das entregas cadastradas com localização GPS.</p>
+
+ <div id="mapaEntregas" style="width:100%;height:350px;border-radius:14px;z-index:1"></div>
+
+ <p style="font-size:12px;color:#c1d2e2">
+ Os pontos dependem das coordenadas GPS salvas nas encomendas.
+ </p>
+
 </div>
+
+<div class="card">
+
+ <h3>🏘️ CONCENTRAÇÃO POR BAIRRO</h3>
+
+ <div id="mapaBairros">
+  Carregando bairros...
+ </div>
+
+</div>
+
 </section>
+
 
  <section id="ganhos" class="hidden"><button class="secondary" onclick="abrir('home')">← Voltar</button><h2>💰 CONTROLE DE GANHOS</h2><div class="card"><label>Comissão fixa por pacote (R$)</label><input id="comissaoPacote" type="number" min="0" step="0.01" placeholder="Ex.: 2.00"><button onclick="salvarComissao()">💾 Salvar comissão</button></div><div class="card"><h3>📦 Pacotes entregues</h3><h2 id="totalPacotesGanhos">0</h2><h3>💵 Ganhos de hoje</h3><h2 id="ganhosHoje">R$ 0,00</h2><h3>📅 Ganhos deste mês</h3><h2 id="ganhosMes">R$ 0,00</h2><h3>🏆 Ganhos acumulados</h3><h2 id="ganhosTotal">R$ 0,00</h2></div><div class="card"><h3>📋 Histórico de comissões</h3><div id="historicoGanhos">Nenhuma comissão registrada.</div></div></section>
 <section id="personalizar" class="hidden">
@@ -1064,6 +1092,97 @@ async function atualizarGanhos(){
  }
 }
 
+async function atualizarMapaEntregas(){
+
+ const area=document.getElementById("mapaEntregas");
+ const lista=document.getElementById("mapaBairros");
+
+ if(!area || !lista) return;
+
+ const dados=await todas();
+
+ const pendentes=dados.filter(d=>
+  !d.status || d.status==="pendente"
+ );
+
+ const bairros={};
+
+ pendentes.forEach(d=>{
+  const nome=(d.bairro||"Sem bairro").trim();
+  bairros[nome]=(bairros[nome]||0)+1;
+ });
+
+ lista.textContent="";
+
+ const ranking=Object.entries(bairros)
+  .sort((a,b)=>b[1]-a[1]);
+
+ if(ranking.length===0){
+  lista.textContent="Nenhuma entrega pendente.";
+ }else{
+  ranking.forEach(([nome,quantidade])=>{
+   const item=document.createElement("p");
+   item.textContent="🏘️ "+nome+" — "+quantidade+" pacote(s)";
+   lista.appendChild(item);
+  });
+ }
+
+ const pontos=pendentes.filter(d=>
+  Number.isFinite(Number(d.latitude)) &&
+  Number.isFinite(Number(d.longitude)) &&
+  d.latitude!==null &&
+  d.longitude!==null
+ );
+
+ if(typeof L==="undefined"){
+  area.textContent="Não foi possível carregar o mapa. Verifique a internet.";
+  return;
+ }
+
+ if(!window.mapaRota){
+  window.mapaRota=L.map("mapaEntregas").setView([-15.78,-47.93],4);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+   attribution:"© OpenStreetMap"
+  }).addTo(window.mapaRota);
+
+  window.pontosMapa=L.layerGroup().addTo(window.mapaRota);
+ }
+
+ window.pontosMapa.clearLayers();
+
+ pontos.forEach(d=>{
+  const marcador=L.circleMarker(
+   [Number(d.latitude),Number(d.longitude)],
+   {
+    radius:9,
+    color:"#ffffff",
+    weight:2,
+    fillColor:"#16a36a",
+    fillOpacity:0.9
+   }
+  );
+
+  const popup=document.createElement("div");
+  popup.textContent=(d.nome||"Cliente")+" — "+(d.bairro||"Sem bairro");
+
+  marcador.bindPopup(popup);
+  marcador.addTo(window.pontosMapa);
+ });
+
+ if(pontos.length){
+  const limites=L.latLngBounds(
+   pontos.map(d=>[Number(d.latitude),Number(d.longitude)])
+  );
+  window.mapaRota.fitBounds(limites,{padding:[25,25]});
+ }
+
+ setTimeout(()=>{
+  window.mapaRota.invalidateSize();
+ },300);
+
+}
+
 function mostrarTela(tela){
  document.querySelectorAll("main section").forEach(s=>
   s.classList.add("hidden")
@@ -1075,6 +1194,7 @@ function mostrarTela(tela){
   destino.classList.remove("hidden");
   atualizar();
   if(tela==="ganhos" || tela==="home") atualizarGanhos();
+     if(tela==="mapa") atualizarMapaEntregas();
  }
 }
 
