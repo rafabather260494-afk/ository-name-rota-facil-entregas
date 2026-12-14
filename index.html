@@ -240,10 +240,12 @@ body.tema-escuro .record{border-color:#374151;}
 
 <section id="home">
 <div style="background:linear-gradient(135deg,#102b50,#167b91);color:white;padding:22px;border-radius:18px;margin-bottom:16px;box-shadow:0 8px 22px #102b5030"><small style="color:#c5e8f2">PAINEL DE OPERAÇÕES</small><h2 style="color:white;margin:10px 0">Olá, entregador!</h2><p style="color:#e0f2f7;margin:0">Sua logística em um só lugar.</p><p style="font-size:12px;color:#c5e8f2">ROTA FÁCIL PRO • GESTÃO INTELIGENTE</p></div>
-  <button onclick="irParaProximaEntrega()"
- style="background:linear-gradient(135deg,#087f5b,#13a879);color:white;padding:19px;width:100%;border-radius:14px;font-size:18px;box-shadow:0 6px 16px #087f5b40;">
- 🚚 INICIAR ROTA INTELIGENTE
-</button>
+  <div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:15px;margin-bottom:16px">
+ <h3 style="color:#43D6A0">🗺️ MAPA INTELIGENTE DE ENTREGAS</h3>
+ <div id="mapaEntregas" style="width:100%;height:350px;border-radius:14px"></div>
+ <h3 style="color:#43D6A0">🏘️ CONCENTRAÇÃO POR BAIRRO</h3>
+ <div id="mapaBairros">Carregando bairros...</div>
+</div>
 
 <br><br>
 <p>Organize suas encomendas e encontre seus destinos.</p>
@@ -506,37 +508,6 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </section>
 
 
-<section id="mapa" class="hidden">
-
-<button class="secondary" onclick="abrir('home')">← Voltar</button>
-
-<h2>🗺️ MAPA INTELIGENTE DE ENTREGAS</h2>
-
-<div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:18px">
-
- <h3 style="color:#43D6A0">📍 CENTRAL DE LOCALIZAÇÃO</h3>
-
- <p>Visualização das entregas cadastradas com localização GPS.</p>
-
- <div id="mapaEntregas" style="width:100%;height:350px;border-radius:14px;z-index:1"></div>
-
- <p style="font-size:12px;color:#c1d2e2">
- Os pontos dependem das coordenadas GPS salvas nas encomendas.
- </p>
-
-</div>
-
-<div class="card">
-
- <h3>🏘️ CONCENTRAÇÃO POR BAIRRO</h3>
-
- <div id="mapaBairros">
-  Carregando bairros...
- </div>
-
-</div>
-
-</section>
 
 
  <section id="ganhos" class="hidden"><button class="secondary" onclick="abrir('home')">← Voltar</button><h2>💰 CONTROLE DE GANHOS</h2><div class="card"><label>Comissão fixa por pacote (R$)</label><input id="comissaoPacote" type="number" min="0" step="0.01" placeholder="Ex.: 2.00"><button onclick="salvarComissao()">💾 Salvar comissão</button></div><div class="card"><h3>📦 Pacotes entregues</h3><h2 id="totalPacotesGanhos">0</h2><h3>💵 Ganhos de hoje</h3><h2 id="ganhosHoje">R$ 0,00</h2><h3>📅 Ganhos deste mês</h3><h2 id="ganhosMes">R$ 0,00</h2><h3>🏆 Ganhos acumulados</h3><h2 id="ganhosTotal">R$ 0,00</h2></div><div class="card"><h3>📋 Histórico de comissões</h3><div id="historicoGanhos">Nenhuma comissão registrada.</div></div></section>
@@ -1193,8 +1164,10 @@ function mostrarTela(tela){
  if(destino){
   destino.classList.remove("hidden");
   atualizar();
+
+  if(tela==="home") atualizarMapaEntregas();
+
   if(tela==="ganhos" || tela==="home") atualizarGanhos();
-     if(tela==="mapa") atualizarMapaEntregas();
  }
 }
 
