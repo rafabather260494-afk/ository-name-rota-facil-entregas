@@ -2195,7 +2195,11 @@ if(cliente){
    alert("Não foi possível ler a etiqueta. Tente outra foto.");
  }
 }
-abrirBanco().then(atualizar).catch(()=>{
+abrirBanco().then(async()=>{
+ await atualizar();
+ atualizarMapaEntregas();
+ atualizarGanhos();
+}).catch(()=>{
  alert("Erro ao iniciar o banco de dados. Abra o arquivo novamente pelo navegador.");
 });
   async function lerCodigoRastreio(){
