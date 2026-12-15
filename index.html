@@ -409,6 +409,7 @@ body.tema-escuro .record{border-color:#374151;}
  <button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
  <button class="menuitem" onclick="abrir('ganhos')"><span>💰</span>Controle de ganhos</button>
 <button class="menuitem" onclick="abrir('personalizar')"><span>⚙️</span>Personalizar tela inicial</button>
+ <button class="menuitem" onclick="sairDaConta()"><span>🚪</span>Sair da conta</button>
 </div>
 </section>
 
@@ -2631,6 +2632,24 @@ function mostrarTelaLoginAuth(){
  document.getElementById("cabecalhoApp").style.display="none";
  document.querySelector("main").style.display="none";
 }
+
+async function sairDaConta(){
+ if(!confirm("Deseja realmente sair da sua conta?")) return;
+
+ const {error}=await window.rotaSupabase.auth.signOut();
+
+ if(error){
+  alert("Não foi possível sair: "+error.message);
+  return;
+ }
+
+ mostrarTelaLoginAuth();
+ document.getElementById("formLogin").style.display="block";
+ document.getElementById("formCadastro").style.display="none";
+ document.getElementById("formNovaSenha").style.display="none";
+ document.getElementById("mensagemAuth").textContent="Você saiu da sua conta.";
+}
+
 
 async function entrarSupabase(){
  const email=document.getElementById("loginEmail").value.trim();
