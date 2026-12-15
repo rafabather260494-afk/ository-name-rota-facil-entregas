@@ -2497,6 +2497,17 @@ async function iniciarAutenticacao(){
 
  mostrarTelaLoginAuth();
 
+ // Registrar primeiro os eventos do Supabase para não perder a recuperação.
+ window.rotaSupabase.auth.onAuthStateChange((evento,session)=>{
+  if(evento==="PASSWORD_RECOVERY"){
+   abrirFormularioNovaSenha();
+  }else if(evento==="SIGNED_OUT"){
+   mostrarTelaLoginAuth();
+  }else if(evento==="SIGNED_IN" && session && !window.location.hash.includes("type=recovery")){
+   verificarAcessoConta(session.user);
+  }
+ });
+
  try{
   const {data,error}=await window.rotaSupabase.auth.getSession();
   if(error) throw error;
@@ -2514,14 +2525,6 @@ async function iniciarAutenticacao(){
   mostrarTelaLoginAuth();
   mensagem.textContent=erro.message || "Não foi possível verificar o acesso.";
  }
-
- window.rotaSupabase.auth.onAuthStateChange((evento,session)=>{
-  if(evento==="PASSWORD_RECOVERY"){
-   abrirFormularioNovaSenha();
-  }else if(evento==="SIGNED_OUT" || !session){
-   mostrarTelaLoginAuth();
-  }
- });
 }
 
 function abrirFormularioNovaSenha(){
