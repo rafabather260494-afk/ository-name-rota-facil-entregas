@@ -2520,7 +2520,7 @@ async function iniciarAutenticacao(){
   if(recuperacao){
    window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
-  }else if(data.session && data.session.user){
+  }else if(data.session && data.session.user && !window.rotaEmRecuperacao){
    await verificarAcessoConta(data.session.user);
   }else{
    mensagem.textContent="";
