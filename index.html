@@ -267,6 +267,15 @@ body.tema-escuro .record{border-color:#374151;}
       <button type="button" class="secondary" onclick="mostrarLoginAuth()">Voltar ao login</button>
     </div>
 
+    <div id="formNovaSenha" style="display:none;">
+      <h2>Cadastrar nova senha</h2>
+      <label>Nova senha</label>
+      <input id="novaSenha" type="password" placeholder="Mínimo de 6 caracteres">
+      <label>Confirmar nova senha</label>
+      <input id="confirmarNovaSenha" type="password" placeholder="Digite novamente">
+      <button type="button" onclick="salvarNovaSenha()">Salvar nova senha</button>
+    </div>
+
     <p id="mensagemAuth" style="text-align:center;color:#b42318;"></p>
     <small style="display:block;text-align:center;">7 dias grátis • Depois R$ 59,90/mês</small>
   </div>
@@ -2483,32 +2492,72 @@ async function lerEtiquetaAoVivo(){
 
 
 async function iniciarAutenticacao(){
- const tela=document.getElementById("telaLogin");
  const mensagem=document.getElementById("mensagemAuth");
 
  mostrarTelaLoginAuth();
- mensagem.textContent="Verificando acesso...";
 
  try{
   const {data,error}=await window.rotaSupabase.auth.getSession();
   if(error) throw error;
 
-  if(data.session && data.session.user){
+  const recuperacao=window.location.hash.includes("type=recovery");
+
+  if(recuperacao){
+   abrirFormularioNovaSenha();
+  }else if(data.session && data.session.user){
    await verificarAcessoConta(data.session.user);
   }else{
    mensagem.textContent="";
   }
  }catch(erro){
-  await window.rotaSupabase.auth.signOut();
   mostrarTelaLoginAuth();
   mensagem.textContent=erro.message || "Não foi possível verificar o acesso.";
  }
 
  window.rotaSupabase.auth.onAuthStateChange((evento,session)=>{
-  if(evento==="SIGNED_OUT" || !session){
+  if(evento==="PASSWORD_RECOVERY"){
+   abrirFormularioNovaSenha();
+  }else if(evento==="SIGNED_OUT" || !session){
    mostrarTelaLoginAuth();
   }
  });
+}
+
+function abrirFormularioNovaSenha(){
+ mostrarTelaLoginAuth();
+ document.getElementById("formLogin").style.display="none";
+ document.getElementById("formCadastro").style.display="none";
+ document.getElementById("formNovaSenha").style.display="block";
+ document.getElementById("mensagemAuth").textContent="Digite e confirme sua nova senha.";
+}
+
+async function salvarNovaSenha(){
+ const senha=document.getElementById("novaSenha").value;
+ const confirmar=document.getElementById("confirmarNovaSenha").value;
+ const mensagem=document.getElementById("mensagemAuth");
+
+ if(senha.length<6){
+  mensagem.textContent="A senha precisa ter pelo menos 6 caracteres.";
+  return;
+ }
+
+ if(senha!==confirmar){
+  mensagem.textContent="As senhas não conferem.";
+  return;
+ }
+
+ mensagem.textContent="Salvando nova senha...";
+
+ const {error}=await window.rotaSupabase.auth.updateUser({password:senha});
+
+ if(error){
+  mensagem.textContent=error.message || "Não foi possível alterar a senha.";
+  return;
+ }
+
+ await window.rotaSupabase.auth.signOut();
+ mostrarLoginAuth();
+ mensagem.textContent="Senha alterada com sucesso! Entre com sua nova senha.";
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
