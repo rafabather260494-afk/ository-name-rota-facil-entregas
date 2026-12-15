@@ -2532,6 +2532,7 @@ async function iniciarAutenticacao(){
 }
 
 function abrirFormularioNovaSenha(){
+ window.rotaEmRecuperacao = true;
  mostrarTelaLoginAuth();
  document.getElementById("formLogin").style.display="none";
  document.getElementById("formCadastro").style.display="none";
@@ -2539,54 +2540,9 @@ function abrirFormularioNovaSenha(){
  document.getElementById("mensagemAuth").textContent="Digite e confirme sua nova senha.";
 }
 
-async function salvarNovaSenha(){
- const senha=document.getElementById("novaSenha").value;
- const confirmar=document.getElementById("confirmarNovaSenha").value;
- const mensagem=document.getElementById("mensagemAuth");
-
- if(senha.length<6){
-  mensagem.textContent="A senha precisa ter pelo menos 6 caracteres.";
-  return;
- }
-
- if(senha!==confirmar){
-  mensagem.textContent="As senhas não conferem.";
-  return;
- }
-
- mensagem.textContent="Salvando nova senha...";
-
- const {error}=await window.rotaSupabase.auth.updateUser({password:senha});
-
- if(error){
-  mensagem.textContent=error.message || "Não foi possível alterar a senha.";
-  return;
- }
-
- window.rotaEmRecuperacao = false;
- await window.rotaSupabase.auth.signOut();
- document.getElementById("formNovaSenha").style.display="none";
- mostrarLoginAuth();
- mensagem.textContent="Senha alterada com sucesso! Entre com sua nova senha.";
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
- iniciarAutenticacao();
-});
-
-function mostrarCadastroAuth(){
- document.getElementById("formLogin").style.display="none";
- document.getElementById("formCadastro").style.display="block";
- document.getElementById("mensagemAuth").textContent="";
-}
-
-function mostrarLoginAuth(){
- document.getElementById("formCadastro").style.display="none";
- document.getElementById("formLogin").style.display="block";
- document.getElementById("mensagemAuth").textContent="";
-}
-
 async function verificarAcessoConta(user){
+ if(window.rotaEmRecuperacao) return false;
+
  const mensagem=document.getElementById("mensagemAuth");
 
  const {data:perfil,error:erroPerfil}=await window.rotaSupabase
@@ -2595,11 +2551,14 @@ async function verificarAcessoConta(user){
   .eq("id",user.id)
   .single();
 
+ if(window.rotaEmRecuperacao) return false;
+
  if(erroPerfil || !perfil){
   throw new Error("Não foi possível consultar seu perfil.");
  }
 
  if(perfil.role==="admin"){
+  if(window.rotaEmRecuperacao) return false;
   liberarPainelAuth();
   return true;
  }
@@ -2609,6 +2568,8 @@ async function verificarAcessoConta(user){
   .select("status,trial_ends_at")
   .eq("user_id",user.id)
   .single();
+
+ if(window.rotaEmRecuperacao) return false;
 
  if(erroAssinatura || !assinatura){
   throw new Error("Não foi possível consultar sua assinatura.");
@@ -2620,6 +2581,7 @@ async function verificarAcessoConta(user){
   new Date(assinatura.trial_ends_at).getTime()>Date.now();
 
  if(assinatura.status==="active" || testeValido){
+  if(window.rotaEmRecuperacao) return false;
   liberarPainelAuth();
   return true;
  }
@@ -2630,6 +2592,10 @@ async function verificarAcessoConta(user){
 }
 
 function liberarPainelAuth(){
+ if(window.rotaEmRecuperacao){
+  abrirFormularioNovaSenha();
+  return;
+ }
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
