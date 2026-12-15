@@ -2492,6 +2492,8 @@ async function lerEtiquetaAoVivo(){
 // ===== AUTENTICACAO ROTA FACIL PRO =====
 
 
+window.rotaEmRecuperacao = false;
+
 async function iniciarAutenticacao(){
  const mensagem=document.getElementById("mensagemAuth");
 
@@ -2500,10 +2502,11 @@ async function iniciarAutenticacao(){
  // Registrar primeiro os eventos do Supabase para não perder a recuperação.
  window.rotaSupabase.auth.onAuthStateChange((evento,session)=>{
   if(evento==="PASSWORD_RECOVERY"){
+   window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
   }else if(evento==="SIGNED_OUT"){
    mostrarTelaLoginAuth();
-  }else if(evento==="SIGNED_IN" && session && !window.location.hash.includes("type=recovery")){
+  }else if(evento==="SIGNED_IN" && session && !window.rotaEmRecuperacao){
    verificarAcessoConta(session.user);
   }
  });
@@ -2515,6 +2518,7 @@ async function iniciarAutenticacao(){
   const recuperacao=window.location.hash.includes("type=recovery");
 
   if(recuperacao){
+   window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
   }else if(data.session && data.session.user){
    await verificarAcessoConta(data.session.user);
@@ -2559,7 +2563,9 @@ async function salvarNovaSenha(){
   return;
  }
 
+ window.rotaEmRecuperacao = false;
  await window.rotaSupabase.auth.signOut();
+ document.getElementById("formNovaSenha").style.display="none";
  mostrarLoginAuth();
  mensagem.textContent="Senha alterada com sucesso! Entre com sua nova senha.";
 }
