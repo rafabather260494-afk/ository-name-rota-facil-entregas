@@ -291,7 +291,10 @@ body.tema-escuro .record{border-color:#374151;}
       <label>E-mail</label>
       <input id="loginEmail" type="email" placeholder="Seu e-mail">
       <label>Senha</label>
-      <input id="loginSenha" type="password" placeholder="Sua senha">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="loginSenha" type="password" placeholder="Sua senha" style="flex:1;min-width:0;">
+        <button type="button" onclick="alternarSenha('loginSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button>
+      </div>
       <button type="button" onclick="entrarSupabase()">Entrar</button>
       <button type="button" class="secondary" onclick="mostrarCadastroAuth()">Criar minha conta</button>
       <button type="button" class="secondary" onclick="recuperarSenhaAuth()">Esqueci minha senha</button>
