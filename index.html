@@ -268,6 +268,30 @@ body.tema-escuro .record{border-color:#374151;}
  border:1px solid #cbd5e1 !important;
  font-size:20px !important;
 }
+
+/* OLHO DO LOGIN COM O MESMO TAMANHO DA RECUPERACAO */
+#telaLogin #formLogin > div {
+ display:flex !important;
+ width:100%;
+ gap:8px;
+ align-items:center;
+}
+#telaLogin #formLogin > div > input {
+ width:0 !important;
+ flex:1 1 auto !important;
+ min-width:0 !important;
+}
+#telaLogin #formLogin > div > button {
+ width:48px !important;
+ min-width:48px !important;
+ flex:0 0 48px !important;
+ padding:12px 0 !important;
+ margin-top:0 !important;
+ background:#e8f1fc !important;
+ color:#145b9c !important;
+ border:1px solid #cbd5e1 !important;
+ font-size:20px !important;
+}
 #telaLogin #mensagemAuth {
  color:#b42318;
 }
@@ -2552,8 +2576,12 @@ async function iniciarAutenticacao(){
 
  const mensagem=document.getElementById("mensagemAuth");
 
- mostrarTelaLoginAuth();
- if(recuperacao) abrirFormularioNovaSenha();
+ if(recuperacao){
+  abrirFormularioNovaSenha();
+ }else{
+  document.getElementById("cabecalhoApp").style.display="none";
+  document.querySelector("main").style.display="none";
+ }
 
  // Registrar primeiro os eventos do Supabase para não perder a recuperação.
  window.rotaSupabase.auth.onAuthStateChange((evento,session)=>{
@@ -2577,6 +2605,7 @@ async function iniciarAutenticacao(){
   }else if(data.session && data.session.user && !window.rotaEmRecuperacao){
    await verificarAcessoConta(data.session.user);
   }else{
+   mostrarTelaLoginAuth();
    mensagem.textContent="";
   }
  }catch(erro){
