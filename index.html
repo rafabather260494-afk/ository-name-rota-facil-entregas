@@ -953,10 +953,20 @@ function salvarRegistro(dados){
   dados.user_id=window.rotaUsuarioAtualId;
   dados.local_id=dados.local_id||(crypto.randomUUID?crypto.randomUUID():"rf-"+Date.now()+"-"+Math.random().toString(36).slice(2));
   dados.atualizado_em=new Date().toISOString();
+
   const tx=banco.transaction("encomendas","readwrite");
   const req=tx.objectStore("encomendas").add(dados);
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error);
+  let novoId;
+
+  req.onsuccess=()=>{novoId=req.result;};
+  tx.oncomplete=()=>{
+   resolve(novoId);
+   if(typeof window.rotaSincronizar==="function"){
+    window.rotaSincronizar();
+   }
+  };
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
  });
 }
 
@@ -967,12 +977,15 @@ function atualizarRegistro(dados){
    reject(new Error("Nenhuma conta autenticada."));
    return;
   }
+
   const tx=banco.transaction("encomendas","readwrite");
   const store=tx.objectStore("encomendas");
   const busca=store.get(dados.id);
+
   busca.onsuccess=()=>{
    const atual=busca.result;
    if(!atual || atual.user_id!==userId){
+    tx.abort();
     reject(new Error("Você não pode alterar um cadastro de outra conta."));
     return;
    }
@@ -981,7 +994,13 @@ function atualizarRegistro(dados){
    dados.atualizado_em=new Date().toISOString();
    store.put(dados);
   };
-  tx.oncomplete=()=>resolve(dados.id);
+
+  tx.oncomplete=()=>{
+   resolve(dados.id);
+   if(typeof window.rotaSincronizar==="function"){
+    window.rotaSincronizar();
+   }
+  };
   tx.onerror=()=>reject(tx.error);
   tx.onabort=()=>reject(tx.error);
  });
