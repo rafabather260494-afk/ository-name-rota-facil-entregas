@@ -236,6 +236,7 @@
    console.log("ROTA FÁCIL: sincronização concluída.");
   }catch(erro){
    console.error("Erro na sincronização:",erro);
+   alert("Falha na sincronização: "+(erro.message||erro));
   }finally{
    sincronizando=false;
   }
