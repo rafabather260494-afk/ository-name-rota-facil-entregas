@@ -270,9 +270,15 @@ body.tema-escuro .record{border-color:#374151;}
     <div id="formNovaSenha" style="display:none;">
       <h2>Cadastrar nova senha</h2>
       <label>Nova senha</label>
-      <input id="novaSenha" type="password" placeholder="Mínimo de 6 caracteres">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="novaSenha" type="password" placeholder="Mínimo de 6 caracteres" style="flex:1;min-width:0;">
+        <button type="button" onclick="alternarSenha('novaSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button>
+      </div>
       <label>Confirmar nova senha</label>
-      <input id="confirmarNovaSenha" type="password" placeholder="Digite novamente">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="confirmarNovaSenha" type="password" placeholder="Digite novamente" style="flex:1;min-width:0;">
+        <button type="button" onclick="alternarSenha('confirmarNovaSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button>
+      </div>
       <button type="button" onclick="salvarNovaSenha()">Salvar nova senha</button>
     </div>
 
@@ -2712,6 +2718,57 @@ async function recuperarSenhaAuth(){
  mensagem.textContent=error
   ?error.message
   :"Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.";
+}
+
+
+function alternarSenha(id,botao){
+ const campo=document.getElementById(id);
+ if(!campo) return;
+
+ const mostrar=campo.type==="password";
+ campo.type=mostrar?"text":"password";
+ botao.textContent=mostrar?"🙈":"👁";
+ botao.setAttribute("aria-label",mostrar?"Ocultar senha":"Mostrar senha");
+ botao.title=mostrar?"Ocultar senha":"Mostrar senha";
+}
+
+async function salvarNovaSenha(){
+ const senha=document.getElementById("novaSenha").value;
+ const confirmar=document.getElementById("confirmarNovaSenha").value;
+ const mensagem=document.getElementById("mensagemAuth");
+
+ if(senha.length<6){
+  mensagem.textContent="A senha precisa ter pelo menos 6 caracteres.";
+  return;
+ }
+
+ if(senha!==confirmar){
+  mensagem.textContent="As duas senhas não são iguais.";
+  return;
+ }
+
+ mensagem.textContent="Salvando nova senha...";
+
+ try{
+  const {error}=await window.rotaSupabase.auth.updateUser({
+   password:senha
+  });
+
+  if(error) throw error;
+
+  document.getElementById("novaSenha").value="";
+  document.getElementById("confirmarNovaSenha").value="";
+  document.getElementById("novaSenha").type="password";
+  document.getElementById("confirmarNovaSenha").type="password";
+
+  mensagem.style.color="#16803c";
+  mensagem.textContent="Senha alterada com sucesso! Você já pode entrar com a nova senha.";
+  window.rotaEmRecuperacao=false;
+
+ }catch(erro){
+  mensagem.style.color="#b42318";
+  mensagem.textContent=erro.message || "Não foi possível salvar a nova senha. Tente novamente.";
+ }
 }
 
 // ===== FIM DA AUTENTICACAO =====
