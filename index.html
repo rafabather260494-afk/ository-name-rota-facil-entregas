@@ -1431,6 +1431,12 @@ function abrir(tela){
 
 window.addEventListener("popstate", function(){
 
+ if(window.fechandoDetalhesCliente){
+  window.fechandoDetalhesCliente=false;
+  history.pushState({rotaFacil:true}, "");
+  return;
+ }
+
  const detalhes = document.getElementById("detalhesCliente");
 
  if(detalhes && detalhes.style.display === "block"){
@@ -1986,6 +1992,13 @@ async function registrarLocal(id){
 }
 
 
+function fecharDetalhesCliente(){
+ const tela=document.getElementById("detalhesCliente");
+ if(tela) tela.style.display="none";
+ window.fechandoDetalhesCliente=true;
+ history.back();
+}
+
 async function verEndereco(id){
  const dados=await todas();
  const d=dados.find(item=>item.id===id);
@@ -2038,7 +2051,7 @@ ${d.latitude && d.longitude ? `
   <button onclick="novaEncomendaCliente(${d.id})">
 📦 NOVA ENCOMENDA PARA ESTE CLIENTE
 </button>
-  <button onclick="history.back()">Voltar</button>
+  <button onclick="fecharDetalhesCliente()">Voltar</button>
  </div>`;
 
  history.pushState({detalhesCliente:true}, "");
