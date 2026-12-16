@@ -800,11 +800,47 @@ function capturarGPS(){
  },20000);
 }
 
-function todas(){
- return new Promise((resolve,reject)=>{
+async function prepararDadosConta(userId,isAdmin){
+ if(!userId) throw new Error("Conta não identificada.");
+ await window.rotaBancoPronto;
+ window.rotaUsuarioAtualId=userId;
+
+ if(!isAdmin) return;
+
+ const registros=await new Promise((resolve,reject)=>{
   const tx=banco.transaction("encomendas","readonly");
   const req=tx.objectStore("encomendas").getAll();
   req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+
+ const antigos=registros.filter(d=>!d.user_id);
+ if(!antigos.length) return;
+
+ await new Promise((resolve,reject)=>{
+  const tx=banco.transaction("encomendas","readwrite");
+  const store=tx.objectStore("encomendas");
+  antigos.forEach(d=>{
+   d.user_id=userId;
+   store.put(d);
+  });
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+
+function todas(){
+ return new Promise((resolve,reject)=>{
+  if(!window.rotaUsuarioAtualId){
+   resolve([]);
+   return;
+  }
+  const tx=banco.transaction("encomendas","readonly");
+  const req=tx.objectStore("encomendas").getAll();
+  req.onsuccess=()=>resolve(
+   req.result.filter(d=>d.user_id===window.rotaUsuarioAtualId)
+  );
   req.onerror=()=>reject(req.error);
  });
 }
@@ -905,6 +941,11 @@ async function selecionarClientePorNome(nomeDigitado){
 
 function salvarRegistro(dados){
  return new Promise((resolve,reject)=>{
+  if(!window.rotaUsuarioAtualId){
+   reject(new Error("Nenhuma conta autenticada."));
+   return;
+  }
+  dados.user_id=window.rotaUsuarioAtualId;
   const tx=banco.transaction("encomendas","readwrite");
   const req=tx.objectStore("encomendas").add(dados);
   req.onsuccess=()=>resolve(req.result);
@@ -914,14 +955,28 @@ function salvarRegistro(dados){
 
 function atualizarRegistro(dados){
  return new Promise((resolve,reject)=>{
+  const userId=window.rotaUsuarioAtualId;
+  if(!userId){
+   reject(new Error("Nenhuma conta autenticada."));
+   return;
+  }
   const tx=banco.transaction("encomendas","readwrite");
-  const req=tx.objectStore("encomendas").put(dados);
-
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error);
+  const store=tx.objectStore("encomendas");
+  const busca=store.get(dados.id);
+  busca.onsuccess=()=>{
+   const atual=busca.result;
+   if(!atual || atual.user_id!==userId){
+    reject(new Error("Você não pode alterar um cadastro de outra conta."));
+    return;
+   }
+   dados.user_id=userId;
+   store.put(dados);
+  };
+  tx.oncomplete=()=>resolve(dados.id);
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
  });
 }
-
 async function guardarComprovante(id,input){
  const arquivo=input.files[0];
 
@@ -1313,6 +1368,7 @@ function mostrarTela(tela){
   destino.classList.remove("hidden");
 
   if(tela==="home"){
+   atualizar();
    atualizarMapaEntregas();
    atualizarGanhos();
   }else{
@@ -2048,7 +2104,17 @@ async function editarCliente(id){
 
    const tx=banco.transaction("encomendas","readwrite");
 
-   const req=tx.objectStore("encomendas").delete(id);
+   const store=tx.objectStore("encomendas");
+   const busca=store.get(id);
+   busca.onsuccess=()=>{
+    const registro=busca.result;
+    if(!registro || registro.user_id!==window.rotaUsuarioAtualId){
+     tx.abort();
+     reject(new Error("Encomenda não encontrada nesta conta."));
+     return;
+    }
+    store.delete(id);
+   };
 
    tx.oncomplete=()=>resolve();
    tx.onerror=()=>reject(tx.error);
@@ -2324,7 +2390,8 @@ if(cliente){
    alert("Não foi possível ler a etiqueta. Tente outra foto.");
  }
 }
-abrirBanco().then(async()=>{
+window.rotaBancoPronto=abrirBanco();
+window.rotaBancoPronto.then(async()=>{
  await atualizar();
  atualizarMapaEntregas();
  atualizarGanhos();
@@ -2642,7 +2709,7 @@ async function verificarAcessoConta(user){
 
  if(perfil.role==="admin"){
   if(window.rotaEmRecuperacao) return false;
-  liberarPainelAuth();
+  await liberarPainelAuth(user.id,perfil.role==="admin");
   return true;
  }
 
@@ -2665,7 +2732,7 @@ async function verificarAcessoConta(user){
 
  if(assinatura.status==="active" || testeValido){
   if(window.rotaEmRecuperacao) return false;
-  liberarPainelAuth();
+  await liberarPainelAuth(user.id,false);
   return true;
  }
 
@@ -2674,15 +2741,30 @@ async function verificarAcessoConta(user){
  return false;
 }
 
-function liberarPainelAuth(){
+async function liberarPainelAuth(userId,isAdmin){
  if(window.rotaEmRecuperacao){
   abrirFormularioNovaSenha();
   return;
  }
+ await prepararDadosConta(userId,isAdmin);
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
  mostrarTela("home");
+}
+
+function mostrarCadastroAuth(){
+ document.getElementById("formLogin").style.display="none";
+ document.getElementById("formCadastro").style.display="block";
+ document.getElementById("formNovaSenha").style.display="none";
+ document.getElementById("mensagemAuth").textContent="";
+}
+
+function mostrarLoginAuth(){
+ document.getElementById("formCadastro").style.display="none";
+ document.getElementById("formNovaSenha").style.display="none";
+ document.getElementById("formLogin").style.display="block";
+ document.getElementById("mensagemAuth").textContent="";
 }
 
 function mostrarTelaLoginAuth(){
@@ -2701,6 +2783,7 @@ async function sairDaConta(){
   return;
  }
 
+ window.rotaUsuarioAtualId=null;
  mostrarTelaLoginAuth();
  document.getElementById("formLogin").style.display="block";
  document.getElementById("formCadastro").style.display="none";
