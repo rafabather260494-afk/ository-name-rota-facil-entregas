@@ -54,6 +54,51 @@
   });
  }
 
+
+ async function enviarArquivo(arquivo,userId,pasta,localId){
+  if(!arquivo) return null;
+  let blob=arquivo;
+  let tipo=arquivo.type||"image/jpeg";
+  if(typeof arquivo==="string"){
+   if(!arquivo.startsWith("data:")) return null;
+   const resposta=await fetch(arquivo);
+   blob=await resposta.blob();
+   tipo=blob.type||"image/jpeg";
+  }
+  let extensao=tipo.includes("png")?"png":tipo.includes("webp")?"webp":"jpg";
+  const caminho=userId+"/"+pasta+"/"+localId+"."+extensao;
+  const {error}=await window.rotaSupabase.storage.from("rota-arquivos").upload(caminho,blob,{upsert:true,contentType:tipo});
+  if(error) throw error;
+  return caminho;
+ }
+
+ async function linkArquivo(caminho){
+  if(!caminho) return null;
+
+  const {data,error}=await window.rotaSupabase.storage
+   .from("rota-arquivos")
+   .createSignedUrl(caminho,3600);
+
+  if(error) throw error;
+  return data.signedUrl;
+ }
+
+
+
+ async function baixarArquivo(caminho){
+  if(!caminho) return null;
+  const url=await linkArquivo(caminho);
+  const resposta=await fetch(url);
+  if(!resposta.ok) throw new Error("Falha ao baixar imagem.");
+  const blob=await resposta.blob();
+  return await new Promise((resolve,reject)=>{
+   const leitor=new FileReader();
+   leitor.onload=()=>resolve(leitor.result);
+   leitor.onerror=reject;
+   leitor.readAsDataURL(blob);
+  });
+ }
+
  function dadosNuvem(registro){
   const dados={...registro};
   delete dados.id;
@@ -150,12 +195,25 @@
       delete novo.id;
      }
 
+     if(dadosRemotos.fotoCasaPath && (!local || local.fotoCasaPath!==dadosRemotos.fotoCasaPath || !local.fotoCasa)){
+      novo.fotoCasa=await baixarArquivo(dadosRemotos.fotoCasaPath);
+      novo.fotoCasaPath=dadosRemotos.fotoCasaPath;
+     }
+
      await gravar(novo);
      mapa.set(novo.local_id,novo);
     }
    }
 
    locais=Array.from(mapa.values());
+
+   for(const r of locais){
+    if(r._deleted===true) continue;
+    if(typeof r.fotoCasa==="string" && r.fotoCasa.startsWith("data:") && !r.fotoCasaPath){
+     r.fotoCasaPath=await enviarArquivo(r.fotoCasa,userId,"fachadas",r.local_id);
+     await gravar(r);
+    }
+   }
 
    const envio=locais.map(r=>({
     user_id:userId,

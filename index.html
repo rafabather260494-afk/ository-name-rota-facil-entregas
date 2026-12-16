@@ -1460,6 +1460,7 @@ function fotoPreview(input,preview){
 
    if(input==="fachada"){
     window.fotoCasaAtual=reader.result;
+    window.fotoCasaNova=true;
    }
   };
 
@@ -1559,7 +1560,9 @@ if(clienteEditando){
   data:antigo.data
  };
 
+ if(window.fotoCasaNova) delete atualizado.fotoCasaPath;
  await atualizarRegistro(atualizado);
+ window.fotoCasaNova=false;
  clienteEditando=null;
 
 }else{
@@ -1569,6 +1572,7 @@ if(clienteEditando){
 
 }
 window.fotoCasaAtual = "";
+window.fotoCasaNova = false;
 const estavaEditando = clienteEditando !== null;
 if(estavaEditando){
  alert("Cliente atualizado com sucesso!");
