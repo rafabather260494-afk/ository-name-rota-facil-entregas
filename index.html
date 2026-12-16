@@ -804,6 +804,7 @@ async function prepararDadosConta(userId,isAdmin){
  if(!userId) throw new Error("Conta não identificada.");
  await window.rotaBancoPronto;
  window.rotaUsuarioAtualId=userId;
+ window.rotaUsuarioEhAdmin=!!isAdmin;
 
  if(!isAdmin) return;
 
@@ -2506,49 +2507,65 @@ function fecharLeitorRastreio(){
   area.style.display = "none";
  }
 }
+function chavePersonalizacao(chave){
+ const id=window.rotaUsuarioAtualId;
+ if(!id || window.rotaUsuarioEhAdmin) return chave;
+ return chave+"_"+id;
+}
+
 function aplicarPersonalizacao(){
- const nome=localStorage.getItem("rotaNomeApp")||"🚚 ROTA FÁCIL";
- const subtitulo=localStorage.getItem("rotaSubtituloApp")||"ENTREGAS INTELIGENTES";
- const cor=localStorage.getItem("rotaCorApp")||"#101d35";
- const tema=localStorage.getItem("rotaTemaApp")||"claro";
- const logo=localStorage.getItem("rotaLogoApp");
+ const id=window.rotaUsuarioAtualId;
+ const padrao=!id || !window.rotaUsuarioEhAdmin;
+ const nome=padrao&&!id?"🚚 ROTA FÁCIL":localStorage.getItem(chavePersonalizacao("rotaNomeApp"))||"🚚 ROTA FÁCIL";
+ const subtitulo=padrao&&!id?"ENTREGAS INTELIGENTES":localStorage.getItem(chavePersonalizacao("rotaSubtituloApp"))||"ENTREGAS INTELIGENTES";
+ const cor=padrao&&!id?"#101d35":localStorage.getItem(chavePersonalizacao("rotaCorApp"))||"#101d35";
+ const tema=padrao&&!id?"claro":localStorage.getItem(chavePersonalizacao("rotaTemaApp"))||"claro";
+ const logo=padrao&&!id?null:localStorage.getItem(chavePersonalizacao("rotaLogoApp"));
  document.getElementById("tituloApp").textContent=nome;
  document.getElementById("descricaoApp").textContent=subtitulo;
  document.getElementById("cabecalhoApp").style.background=cor;
  document.querySelectorAll("button:not(.secondary):not(.menuitem)").forEach(b=>b.style.background=cor);
  document.body.classList.toggle("tema-escuro",tema==="escuro");
- if(logo){const img=document.getElementById("logoCabecalho");img.src=logo;img.style.display="block";}
+ const img=document.getElementById("logoCabecalho");
+ img.removeAttribute("src");
+ img.style.display="none";
+ if(logo){img.src=logo;img.style.display="block";}
  document.getElementById("nomeApp").value=nome;
  document.getElementById("subtituloApp").value=subtitulo;
  document.getElementById("corApp").value=cor;
  document.getElementById("temaApp").value=tema;
 }
+
 function salvarPersonalizacao(){
+ if(!window.rotaUsuarioAtualId){
+  alert("Entre na sua conta para salvar a personalização.");
+  return;
+ }
  const nome=document.getElementById("nomeApp").value.trim();
  const subtitulo=document.getElementById("subtituloApp").value.trim();
  const cor=document.getElementById("corApp").value;
  const tema=document.getElementById("temaApp").value;
- localStorage.setItem("rotaNomeApp",nome||"🚚 ROTA FÁCIL");
- localStorage.setItem("rotaSubtituloApp",subtitulo||"ENTREGAS INTELIGENTES");
- localStorage.setItem("rotaCorApp",cor);
- localStorage.setItem("rotaTemaApp",tema);
+ localStorage.setItem(chavePersonalizacao("rotaNomeApp"),nome||"🚚 ROTA FÁCIL");
+ localStorage.setItem(chavePersonalizacao("rotaSubtituloApp"),subtitulo||"ENTREGAS INTELIGENTES");
+ localStorage.setItem(chavePersonalizacao("rotaCorApp"),cor);
+ localStorage.setItem(chavePersonalizacao("rotaTemaApp"),tema);
  const arquivo=document.getElementById("logoApp").files[0];
  if(arquivo){
- const leitor=new FileReader();
- leitor.onload=function(){
- const imagem=new Image();
- imagem.onload=function(){
- const canvas=document.createElement("canvas");canvas.width=250;canvas.height=250;
- const ctx=canvas.getContext("2d");
- const escala=Math.min(250/imagem.width,250/imagem.height);
- const largura=imagem.width*escala;const altura=imagem.height*escala;
- ctx.drawImage(imagem,(250-largura)/2,(250-altura)/2,largura,altura);
- localStorage.setItem("rotaLogoApp",canvas.toDataURL("image/jpeg",0.75));
- finalizarPersonalizacao();
- };
- imagem.src=leitor.result;
- };
- leitor.readAsDataURL(arquivo);
+  const leitor=new FileReader();
+  leitor.onload=function(){
+   const imagem=new Image();
+   imagem.onload=function(){
+    const canvas=document.createElement("canvas");canvas.width=250;canvas.height=250;
+    const ctx=canvas.getContext("2d");
+    const escala=Math.min(250/imagem.width,250/imagem.height);
+    const largura=imagem.width*escala;const altura=imagem.height*escala;
+    ctx.drawImage(imagem,(250-largura)/2,(250-altura)/2,largura,altura);
+    localStorage.setItem(chavePersonalizacao("rotaLogoApp"),canvas.toDataURL("image/jpeg",0.75));
+    finalizarPersonalizacao();
+   };
+   imagem.src=leitor.result;
+  };
+  leitor.readAsDataURL(arquivo);
  }else{finalizarPersonalizacao();}
 }
 function finalizarPersonalizacao(){aplicarPersonalizacao();alert("Personalização salva com sucesso!");}
@@ -2656,6 +2673,9 @@ async function iniciarAutenticacao(){
    window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
   }else if(evento==="SIGNED_OUT"){
+   window.rotaUsuarioAtualId=null;
+   window.rotaUsuarioEhAdmin=false;
+   aplicarPersonalizacao();
    mostrarTelaLoginAuth();
   }else if(evento==="SIGNED_IN" && session && !window.rotaEmRecuperacao){
    verificarAcessoConta(session.user);
@@ -2747,6 +2767,7 @@ async function liberarPainelAuth(userId,isAdmin){
   return;
  }
  await prepararDadosConta(userId,isAdmin);
+ aplicarPersonalizacao();
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
@@ -2784,6 +2805,8 @@ async function sairDaConta(){
  }
 
  window.rotaUsuarioAtualId=null;
+ window.rotaUsuarioEhAdmin=false;
+ aplicarPersonalizacao();
  mostrarTelaLoginAuth();
  document.getElementById("formLogin").style.display="block";
  document.getElementById("formCadastro").style.display="none";
