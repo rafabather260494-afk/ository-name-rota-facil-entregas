@@ -1503,6 +1503,7 @@ async function prepararImagemEtiqueta(arquivo){
 }
 
 async function salvar(){
+ const estavaEditando = clienteEditando !== null;
 
  const nome = document.getElementById("nome").value.trim();
  const rua = document.getElementById("rua").value.trim();
@@ -1573,7 +1574,6 @@ if(clienteEditando){
 }
 window.fotoCasaAtual = "";
 window.fotoCasaNova = false;
-const estavaEditando = clienteEditando !== null;
 if(estavaEditando){
  alert("Cliente atualizado com sucesso!");
 }else{
@@ -1596,7 +1596,16 @@ document.getElementById("fachada").value = "";
    document.getElementById("statusGPS").textContent =
      "Localização ainda não registrada.";
 
-   abrir("home");
+   if(estavaEditando){
+     if(pilhaTelas[pilhaTelas.length-1] === "lista"){
+       pilhaTelas.pop();
+     }
+     telaAtual = "lista";
+     mostrarTela("lista");
+     history.replaceState({rotaFacil:true}, "");
+   }else{
+     abrir("home");
+   }
 
  }catch(erro){
 
