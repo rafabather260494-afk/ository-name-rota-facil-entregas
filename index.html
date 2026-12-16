@@ -2496,7 +2496,7 @@ async function lerEtiquetaAoVivo(){
 window.rotaEmRecuperacao = false;
 
 async function iniciarAutenticacao(){
- const recuperacao=window.location.hash.includes("type=recovery");
+ const recuperacao=(window.location.search+window.location.hash).includes("type=recovery");
  window.rotaEmRecuperacao=recuperacao;
 
  const mensagem=document.getElementById("mensagemAuth");
