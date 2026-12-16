@@ -2677,7 +2677,7 @@ async function iniciarAutenticacao(){
   }
  }catch(erro){
   mostrarTelaLoginAuth();
-  mensagem.textContent=erro.message || "Não foi possível verificar o acesso.";
+  mensagem.textContent=traduzirErroAuth(erro);
  }
 }
 
@@ -2779,7 +2779,7 @@ async function sairDaConta(){
  const {error}=await window.rotaSupabase.auth.signOut();
 
  if(error){
-  alert("Não foi possível sair: "+error.message);
+  alert("Não foi possível sair: "+traduzirErroAuth(error));
   return;
  }
 
@@ -2791,6 +2791,20 @@ async function sairDaConta(){
  document.getElementById("mensagemAuth").textContent="Você saiu da sua conta.";
 }
 
+
+function traduzirErroAuth(erro){
+ const original=(erro && erro.message ? erro.message : "").toLowerCase();
+ if(original.includes("email not confirmed")) return "Seu e-mail ainda não foi confirmado. Confira sua caixa de entrada.";
+ if(original.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
+ if(original.includes("user already registered") || original.includes("already been registered")) return "Este e-mail já possui uma conta.";
+ if(original.includes("password should be at least") || original.includes("password is too short")) return "A senha precisa ter pelo menos 6 caracteres.";
+ if(original.includes("email rate limit") || original.includes("over_email_send_rate_limit")) return "Limite de envio de e-mails atingido. Aguarde e tente novamente.";
+ if(original.includes("too many requests")) return "Muitas tentativas. Aguarde alguns minutos.";
+ if(original.includes("invalid email")) return "O endereço de e-mail é inválido.";
+ if(original.includes("weak password")) return "Escolha uma senha mais forte.";
+ if(original.includes("network") || original.includes("failed to fetch")) return "Falha de conexão. Verifique sua internet.";
+ return "Não foi possível concluir a operação. Confira os dados e tente novamente.";
+}
 
 async function entrarSupabase(){
  const email=document.getElementById("loginEmail").value.trim();
@@ -2816,7 +2830,7 @@ async function entrarSupabase(){
   await verificarAcessoConta(data.user);
 
  }catch(erro){
-  mensagem.textContent=erro.message || "Não foi possível entrar.";
+  mensagem.textContent=traduzirErroAuth(erro);
  }
 }
 
@@ -2848,7 +2862,7 @@ async function cadastrarSupabase(){
  });
 
  if(error){
-  mensagem.textContent=error.message;
+  mensagem.textContent=traduzirErroAuth(error);
   return;
  }
 
@@ -2873,7 +2887,7 @@ async function recuperarSenhaAuth(){
  });
 
  mensagem.textContent=error
-  ?error.message
+  ?traduzirErroAuth(error)
   :"Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.";
 }
 
@@ -2924,7 +2938,7 @@ async function salvarNovaSenha(){
 
  }catch(erro){
   mensagem.style.color="#b42318";
-  mensagem.textContent=erro.message || "Não foi possível salvar a nova senha. Tente novamente.";
+  mensagem.textContent=traduzirErroAuth(erro);
  }
 }
 
