@@ -183,5 +183,11 @@
   }
  }
 
+ window.addEventListener("online",()=>sincronizar());
+ window.addEventListener("focus",()=>sincronizar());
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible") sincronizar();
+ });
+
  window.rotaSincronizar=sincronizar;
 })();
