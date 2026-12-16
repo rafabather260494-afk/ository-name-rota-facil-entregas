@@ -1445,6 +1445,20 @@ window.addEventListener("popstate", function(){
   return;
  }
 
+ const clientesAbertos=document.querySelectorAll("#listaBairros details.cliente-entrega[open]");
+ if(clientesAbertos.length){
+  clientesAbertos[clientesAbertos.length-1].open=false;
+  history.pushState({rotaFacil:true}, "");
+  return;
+ }
+
+ const bairrosAbertos=document.querySelectorAll("#listaBairros details.cartao-bairro[open]");
+ if(bairrosAbertos.length){
+  bairrosAbertos[bairrosAbertos.length-1].open=false;
+  history.pushState({rotaFacil:true}, "");
+  return;
+ }
+
  if(pilhaTelas.length > 0){
   telaAtual = pilhaTelas.pop();
  }else{
