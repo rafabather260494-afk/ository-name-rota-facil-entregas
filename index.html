@@ -10,6 +10,7 @@ window.rotaSupabase = window.supabase.createClient(
 );
 </script>
 
+<script defer src="sincronizacao-rota.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <meta charset="UTF-8">
@@ -823,6 +824,9 @@ async function prepararDadosConta(userId,isAdmin){
   const store=tx.objectStore("encomendas");
   antigos.forEach(d=>{
    d.user_id=userId;
+   d.local_id=d.local_id||(crypto.randomUUID?crypto.randomUUID():
+    "rf-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+   d.atualizado_em=d.atualizado_em||new Date().toISOString();
    store.put(d);
   });
   tx.oncomplete=resolve;
@@ -947,6 +951,8 @@ function salvarRegistro(dados){
    return;
   }
   dados.user_id=window.rotaUsuarioAtualId;
+  dados.local_id=dados.local_id||(crypto.randomUUID?crypto.randomUUID():"rf-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+  dados.atualizado_em=new Date().toISOString();
   const tx=banco.transaction("encomendas","readwrite");
   const req=tx.objectStore("encomendas").add(dados);
   req.onsuccess=()=>resolve(req.result);
@@ -971,6 +977,8 @@ function atualizarRegistro(dados){
     return;
    }
    dados.user_id=userId;
+   dados.local_id=atual.local_id||dados.local_id||(crypto.randomUUID?crypto.randomUUID():"rf-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+   dados.atualizado_em=new Date().toISOString();
    store.put(dados);
   };
   tx.oncomplete=()=>resolve(dados.id);
@@ -1902,6 +1910,9 @@ async function registrarLocal(id){
    atualizado.latitude=latitude;
    atualizado.longitude=longitude;
    atualizado.localRegistradoEm=new Date().toISOString();
+   atualizado.atualizado_em=new Date().toISOString();
+   atualizado.local_id=atualizado.local_id||(crypto.randomUUID?crypto.randomUUID():
+    "rf-"+Date.now()+"-"+Math.random().toString(36).slice(2));
 
    try{
     const resposta=await fetch(
@@ -2092,48 +2103,79 @@ async function editarCliente(id){
  alert("Altere os dados e toque em Salvar.");
 }
   async function excluirCliente(id){
-
  const confirmar=confirm(
   "Deseja excluir somente esta encomenda? As outras serão mantidas."
  );
-
  if(!confirmar)return;
 
  try{
+  const userId=window.rotaUsuarioAtualId;
+  if(!userId || !window.rotaSupabase){
+   throw new Error("Conta ou conexão não disponível.");
+  }
+
+  const registros=await todas();
+  const registro=registros.find(d=>d.id===Number(id));
+
+  if(!registro || registro.user_id!==userId){
+   throw new Error("Encomenda não encontrada nesta conta.");
+  }
+
+  const localId=registro.local_id ||
+   (crypto.randomUUID?crypto.randomUUID():
+   "rf-"+Date.now()+"-"+Math.random().toString(36).slice(2));
+
+  const agora=new Date().toISOString();
+
+  registro.local_id=localId;
+  registro.atualizado_em=agora;
+  registro._deleted=true;
 
   await new Promise((resolve,reject)=>{
-
    const tx=banco.transaction("encomendas","readwrite");
-
-   const store=tx.objectStore("encomendas");
-   const busca=store.get(id);
-   busca.onsuccess=()=>{
-    const registro=busca.result;
-    if(!registro || registro.user_id!==window.rotaUsuarioAtualId){
-     tx.abort();
-     reject(new Error("Encomenda não encontrada nesta conta."));
-     return;
-    }
-    store.delete(id);
-   };
-
-   tx.oncomplete=()=>resolve();
+   tx.objectStore("encomendas").put(registro);
+   tx.oncomplete=resolve;
    tx.onerror=()=>reject(tx.error);
    tx.onabort=()=>reject(tx.error);
+  });
 
+  const {error}=await window.rotaSupabase
+   .from("deliveries")
+   .upsert({
+    user_id:userId,
+    local_id:localId,
+    data:{_deleted:true},
+    updated_at:agora
+   },{onConflict:"user_id,local_id"});
+
+  if(error)throw error;
+
+  await new Promise((resolve,reject)=>{
+   const tx=banco.transaction("encomendas","readwrite");
+   const store=tx.objectStore("encomendas");
+   const busca=store.get(Number(id));
+
+   busca.onsuccess=()=>{
+    const atual=busca.result;
+    if(!atual || atual.user_id!==userId){
+     tx.abort();
+     return;
+    }
+    store.delete(Number(id));
+   };
+
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error||new Error("Exclusão local cancelada."));
   });
 
   await atualizar();
-
-  alert("Encomenda excluída com sucesso!");
+  alert("Encomenda excluída e exclusão enviada à nuvem.");
 
  }catch(erro){
-
   console.error(erro);
-  alert("Erro ao excluir encomenda.");
-
+  alert("Não foi possível concluir a exclusão: "+erro.message);
  }
-
 }
 async function navegar(id){
  const lista = await todas();
@@ -2772,6 +2814,10 @@ async function liberarPainelAuth(userId,isAdmin){
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
  mostrarTela("home");
+
+ if(typeof window.rotaSincronizar==="function"){
+  window.rotaSincronizar();
+ }
 }
 
 function mostrarCadastroAuth(){
