@@ -2411,6 +2411,7 @@ function salvarPersonalizacao(){
 }
 function finalizarPersonalizacao(){aplicarPersonalizacao();alert("Personalização salva com sucesso!");}
 document.addEventListener("DOMContentLoaded",aplicarPersonalizacao);
+document.addEventListener("DOMContentLoaded",()=>iniciarAutenticacao());
 
   
 async function lerEtiquetaAoVivo(){
@@ -2495,9 +2496,13 @@ async function lerEtiquetaAoVivo(){
 window.rotaEmRecuperacao = false;
 
 async function iniciarAutenticacao(){
+ const recuperacao=window.location.hash.includes("type=recovery");
+ window.rotaEmRecuperacao=recuperacao;
+
  const mensagem=document.getElementById("mensagemAuth");
 
  mostrarTelaLoginAuth();
+ if(recuperacao) abrirFormularioNovaSenha();
 
  // Registrar primeiro os eventos do Supabase para não perder a recuperação.
  window.rotaSupabase.auth.onAuthStateChange((evento,session)=>{
@@ -2515,9 +2520,7 @@ async function iniciarAutenticacao(){
   const {data,error}=await window.rotaSupabase.auth.getSession();
   if(error) throw error;
 
-  const recuperacao=window.location.hash.includes("type=recovery");
-
-  if(recuperacao){
+  if(recuperacao || window.rotaEmRecuperacao){
    window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
   }else if(data.session && data.session.user && !window.rotaEmRecuperacao){
