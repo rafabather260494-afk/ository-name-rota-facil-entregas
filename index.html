@@ -1390,7 +1390,7 @@ function mostrarTela(tela){
   s.classList.add("hidden")
  );
 
- const destino = document.getElementById(tela);
+ const destino=document.getElementById(tela);
 
  if(destino){
   destino.classList.remove("hidden");
@@ -1406,68 +1406,71 @@ function mostrarTela(tela){
  }
 }
 
-let telaAtual = "home";
-let pilhaTelas = [];
+let telaAtual="home";
+let pilhaTelas=[];
 
-history.replaceState({rotaFacil:true}, "");
-history.pushState({rotaFacil:true}, "");
+history.replaceState({rotaFacilGuard:true},"");
+history.pushState({rotaFacilGuard:true},"");
+
+function voltarGlobal(){
+ const ficha=document.getElementById("fichaEntrega");
+ if(ficha && ficha.style.display==="block"){
+  ficha.style.display="none";
+  return;
+ }
+
+ const detalhes=document.getElementById("detalhesCliente");
+ if(detalhes && detalhes.style.display==="block"){
+  detalhes.style.display="none";
+  return;
+ }
+
+ if(telaAtual==="bairros"){
+  const clientesAbertos=document.querySelectorAll(
+  "#listaBairros details.cliente-entrega[open]"
+ );
+ if(clientesAbertos.length){
+  clientesAbertos[clientesAbertos.length-1].open=false;
+  return;
+ }
+
+ const bairrosAbertos=document.querySelectorAll(
+  "#listaBairros details.cartao-bairro[open]"
+ );
+ if(bairrosAbertos.length){
+  bairrosAbertos[bairrosAbertos.length-1].open=false;
+  return;
+ }
+
+ }
+
+ if(pilhaTelas.length>0){
+  telaAtual=pilhaTelas.pop();
+ }else{
+  telaAtual="home";
+ }
+
+ mostrarTela(telaAtual);
+}
 
 function voltarTela(){
- history.back();
+ voltarGlobal();
 }
 
 function abrir(tela){
- if(tela === telaAtual){
+ if(tela===telaAtual){
   mostrarTela(tela);
   return;
  }
 
  pilhaTelas.push(telaAtual);
- telaAtual = tela;
-
- history.pushState({rotaFacil:true}, "");
+ telaAtual=tela;
  mostrarTela(tela);
 }
 
-window.addEventListener("popstate", function(){
-
- if(window.fechandoDetalhesCliente){
-  window.fechandoDetalhesCliente=false;
-  history.pushState({rotaFacil:true}, "");
-  return;
- }
-
- const detalhes = document.getElementById("detalhesCliente");
-
- if(detalhes && detalhes.style.display === "block"){
-  detalhes.style.display = "none";
-  history.pushState({rotaFacil:true}, "");
-  return;
- }
-
- const clientesAbertos=document.querySelectorAll("#listaBairros details.cliente-entrega[open]");
- if(clientesAbertos.length){
-  clientesAbertos[clientesAbertos.length-1].open=false;
-  history.pushState({rotaFacil:true}, "");
-  return;
- }
-
- const bairrosAbertos=document.querySelectorAll("#listaBairros details.cartao-bairro[open]");
- if(bairrosAbertos.length){
-  bairrosAbertos[bairrosAbertos.length-1].open=false;
-  history.pushState({rotaFacil:true}, "");
-  return;
- }
-
- if(pilhaTelas.length > 0){
-  telaAtual = pilhaTelas.pop();
- }else{
-  telaAtual = "home";
- }
-
- mostrarTela(telaAtual);
-
- history.pushState({rotaFacil:true}, "");
+window.addEventListener("popstate",function(){
+ voltarGlobal();
+ history.pushState({rotaFacilGuard:true},"");
 });
 
 function fotoPreview(input,preview){
@@ -1734,6 +1737,11 @@ for(const encomenda of backup.encomendas){
 
 async function atualizar(){
  if(!banco)return;
+ const listaBairros=document.getElementById("listaBairros");
+ const chavesAbertas=listaBairros
+  ? [...listaBairros.querySelectorAll("details[data-nav-key][open]")]
+     .map(el=>el.dataset.navKey)
+  : [];
  const dados=await todas();
  document.getElementById("total").textContent=dados.length;
  const nomes=[...new Set(dados.map(d=>d.nome.toLowerCase()))];
@@ -1804,7 +1812,7 @@ const bairro=bairroEncontrado||"Outros bairros";
 document.getElementById("listaBairros").innerHTML=
   Object.entries(grupos).map(([bairro,clientes])=>`
   
-<details class="cartao-bairro">
+<details class="cartao-bairro" data-nav-key="bairro:${encodeURIComponent(bairro)}">
  <summary class="cabecalho-bairro">
   <span class="icone-bairro">🏘️</span>
   <div>
@@ -1819,7 +1827,7 @@ document.getElementById("listaBairros").innerHTML=
    ${clientes.map(c=>{
     const d=c.encomendas[0];
     return `
-        <details class="cliente-entrega">
+        <details class="cliente-entrega" data-nav-key="cliente:${encodeURIComponent(c.chave)}">
      <summary class="resumo-cliente">
       <strong>👤 ${seguro(c.nome)}</strong>
       <span class="contador-cliente">
@@ -1877,6 +1885,14 @@ document.getElementById("listaBairros").innerHTML=
    }).join("")}
   </details>
  `).join("") || "Nenhuma encomenda registrada.";
+
+ chavesAbertas.forEach(chave=>{
+  const item=listaBairros?.querySelector(
+   'details[data-nav-key="'+chave+'"]'
+  );
+  if(item)item.open=true;
+ });
+
 atualizarRelatorio(dados);
 }
 
@@ -2009,8 +2025,6 @@ async function registrarLocal(id){
 function fecharDetalhesCliente(){
  const tela=document.getElementById("detalhesCliente");
  if(tela) tela.style.display="none";
- window.fechandoDetalhesCliente=true;
- history.back();
 }
 
 async function verEndereco(id){
@@ -2068,7 +2082,7 @@ ${d.latitude && d.longitude ? `
   <button onclick="fecharDetalhesCliente()">Voltar</button>
  </div>`;
 
- history.pushState({detalhesCliente:true}, "");
+
  tela.style.display="block";
 }
 
