@@ -485,6 +485,9 @@ body.tema-escuro .record{border-color:#374151;}
  <button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
  <button class="menuitem" onclick="abrir('ganhos')"><span>💰</span>Controle de ganhos</button>
 <button class="menuitem" onclick="abrir('personalizar')"><span>⚙️</span>Personalizar tela inicial</button>
+ <button class="menuitem" onclick="abrir('assinatura')"><span>💳</span>Minha assinatura</button>
+ <button class="menuitem" onclick="abrir('como-usar')"><span>📚</span>Como usar</button>
+ <button class="menuitem" onclick="abrir('ajuda')"><span>🆘</span>Ajuda e suporte</button>
  <button class="menuitem" onclick="sairDaConta()"><span>🚪</span>Sair da conta</button>
 </div>
 </section>
@@ -669,6 +672,88 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <button onclick="salvarPersonalizacao()">💾 SALVAR PERSONALIZAÇÃO</button>
 </div>
 </section>
+
+<section id="assinatura" class="hidden">
+<button class="secondary" onclick="voltarTela()">← Voltar</button>
+<h2>💳 MINHA ASSINATURA</h2>
+
+<div class="card">
+<h3>ROTA FÁCIL PRO</h3>
+<p>Acesso completo às ferramentas de entregas.</p>
+<h2>7 dias grátis</h2>
+<p>Após o período grátis:</p>
+<h3>R$ 19,90 no primeiro mês pago</h3>
+<h3>R$ 59,90/mês a partir do segundo mês pago</h3>
+<p>Assinatura recorrente. Você pode cancelar quando quiser, interrompendo as próximas renovações. O acesso permanece até o fim do período já pago.</p>
+</div>
+
+<div class="card">
+<h3>📋 Situação da assinatura</h3>
+<p>O status do seu plano, os dias restantes do teste, o histórico de pagamentos e a próxima cobrança serão exibidos aqui após a integração com o Mercado Pago.</p>
+<p><strong>Integração de pagamentos ainda não ativada.</strong></p>
+</div>
+</section>
+
+<section id="como-usar" class="hidden">
+<button class="secondary" onclick="voltarTela()">← Voltar</button>
+<h2>📚 COMO USAR O ROTA FÁCIL PRO</h2>
+
+<div class="card">
+<h3>📦 1. Cadastrar encomendas</h3>
+<p>Entre em Nova encomenda, informe os dados do destinatário, endereço e plataforma. Você também pode fotografar a etiqueta para tentar reconhecer os dados automaticamente.</p>
+</div>
+
+<div class="card">
+<h3>🏘️ 2. Organizar entregas por bairro</h3>
+<p>Acesse ENTREGAS para visualizar as encomendas agrupadas por bairro e consultar os clientes de cada região.</p>
+</div>
+
+<div class="card">
+<h3>🗺️ 3. Usar o GPS</h3>
+<p>Cadastre ou capture a localização do endereço. Na ficha da entrega, utilize a opção de navegação para abrir a rota no Google Maps.</p>
+</div>
+
+<div class="card">
+<h3>✅ 4. Confirmar uma entrega</h3>
+<p>Abra a encomenda correspondente e registre o resultado da entrega. Quando disponível, adicione o comprovante.</p>
+</div>
+
+<div class="card">
+<h3>💰 5. Acompanhar ganhos</h3>
+<p>Acesse Controle de ganhos, configure sua comissão por pacote e acompanhe os valores registrados nas entregas concluídas.</p>
+</div>
+</section>
+
+<section id="ajuda" class="hidden">
+<button class="secondary" onclick="voltarTela()">← Voltar</button>
+<h2>🆘 AJUDA E SUPORTE</h2>
+
+<div class="card">
+<h3>Como funciona o teste grátis?</h3>
+<p>O plano oferece 7 dias grátis. Depois, o primeiro mês pago custa R$ 19,90 e, a partir do segundo mês pago, R$ 59,90 por mês.</p>
+</div>
+
+<div class="card">
+<h3>Posso cancelar?</h3>
+<p>Sim. O cancelamento interrompe as próximas renovações. O acesso continua até o fim do período já pago, respeitadas as regras legais aplicáveis.</p>
+</div>
+
+<div class="card">
+<h3>Quando serei cobrado?</h3>
+<p>A data e o valor da próxima cobrança deverão ser apresentados antes da confirmação da assinatura e ficarão disponíveis na área Minha assinatura após a integração de pagamentos.</p>
+</div>
+
+<div class="card">
+<h3>Meus dados estão seguros?</h3>
+<p>O aplicativo utiliza uma conta individual para organizar e sincronizar os dados. As informações e práticas de privacidade deverão ser consultadas nos termos e na política de privacidade oficiais.</p>
+</div>
+
+<div class="card">
+<h3>📩 Atendimento</h3>
+<p>O canal oficial de suporte será informado nesta área quando estiver configurado.</p>
+</div>
+</section>
+
 </main>
 
 <footer>ROTA FÁCIL – ENTREGAS © 2026</footer>
