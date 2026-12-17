@@ -1408,9 +1408,25 @@ function mostrarTela(tela){
 
 let telaAtual="home";
 let pilhaTelas=[];
+let ignorarPopstateAndroid=false;
 
-history.replaceState({rotaFacilGuard:true},"");
+history.replaceState({rotaFacilBase:true},"");
 history.pushState({rotaFacilGuard:true},"");
+
+function adicionarHistoricoAndroid(tipo,chave){
+ history.pushState({
+  rotaFacilApp:true,
+  tipo:tipo,
+  chave:chave||null
+ },"");
+}
+
+function sincronizarVoltaManual(){
+ if(history.state && history.state.rotaFacilApp){
+  ignorarPopstateAndroid=true;
+  history.back();
+ }
+}
 
 function voltarGlobal(){
  const ficha=document.getElementById("fichaEntrega");
@@ -1427,21 +1443,20 @@ function voltarGlobal(){
 
  if(telaAtual==="bairros"){
   const clientesAbertos=document.querySelectorAll(
-  "#listaBairros details.cliente-entrega[open]"
- );
- if(clientesAbertos.length){
-  clientesAbertos[clientesAbertos.length-1].open=false;
-  return;
- }
+   "#listaBairros details.cliente-entrega[open]"
+  );
+  if(clientesAbertos.length){
+   clientesAbertos[clientesAbertos.length-1].open=false;
+   return;
+  }
 
- const bairrosAbertos=document.querySelectorAll(
-  "#listaBairros details.cartao-bairro[open]"
- );
- if(bairrosAbertos.length){
-  bairrosAbertos[bairrosAbertos.length-1].open=false;
-  return;
- }
-
+  const bairrosAbertos=document.querySelectorAll(
+   "#listaBairros details.cartao-bairro[open]"
+  );
+  if(bairrosAbertos.length){
+   bairrosAbertos[bairrosAbertos.length-1].open=false;
+   return;
+  }
  }
 
  if(pilhaTelas.length>0){
@@ -1455,6 +1470,7 @@ function voltarGlobal(){
 
 function voltarTela(){
  voltarGlobal();
+ sincronizarVoltaManual();
 }
 
 function abrir(tela){
@@ -1465,12 +1481,36 @@ function abrir(tela){
 
  pilhaTelas.push(telaAtual);
  telaAtual=tela;
+ adicionarHistoricoAndroid("tela",tela);
  mostrarTela(tela);
 }
 
-window.addEventListener("popstate",function(){
+document.addEventListener("click",function(event){
+ const resumo=event.target.closest(
+  "#listaBairros details[data-nav-key] > summary"
+ );
+ if(!resumo)return;
+
+ const item=resumo.parentElement;
+
+ if(item.open){
+  sincronizarVoltaManual();
+ }else{
+  adicionarHistoricoAndroid("detalhe",item.dataset.navKey);
+ }
+},true);
+
+window.addEventListener("popstate",function(event){
+ if(ignorarPopstateAndroid){
+  ignorarPopstateAndroid=false;
+  return;
+ }
+
  voltarGlobal();
- history.pushState({rotaFacilGuard:true},"");
+
+ if(event.state && event.state.rotaFacilBase){
+  history.pushState({rotaFacilGuard:true},"");
+ }
 });
 
 function fotoPreview(input,preview){
@@ -1890,7 +1930,10 @@ document.getElementById("listaBairros").innerHTML=
   const item=listaBairros?.querySelector(
    'details[data-nav-key="'+chave+'"]'
   );
-  if(item)item.open=true;
+  if(item){
+   item.dataset.ignorarHistorico="1";
+   item.open=true;
+  }
  });
 
 atualizarRelatorio(dados);
@@ -2025,6 +2068,7 @@ async function registrarLocal(id){
 function fecharDetalhesCliente(){
  const tela=document.getElementById("detalhesCliente");
  if(tela) tela.style.display="none";
+ sincronizarVoltaManual();
 }
 
 async function verEndereco(id){
@@ -2084,6 +2128,7 @@ ${d.latitude && d.longitude ? `
 
 
  tela.style.display="block";
+ adicionarHistoricoAndroid("overlay-cliente");
 }
 
 async function novaEncomendaCliente(id){
@@ -2126,6 +2171,7 @@ async function novaEncomendaCliente(id){
  longitudeEntrega = d.longitude || null;
 
  document.getElementById("detalhesCliente").style.display = "none";
+ history.replaceState({rotaFacilGuard:true},"");
 
  abrir("cadastro");
 
@@ -2418,6 +2464,7 @@ function mostrarFichaEntrega(d,url){
  `;
 
  ficha.style.display="block";
+ adicionarHistoricoAndroid("overlay-ficha");
 }
 
 function abrirGpsFicha(){
@@ -2426,6 +2473,7 @@ function abrirGpsFicha(){
 
 function fecharFichaEntrega(){
  document.getElementById("fichaEntrega").style.display="none";
+ sincronizarVoltaManual();
 }
 
 
