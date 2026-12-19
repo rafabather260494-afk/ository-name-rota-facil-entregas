@@ -690,7 +690,12 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <div class="card">
 <h3>📋 Situação da assinatura</h3>
 <p>O status do seu plano, os dias restantes do teste, o histórico de pagamentos e a próxima cobrança serão exibidos aqui após a integração com o Mercado Pago.</p>
-<p><strong>Integração de pagamentos ainda não ativada.</strong></p>
+<p id="statusAssinatura">Escolha sua assinatura para continuar.</p>
+<button id="botaoContratarAssinatura" type="button" onclick="contratarAssinatura()"
+ style="width:100%;padding:16px;background:#087f5b;color:white;border:0;border-radius:12px;font-weight:bold;font-size:16px;">
+ 💳 CONTRATAR ASSINATURA
+</button>
+<p style="font-size:12px;">Após clicar, você será direcionado ao ambiente seguro do Mercado Pago.</p>
 </div>
 </section>
 
@@ -1471,6 +1476,10 @@ async function atualizarMapaEntregas(){
 }
 
 function mostrarTela(tela){
+ if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
+  tela="assinatura";
+ }
+
  document.querySelectorAll("main section").forEach(s=>
   s.classList.add("hidden")
  );
@@ -1559,6 +1568,12 @@ function voltarTela(){
 }
 
 function abrir(tela){
+ if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
+  mostrarTela("assinatura");
+  telaAtual="assinatura";
+  return;
+ }
+
  if(tela===telaAtual){
   mostrarTela(tela);
   return;
@@ -2916,6 +2931,7 @@ async function iniciarAutenticacao(){
    window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
   }else if(evento==="SIGNED_OUT"){
+   window.rotaAssinaturaBloqueada=false;
    window.rotaUsuarioAtualId=null;
    window.rotaUsuarioEhAdmin=false;
    aplicarPersonalizacao();
@@ -2965,43 +2981,94 @@ async function verificarAcessoConta(user){
   .single();
 
  if(window.rotaEmRecuperacao) return false;
-
- if(erroPerfil || !perfil){
-  throw new Error("Não foi possível consultar seu perfil.");
- }
+ if(erroPerfil || !perfil) throw new Error("Não foi possível consultar seu perfil.");
 
  if(perfil.role==="admin"){
-  if(window.rotaEmRecuperacao) return false;
-  await liberarPainelAuth(user.id,perfil.role==="admin");
+  await liberarPainelAuth(user.id,true);
   return true;
  }
 
  const {data:assinatura,error:erroAssinatura}=await window.rotaSupabase
   .from("subscriptions")
-  .select("status,trial_ends_at")
+  .select("status,trial_ends_at,current_period_end")
   .eq("user_id",user.id)
   .single();
 
  if(window.rotaEmRecuperacao) return false;
-
- if(erroAssinatura || !assinatura){
+ if(erroAssinatura || !assinatura) {
   throw new Error("Não foi possível consultar sua assinatura.");
  }
 
- const testeValido =
-  assinatura.status==="trialing" &&
-  assinatura.trial_ends_at &&
-  new Date(assinatura.trial_ends_at).getTime()>Date.now();
+ const agora=Date.now();
+ const fimTeste=assinatura.trial_ends_at
+  ? new Date(assinatura.trial_ends_at).getTime() : 0;
+ const fimPago=assinatura.current_period_end
+  ? new Date(assinatura.current_period_end).getTime() : 0;
 
- if(assinatura.status==="active" || testeValido){
-  if(window.rotaEmRecuperacao) return false;
+ const testeValido=assinatura.status==="trialing" && fimTeste>agora;
+ const pagamentoValido=assinatura.status==="active" && fimPago>agora;
+ const cancelamentoComAcesso=["cancelled","paused"].includes(assinatura.status) &&
+  fimPago>agora;
+
+ if(testeValido || pagamentoValido || cancelamentoComAcesso){
+  window.rotaAssinaturaBloqueada=false;
   await liberarPainelAuth(user.id,false);
   return true;
  }
 
- await window.rotaSupabase.auth.signOut();
- mensagem.textContent="Seu período de teste terminou. Assine para continuar.";
+ window.rotaAssinaturaBloqueada=true;
+ await prepararDadosConta(user.id,false);
+ aplicarPersonalizacao();
+ document.getElementById("telaLogin").style.display="none";
+ document.getElementById("cabecalhoApp").style.display="";
+ document.querySelector("main").style.display="";
+ mostrarTela("assinatura");
+
+ if(mensagem) mensagem.textContent="Seu período de acesso terminou. Escolha uma assinatura para continuar.";
  return false;
+}
+
+async function contratarAssinatura(){
+ const botao=document.getElementById("botaoContratarAssinatura");
+ const status=document.getElementById("statusAssinatura");
+
+ if(!window.rotaSupabase){
+  if(status) status.textContent="Conexão indisponível. Tente novamente.";
+  return;
+ }
+
+ if(botao){
+  botao.disabled=true;
+  botao.textContent="Aguarde...";
+ }
+ if(status) status.textContent="Preparando sua assinatura segura...";
+
+ try{
+  const {data:sessionData,error:sessionError}=await window.rotaSupabase.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(!sessionData.session) throw new Error("Entre na sua conta para contratar.");
+
+  const {data,error}=await window.rotaSupabase.functions.invoke(
+   "mercado-pago-assinaturas",
+   {body:{}}
+  );
+
+  if(error) throw error;
+
+  const checkout=data?.checkout_url || data?.init_point;
+  if(!checkout) throw new Error(data?.error || "O Mercado Pago não retornou o link de pagamento.");
+
+  if(status) status.textContent="Abrindo o Mercado Pago...";
+  window.location.assign(checkout);
+
+ }catch(erro){
+  console.error("Erro ao iniciar assinatura:",erro);
+  if(status) status.textContent=erro.message || "Não foi possível iniciar a assinatura. Tente novamente.";
+  if(botao){
+   botao.disabled=false;
+   botao.textContent="💳 CONTRATAR ASSINATURA";
+  }
+ }
 }
 
 async function liberarPainelAuth(userId,isAdmin){
