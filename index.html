@@ -300,6 +300,164 @@ body.tema-escuro .record{border-color:#374151;}
  color:#718096 !important;
 }
 
+
+/* ===== IDENTIDADE VISUAL ROTA FACIL PRO ===== */
+:root{
+ --rota-azul:#102b50;
+ --rota-azul2:#183b63;
+ --rota-amarelo:#ffc928;
+ --rota-fundo:#f3f6fb;
+ --rota-texto:#17243a;
+}
+body{background:var(--rota-fundo);color:var(--rota-texto)}
+#cabecalhoApp{
+ background:linear-gradient(135deg,var(--rota-azul),var(--rota-azul2));
+ border-radius:0 0 24px 24px;
+ padding:22px 18px;
+ box-shadow:0 5px 18px #102b5025;
+}
+#cabecalhoApp h1{color:#fff}
+#cabecalhoApp p{color:#dbe7f5}
+#home{max-width:850px;margin:auto}
+#home>.grid{gap:12px}
+#home .card{
+ border:1px solid #e3e9f2;
+ border-radius:17px;
+ box-shadow:0 5px 16px #102b5010;
+}
+#home .menuitem{
+ background:#fff;
+ color:var(--rota-azul);
+ border:1px solid #e0e7f0;
+ border-bottom:4px solid var(--rota-amarelo);
+ border-radius:16px;
+ min-height:105px;
+ padding:15px 10px;
+ font-weight:700;
+ box-shadow:0 4px 13px #102b5010;
+}
+#home .menuitem:active{transform:scale(.98)}
+#home button:not(.menuitem){
+ background:var(--rota-amarelo);
+ color:var(--rota-azul);
+ font-weight:800;
+}
+#home h3{color:var(--rota-azul)}
+#home .pagina-painel>.card{
+ border-radius:18px;
+}
+#home .pagina-painel .card h3{color:var(--rota-azul)}
+#home .pagina-painel .card button{
+ background:var(--rota-amarelo);
+ color:var(--rota-azul);
+}
+section.hidden{display:none!important}
+main>section:not(#home){max-width:850px;margin:0 auto}
+main>section:not(#home)>h2{
+ color:var(--rota-azul);
+ padding:8px 2px;
+}
+main>section:not(#home)>.card,
+main>section:not(#home) .card{
+ background:#fff;
+ border:1px solid #e1e8f0;
+ border-radius:17px;
+ box-shadow:0 4px 14px #102b5010;
+}
+main>section:not(#home) button:not(.secondary){
+ background:var(--rota-azul);
+ color:#fff;
+}
+main>section:not(#home) button.secondary{
+ background:#e8edf5;
+ color:var(--rota-azul);
+}
+.entregas-pro{background:var(--rota-azul)}
+.entregas-pro .painel-entregas{
+ background:linear-gradient(135deg,var(--rota-azul),#244d78);
+ border-bottom:4px solid var(--rota-amarelo);
+}
+.entregas-pro .botao-rota-pro{
+ background:var(--rota-amarelo);
+ color:var(--rota-azul);
+}
+.entregas-pro .botao-rota-pro small{color:var(--rota-azul)}
+.entregas-pro h3{color:var(--rota-amarelo)}
+.entregas-pro .quantidade-bairro{color:var(--rota-amarelo)}
+@media(max-width:480px){
+ main{padding:13px}
+ #home>.grid{gap:9px}
+ #home .menuitem{min-height:95px;font-size:13px}
+}
+
+
+/* PAINEL INICIAL PROFISSIONAL */
+.home-pro-hero{
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+ padding:23px 19px;margin-bottom:14px;border-radius:20px;
+ color:#fff;background:linear-gradient(135deg,#102b50,#214b78);
+ border-bottom:5px solid #ffc928;box-shadow:0 7px 20px #102b5025;
+}
+.home-pro-hero small,.home-pro-hero span{color:#d7e4f3;font-size:11px}
+.home-pro-hero h2{color:#fff;margin:10px 0;font-size:24px}
+.home-pro-hero p{color:#e2ebf5;margin:0 0 10px}
+.home-pro-logo{font-size:48px}
+.home-pro-nova{
+ display:flex;align-items:center;justify-content:flex-start;gap:14px;
+ padding:15px 18px;background:#ffc928;color:#102b50;
+ border-radius:16px;text-align:left;margin:14px 0 22px;
+ box-shadow:0 5px 14px #102b5020;
+}
+.home-pro-nova>span{font-size:34px}
+.home-pro-nova small{display:block;color:#34445b;font-weight:normal;margin-top:4px}
+.home-pro-titulo{color:#102b50;margin:23px 2px 12px;font-size:16px}
+.home-pro-indicadores{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+.home-pro-indicador{
+ display:flex;flex-direction:column;gap:7px;padding:15px;
+ background:#fff;border:1px solid #e1e8f0;border-radius:16px;
+ box-shadow:0 4px 13px #102b5010;min-width:0;
+}
+.home-pro-indicador span{font-size:22px}
+.home-pro-indicador strong{font-size:27px;color:#102b50}
+.home-pro-indicador small{font-size:11px}
+.home-pro-financeiro{
+ padding:18px;border-radius:19px;background:#102b50;color:#fff;
+ border-bottom:5px solid #ffc928;margin-top:22px;
+}
+.home-pro-secao-topo{display:flex;justify-content:space-between;align-items:center}
+.home-pro-secao-topo small{color:#d4dfed;font-size:10px}
+.home-pro-secao-topo h3{color:#fff;margin:7px 0 15px}
+.home-pro-secao-topo>span{font-size:27px}
+.home-pro-ganhos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-pro-ganhos>div{background:#1b3c63;padding:12px;border-radius:12px;min-width:0}
+.home-pro-ganhos small{display:block;color:#d4dfed;font-size:11px}
+.home-pro-ganhos strong{display:block;color:#ffc928;font-size:18px;margin-top:7px;overflow-wrap:anywhere}
+.home-pro-financeiro button{background:#ffc928;color:#102b50;margin-top:16px}
+.home-pro-atalhos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-pro-atalho{
+ min-height:95px;background:#fff;color:#102b50;border:1px solid #e1e8f0;
+ border-bottom:4px solid #ffc928;border-radius:15px;padding:13px 8px;
+ box-shadow:0 4px 12px #102b5010;font-size:12px;
+}
+.home-pro-atalho span{display:block;font-size:25px;margin-bottom:8px}
+.home-pro-rota,.home-pro-mapa,.home-pro-backup{
+ background:#fff;border:1px solid #e1e8f0;border-radius:17px;
+ padding:16px;margin-bottom:14px;box-shadow:0 4px 13px #102b5010;
+}
+.home-pro-rota h3,.home-pro-mapa h3,.home-pro-backup h3{color:#102b50}
+.home-pro-rota-dados{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-pro-rota-dados>div{background:#f1f5fa;padding:12px;border-radius:12px;min-width:0}
+.home-pro-rota-dados small{display:block;font-size:11px}
+.home-pro-rota-dados strong{display:block;color:#102b50;margin-top:6px;overflow-wrap:anywhere}
+.home-pro-rota p,.home-pro-backup p{font-size:12px;color:#64748b}
+.home-pro-backup button{background:#102b50;color:#fff}
+@media(max-width:360px){
+ .home-pro-ganhos strong{font-size:15px}
+ .home-pro-indicador{padding:11px}
+}
+
 </style>
 </head>
 
@@ -367,129 +525,118 @@ body.tema-escuro .record{border-color:#374151;}
 <main>
 
 
+
 <section id="home">
-<div style="background:linear-gradient(135deg,#102b50,#167b91);color:white;padding:22px;border-radius:18px;margin-bottom:16px;box-shadow:0 8px 22px #102b5030"><small style="color:#c5e8f2">PAINEL DE OPERAÇÕES</small><h2 style="color:white;margin:10px 0">Olá, entregador!</h2><p style="color:#e0f2f7;margin:0">Sua logística em um só lugar.</p><p style="font-size:12px;color:#c5e8f2">ROTA FÁCIL PRO • GESTÃO INTELIGENTE</p></div>
- <div id="carrosselPainel" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch">
-<div class="pagina-painel" style="flex:0 0 100%;width:100%;scroll-snap-align:start">
-<div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:15px;margin-bottom:16px">
-  <h3 style="color:#43D6A0">🗺️ MAPA INTELIGENTE DE ENTREGAS</h3>
- <div id="mapaEntregas" style="width:100%;height:350px;border-radius:14px"></div>
-<h3 style="color:#43D6A0">🏘️ CONCENTRAÇÃO POR BAIRRO</h3>
- <div id="mapaBairros">Carregando bairros...</div>
-</div>
-<br><br>
-   
-<p>Organize suas encomendas e encontre seus destinos.</p>
-<hr>
 
-<h3>💾 Segurança dos dados</h3>
-
-<button onclick="fazerBackup()">
-💾 Fazer backup das encomendas
-</button>
-
-<br><br>
-
-<button onclick="restaurarBackup()">
-📥 Restaurar backup
-</button>
-
-<input
- type="file"
- id="arquivoBackup"
- accept=".json"
- style="display:none"
-
-  onchange="restaurarBackupArquivo(this)"
->
-</div>
-   <div class="pagina-painel" style="flex:0 0 100%;width:100%;scroll-snap-align:start"><h3>📊 RESUMO OPERACIONAL</h3>
-   <div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:18px;margin-top:15px">
-
- <h3 style="color:#43D6A0">⏱️ PREVISÃO INTELIGENTE DA ROTA</h3>
-
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-
-  <div>
-   <small>📦 ENTREGAS PENDENTES</small>
-   <h2 id="homeRotaPendentes">0</h2>
+  <div class="home-pro-hero">
+    <div>
+      <small>PAINEL DE OPERAÇÕES</small>
+      <h2>Olá, entregador!</h2>
+      <p>Sua logística em um só lugar.</p>
+      <span>ROTA FÁCIL PRO • GESTÃO INTELIGENTE</span>
+    </div>
+    <div class="home-pro-logo">🚚</div>
   </div>
 
-  <div>
-   <small>⏱️ TEMPO ESTIMADO</small>
-   <h2 id="homeRotaTempo">Calculando...</h2>
+  <button class="home-pro-nova" onclick="abrir('cadastro')">
+    <span>＋</span>
+    <div>NOVA ENCOMENDA<small>Cadastre um novo pacote</small></div>
+  </button>
+
+  <h3 class="home-pro-titulo">RESUMO DAS ENTREGAS</h3>
+
+  <div class="home-pro-indicadores">
+    <div class="home-pro-indicador">
+      <span>📦</span>
+      <strong id="total">0</strong>
+      <small>Total de encomendas</small>
+    </div>
+    <div class="home-pro-indicador">
+      <span>👥</span>
+      <strong id="clientes">0</strong>
+      <small>Clientes registrados</small>
+    </div>
+    <div class="home-pro-indicador">
+      <span>🟠</span>
+      <strong id="pendentes">0</strong>
+      <small>Pendentes</small>
+    </div>
+    <div class="home-pro-indicador">
+      <span>🟢</span>
+      <strong id="entregues">0</strong>
+      <small>Entregues</small>
+    </div>
+    <div class="home-pro-indicador">
+      <span>🔴</span>
+      <strong id="naoEntregues">0</strong>
+      <small>Não entregues</small>
+    </div>
   </div>
 
-  <div>
-   <small>📍 DISTÂNCIA ESTIMADA</small>
-   <h2 id="homeRotaDistancia">Calculando...</h2>
+  <div class="home-pro-financeiro">
+    <div class="home-pro-secao-topo">
+      <div>
+        <small>DESEMPENHO FINANCEIRO</small>
+        <h3>💰 Central de resultados</h3>
+      </div>
+      <span>🏆</span>
+    </div>
+
+    <div class="home-pro-ganhos">
+      <div><small>Ganhos de hoje</small><strong id="homeGanhosHoje">R$ 0,00</strong></div>
+      <div><small>Ganhos do mês</small><strong id="homeGanhosMes">R$ 0,00</strong></div>
+      <div><small>Pacotes entregues</small><strong id="homePacotes">0</strong></div>
+      <div><small>Ganhos acumulados</small><strong id="homeGanhosTotal">R$ 0,00</strong></div>
+    </div>
+
+    <button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO →</button>
   </div>
 
-  <div>
-   <small>🏘️ BAIRRO PRIORITÁRIO</small>
-   <h2 id="homeRotaBairro">Calculando...</h2>
+  <h3 class="home-pro-titulo">CENTRAL DE OPERAÇÕES</h3>
+
+  <div class="home-pro-atalhos">
+    <button class="home-pro-atalho" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
+    <button class="home-pro-atalho" onclick="abrir('lista')"><span>👥</span>CLIENTES SALVOS</button>
+    <button class="home-pro-atalho" onclick="abrir('relatorio')"><span>📊</span>RELATÓRIOS</button>
+    <button class="home-pro-atalho" onclick="abrir('mapa')"><span>🗺️</span>MAPA DE ENTREGAS</button>
+    <button class="home-pro-atalho" onclick="abrir('cadastro')"><span>📸</span>FOTOS DAS CASAS</button>
+    <button class="home-pro-atalho" onclick="abrir('personalizar')"><span>⚙️</span>PERSONALIZAR</button>
+    <button class="home-pro-atalho" onclick="abrir('assinatura')"><span>💳</span>ASSINATURA</button>
+    <button class="home-pro-atalho" onclick="abrir('como-usar')"><span>📚</span>COMO USAR</button>
+    <button class="home-pro-atalho" onclick="abrir('ajuda')"><span>🆘</span>AJUDA E SUPORTE</button>
+    <button class="home-pro-atalho" onclick="sairDaConta()"><span>🚪</span>SAIR DA CONTA</button>
   </div>
 
- </div>
+  <h3 class="home-pro-titulo">ROTA INTELIGENTE</h3>
 
- <p style="color:#c1d2e2;font-size:12px">
- Previsão baseada nas encomendas cadastradas e nas coordenadas GPS.
- </p>
+  <div class="home-pro-rota">
+    <h3>⏱️ Previsão da rota</h3>
+    <div class="home-pro-rota-dados">
+      <div><small>Entregas pendentes</small><strong id="homeRotaPendentes">0</strong></div>
+      <div><small>Tempo estimado</small><strong id="homeRotaTempo">Calculando...</strong></div>
+      <div><small>Distância estimada</small><strong id="homeRotaDistancia">Calculando...</strong></div>
+      <div><small>Bairro prioritário</small><strong id="homeRotaBairro">Calculando...</strong></div>
+    </div>
+    <p>Previsão baseada nas encomendas cadastradas e nas coordenadas GPS.</p>
+  </div>
 
-</div>
-</div>
-<div class="pagina-painel" style="flex:0 0 100%;width:100%;scroll-snap-align:start">
- <div class="card" style="background:linear-gradient(135deg,#e8f5ff,#ffffff);border-left:5px solid #167b91"><h3>💼 CENTRAL DE RESULTADOS</h3><p>📦 Acompanhe seus pacotes entregues</p><p>💰 Consulte suas comissões e ganhos</p><button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO</button></div>
+  <h3 class="home-pro-titulo">MAPA DE ENTREGAS</h3>
 
-   <div class="grid"><div class="card"><small>💰 GANHOS DE HOJE</small><h2 id="homeGanhosHoje">R$ 0,00</h2></div><div class="card"><small>📅 GANHOS DO MÊS</small><h2 id="homeGanhosMes">R$ 0,00</h2></div><div class="card"><small>📦 PACOTES ENTREGUES</small><h2 id="homePacotes">0</h2></div><div class="card"><small>🏆 GANHOS ACUMULADOS</small><h2 id="homeGanhosTotal">R$ 0,00</h2></div></div>
+  <div class="home-pro-mapa">
+    <div id="mapaEntregas" style="width:100%;height:320px;border-radius:14px"></div>
+    <h3>🏘️ Concentração por bairro</h3>
+    <div id="mapaBairros">Carregando bairros...</div>
+  </div>
 
-</div>
-</div>
-   <div class="grid" style="align-items:stretch">
- <div class="card">
-  <strong id="total" style="font-size:30px;color:#176b83">0</strong>
-  <p><small>Total de encomendas</small></p>
- </div>
+  <div class="home-pro-backup">
+    <h3>💾 Segurança dos dados</h3>
+    <p>Faça uma cópia das suas encomendas ou restaure um backup.</p>
+    <button onclick="fazerBackup()">FAZER BACKUP</button>
+    <button onclick="restaurarBackup()">RESTAURAR BACKUP</button>
+    <input type="file" id="arquivoBackup" accept=".json"
+      style="display:none" onchange="restaurarBackupArquivo(this)">
+  </div>
 
- <div class="card">
-  <strong id="clientes" style="font-size:30px;color:#176b83">0</strong>
-  <p><small>Clientes registrados</small></p>
- </div>
-
- <div class="card">
-  <strong id="pendentes" style="font-size:30px;color:#d97706">0</strong>
-  <p><small>🟠 Pendentes</small></p>
- </div>
-
- <div class="card">
-  <strong id="entregues" style="font-size:30px;color:#16845b">0</strong>
-  <p><small>🟢 Entregues</small></p>
- </div>
-
- <div class="card">
-  <strong id="naoEntregues" style="font-size:30px;color:#dc2626">0</strong>
-  <p><small>🔴 Não entregues</small></p>
- </div>
-</div>
-
-<h3>CENTRAL DE OPERAÇÕES</h3>
-
-<div class="grid" style="align-items:stretch">
- <button class="menuitem" onclick="abrir('cadastro')"><span>📦</span>Nova encomenda</button>
- <button class="menuitem" onclick="abrir('lista')"><span>👥</span>Clientes salvos</button>
-<button class="menuitem" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
-  <button class="menuitem" onclick="abrir('relatorio')">
-<span>📊</span>Relatórios
-</button>
- <button class="menuitem" onclick="abrir('mapa')"><span>🗺️</span>Mapa de entregas</button>
- <button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
- <button class="menuitem" onclick="abrir('ganhos')"><span>💰</span>Controle de ganhos</button>
-<button class="menuitem" onclick="abrir('personalizar')"><span>⚙️</span>Personalizar tela inicial</button>
- <button class="menuitem" onclick="abrir('assinatura')"><span>💳</span>Minha assinatura</button>
- <button class="menuitem" onclick="abrir('como-usar')"><span>📚</span>Como usar</button>
- <button class="menuitem" onclick="abrir('ajuda')"><span>🆘</span>Ajuda e suporte</button>
- <button class="menuitem" onclick="sairDaConta()"><span>🚪</span>Sair da conta</button>
-</div>
 </section>
 
 
