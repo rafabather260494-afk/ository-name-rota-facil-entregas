@@ -691,11 +691,48 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <h3>📋 Situação da assinatura</h3>
 <p>O status do seu plano, os dias restantes do teste, o histórico de pagamentos e a próxima cobrança serão exibidos aqui após a integração com o Mercado Pago.</p>
 <p id="statusAssinatura">Escolha sua assinatura para continuar.</p>
-<button id="botaoContratarAssinatura" type="button" onclick="contratarAssinatura()"
+<div id="formularioCartao" style="display:none;margin-top:18px;">
+ <h3>🔒 Dados do cartão</h3>
+ <p>Preencha os dados para cadastrar sua assinatura.</p>
+
+ <form id="form-checkout" style="display:flex;flex-direction:column;gap:12px;">
+  <label>Número do cartão</label>
+  <div id="form-checkout__cardNumber" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
+
+  <label>Validade</label>
+  <div id="form-checkout__expirationDate" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
+
+  <label>CVV</label>
+  <div id="form-checkout__securityCode" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
+
+  <label>Nome do titular</label>
+  <input id="form-checkout__cardholderName" placeholder="Nome impresso no cartão" required>
+
+  <label>Banco emissor</label>
+  <select id="form-checkout__issuer"></select>
+
+  <select id="form-checkout__installments"></select>
+
+  <label>Documento</label>
+  <select id="form-checkout__identificationType"></select>
+  <input id="form-checkout__identificationNumber" placeholder="CPF" required>
+
+  <label>E-mail do comprador</label>
+  <input type="email" id="form-checkout__cardholderEmail" required>
+
+  <button type="submit" id="form-checkout__submit"
+   style="background:#087f5b;color:white;padding:15px;border:0;border-radius:10px;font-weight:bold;">
+   CONFIRMAR ASSINATURA
+  </button>
+
+  <progress value="0" class="progress-bar" style="width:100%;"></progress>
+ </form>
+</div>
+<button id="botaoContratarAssinatura" type="button" onclick="mostrarFormularioCartao()"
  style="width:100%;padding:16px;background:#087f5b;color:white;border:0;border-radius:12px;font-weight:bold;font-size:16px;">
  💳 CONTRATAR ASSINATURA
 </button>
-<p style="font-size:12px;">Após clicar, você será direcionado ao ambiente seguro do Mercado Pago.</p>
+<p style="font-size:12px;">Preencha os dados do cartão no formulário seguro para ativar sua assinatura.</p>
 </div>
 </section>
 
@@ -3029,6 +3066,7 @@ async function verificarAcessoConta(user){
 }
 
 async function contratarAssinatura(){
+ throw new Error("Fluxo antigo desativado. Utilize o formulário de cartão.");
  const botao=document.getElementById("botaoContratarAssinatura");
  const status=document.getElementById("statusAssinatura");
 
@@ -3283,5 +3321,160 @@ async function salvarNovaSenha(){
 
 </script>
 
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script>
+let rotaCardForm = null;
+
+function mostrarFormularioCartao(){
+ const area=document.getElementById("formularioCartao");
+ const botao=document.getElementById("botaoContratarAssinatura");
+ const status=document.getElementById("statusAssinatura");
+
+ if(!area) return;
+
+ area.style.display="block";
+ if(botao) botao.style.display="none";
+
+ if(status){
+  status.textContent="Preencha os dados do cartão para cadastrar sua assinatura.";
+ }
+
+ if(rotaCardForm) return;
+
+ if(!window.MercadoPago){
+  status.textContent="SDK do Mercado Pago não carregou. Atualize a página.";
+  return;
+ }
+
+ try{
+  const mp=new window.MercadoPago(
+   "APP_USR-1a7f077f-dec5-461a-a221-7f669365d771",
+   {locale:"pt-BR"}
+  );
+
+  rotaCardForm=mp.cardForm({
+   amount:"19.90",
+   iframe:true,
+   form:{
+    id:"form-checkout",
+    cardNumber:{
+     id:"form-checkout__cardNumber",
+     placeholder:"Número do cartão"
+    },
+    expirationDate:{
+     id:"form-checkout__expirationDate",
+     placeholder:"MM/AA"
+    },
+    securityCode:{
+     id:"form-checkout__securityCode",
+     placeholder:"CVV"
+    },
+    cardholderName:{
+     id:"form-checkout__cardholderName",
+     placeholder:"Nome do titular"
+    },
+    issuer:{
+     id:"form-checkout__issuer",
+     placeholder:"Banco emissor"
+    },
+    installments:{
+     id:"form-checkout__installments",
+     placeholder:"Parcelas"
+    },
+    identificationType:{
+     id:"form-checkout__identificationType",
+     placeholder:"Tipo de documento"
+    },
+    identificationNumber:{
+     id:"form-checkout__identificationNumber",
+     placeholder:"CPF"
+    },
+    cardholderEmail:{
+     id:"form-checkout__cardholderEmail",
+     placeholder:"E-mail da conta compradora"
+    }
+   },
+   callbacks:{
+    onFormMounted:error=>{
+     if(error){
+      console.error("Erro ao montar cartão:",error);
+      status.textContent="Erro ao carregar os campos do cartão.";
+     }
+    },
+
+    onSubmit:async event=>{
+     event.preventDefault();
+
+     const enviar=document.getElementById("form-checkout__submit");
+
+     try{
+      if(!window.rotaSupabase){
+       throw new Error("Conexão com o servidor indisponível.");
+      }
+
+      enviar.disabled=true;
+      enviar.textContent="Processando cartão...";
+      status.textContent="Gerando token seguro e cadastrando assinatura...";
+
+      const {token}=rotaCardForm.getCardFormData();
+
+      if(!token){
+       throw new Error("Não foi possível gerar o token do cartão.");
+      }
+
+      const {data,error}=await window.rotaSupabase.functions.invoke(
+       "mercado-pago-assinaturas",
+       {body:{card_token_id:token}}
+      );
+
+      if(error){
+       let detalhe=error.message || "Erro ao comunicar com o servidor.";
+       try{
+        if(error.context){
+         const resposta=await error.context.json();
+         detalhe=resposta.error || resposta.message || detalhe;
+        }
+       }catch(leituraErro){
+        console.warn("Não foi possível ler os detalhes da resposta.");
+       }
+       throw new Error(detalhe);
+      }
+      if(!data?.success){
+       throw new Error(data?.error || "Não foi possível criar a assinatura.");
+      }
+
+      status.textContent=
+       "Cartão cadastrado! Sua assinatura foi programada. " +
+       "Teste grátis até " +
+       new Date(data.trial_ends_at).toLocaleDateString("pt-BR") +
+       ". Primeira cobrança: R$ 19,90.";
+
+      document.getElementById("formularioCartao").style.display="none";
+
+     }catch(erro){
+      console.error("Erro na contratação:",erro);
+      status.textContent=erro.message || "Erro ao cadastrar cartão.";
+      enviar.disabled=false;
+      enviar.textContent="TENTAR NOVAMENTE";
+     }
+    },
+
+    onFetching:()=>{
+     const progresso=document.querySelector(".progress-bar");
+     if(progresso) progresso.removeAttribute("value");
+
+     return ()=>{
+      if(progresso) progresso.setAttribute("value","0");
+     };
+    }
+   }
+  });
+
+ }catch(erro){
+  console.error("Erro ao iniciar CardForm:",erro);
+  status.textContent="Não foi possível abrir o formulário do cartão.";
+ }
+}
+</script>
 </body>
 </html>
