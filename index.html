@@ -1308,6 +1308,11 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <div class="card">
 <h3>📋 Situação da assinatura</h3>
 <p>O status do seu plano, os dias restantes do teste, o histórico de pagamentos e a próxima cobrança serão exibidos aqui após a integração com o Mercado Pago.</p>
+<div id="contadorTeste" style="display:none;background:#eaf5ee;border:1px solid #a5d6b5;border-radius:14px;padding:18px;margin:15px 0;text-align:center;color:#155c32;">
+<strong style="font-size:13px;">🎁 SEU PERÍODO GRATUITO</strong>
+<div id="diasRestantesTeste" style="font-size:28px;font-weight:900;margin:8px 0;">Calculando...</div>
+<p id="mensagemContadorTeste" style="margin:0;font-size:13px;">Consulte seu prazo de teste.</p>
+</div>
 <p id="statusAssinatura">Escolha sua assinatura para continuar.</p>
 <div id="formularioCartao" style="display:none;margin-top:18px;">
  <h3>🔒 Dados do cartão</h3>
@@ -2130,6 +2135,61 @@ async function atualizarMapaEntregas(){
 
 }
 
+async function atualizarContadorTeste(){
+ const caixa=document.getElementById("contadorTeste");
+ const diasTexto=document.getElementById("diasRestantesTeste");
+ const mensagem=document.getElementById("mensagemContadorTeste");
+
+ if(!caixa || !window.rotaSupabase) return;
+
+ caixa.style.display="block";
+ diasTexto.textContent="Consultando...";
+ mensagem.textContent="Verificando seu período gratuito.";
+
+ try{
+  const {data:sessao,error:erroSessao}=await window.rotaSupabase.auth.getSession();
+  if(erroSessao) throw erroSessao;
+
+  const user=sessao?.session?.user;
+  if(!user){
+   caixa.style.display="none";
+   return;
+  }
+
+  const {data:assinatura,error}=await window.rotaSupabase
+   .from("subscriptions")
+   .select("status,trial_ends_at")
+   .eq("user_id",user.id)
+   .single();
+
+  if(error) throw error;
+
+  if(assinatura.status==="trialing" && assinatura.trial_ends_at){
+   const fim=new Date(assinatura.trial_ends_at).getTime();
+   const restante=fim-Date.now();
+   const dias=Math.max(0,Math.ceil(restante/86400000));
+
+   if(restante>0){
+    diasTexto.textContent=dias===1 ? "1 dia restante" : dias+" dias restantes";
+    mensagem.textContent="Seu teste grátis de 7 dias termina em "+
+     new Date(fim).toLocaleDateString("pt-BR")+".";
+   }else{
+    diasTexto.textContent="Período encerrado";
+    mensagem.textContent="Seu período grátis terminou. Consulte as opções de assinatura.";
+   }
+  }else if(assinatura.status==="active"){
+   diasTexto.textContent="Plano ativo";
+   mensagem.textContent="Sua assinatura está ativa.";
+  }else{
+   caixa.style.display="none";
+  }
+ }catch(erro){
+  console.error("Erro ao consultar período grátis:",erro);
+  diasTexto.textContent="Não foi possível consultar";
+  mensagem.textContent="Verifique sua conexão e tente novamente.";
+ }
+}
+
 function mostrarTela(tela){
  if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
   tela="assinatura";
@@ -2143,6 +2203,10 @@ function mostrarTela(tela){
 
  if(destino){
   destino.classList.remove("hidden");
+
+  if(tela==="assinatura"){
+   atualizarContadorTeste();
+  }
 
   if(tela==="home"){
    atualizar();
