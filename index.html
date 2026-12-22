@@ -3037,8 +3037,13 @@ let telaAtual="home";
 let pilhaTelas=[];
 let ignorarPopstateAndroid=false;
 
-history.replaceState({rotaFacilBase:true},"");
-history.pushState({rotaFacilGuard:true},"");
+if(!history.state ||
+   (!history.state.rotaFacilBase &&
+    !history.state.rotaFacilGuard &&
+    !history.state.rotaFacilApp)){
+ history.replaceState({rotaFacilBase:true},"");
+ history.pushState({rotaFacilGuard:true},"");
+}
 
 function adicionarHistoricoAndroid(tipo,chave){
  history.pushState({
@@ -4942,6 +4947,11 @@ function restaurarEstadoDepoisDaAutenticacao(){
   telaAtual=estado.tela;
   pilhaTelas=Array.isArray(estado.pilha)?estado.pilha:[];
   mostrarTela(telaAtual);
+
+  // Reconstrói a navegação após atualizar a página.
+  history.replaceState({rotaFacilBase:true},"");
+  history.pushState({rotaFacilGuard:true},"");
+  adicionarHistoricoAndroid("tela",telaAtual);
 
   window.rotaEstadoRestaurado=true;
   sessionStorage.removeItem("rotaEstadoCamera");
