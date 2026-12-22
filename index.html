@@ -1437,8 +1437,6 @@ body > footer {
    <label>Telefone</label>
    <input id="perfilTelefone" type="tel" placeholder="Seu telefone">
 
-   <label>E-mail da conta</label>
-   <input id="perfilEmail" type="email" readonly>
 
    <h3>🚚 MEU VEÍCULO</h3>
 
@@ -5263,7 +5261,6 @@ async function carregarPerfilEntregador(){
   document.getElementById("perfilNome").value=perfil.nome||nomeConta;
   document.getElementById("perfilApresentacao").value=perfil.apresentacao||"";
   document.getElementById("perfilTelefone").value=perfil.telefone||user.phone||"";
-  document.getElementById("perfilEmail").value=user.email||"";
   document.getElementById("perfilVeiculo").value=perfil.veiculo||"";
   document.getElementById("perfilVeiculoIdentificacao").value=perfil.veiculoIdentificacao||"";
 
