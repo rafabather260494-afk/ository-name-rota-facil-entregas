@@ -1253,8 +1253,8 @@ body > footer {
 <button class="perfil-cabecalho" type="button"
  onclick="abrir('espacoEntregador')" aria-label="Abrir meu perfil"
  title="Meu perfil">👤</button>
-<img id="logoCabecalho" style="display:none;width:65px;height:65px;object-fit:contain;margin-bottom:8px;">
-<h1 id="tituloApp">🚚 ROTA FÁCIL</h1>
+<img id="logoCabecalho" onclick="irParaInicio()" title="Ir para o início" style="display:none;width:65px;height:65px;object-fit:contain;margin-bottom:8px;cursor:pointer;">
+<h1 id="tituloApp" onclick="irParaInicio()" title="Voltar ao início" style="cursor:pointer;">🚚 ROTA FÁCIL</h1>
 <p id="descricaoApp">ENTREGAS INTELIGENTES</p>
 </header>
 
@@ -3095,6 +3095,18 @@ function voltarGlobal(){
  mostrarTela(telaAtual);
 }
 
+function irParaInicio(){
+ if(window.rotaAssinaturaBloqueada){
+  mostrarTela("assinatura");
+  telaAtual="assinatura";
+  return;
+ }
+
+ pilhaTelas=[];
+ telaAtual="home";
+ mostrarTela("home");
+}
+
 function voltarTela(){
  voltarGlobal();
  sincronizarVoltaManual();
@@ -3197,6 +3209,7 @@ window.addEventListener("popstate",function(event){
 
  voltarGlobal();
 
+ // Recria a proteção somente ao chegar à entrada-base.
  if(event.state && event.state.rotaFacilBase){
   history.pushState({rotaFacilGuard:true},"");
  }
