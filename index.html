@@ -323,7 +323,7 @@ body{background:var(--rota-fundo);color:var(--rota-texto)}
 .perfil-cabecalho{
  position:absolute;
  top:14px;
- right:14px;
+ left:14px;
  width:70px;
  height:70px;
  padding:4px;
@@ -331,7 +331,7 @@ body{background:var(--rota-fundo);color:var(--rota-texto)}
  align-items:center;
  justify-content:center;
  border:2px solid #ffc928;
- border-radius:14px;
+ border-radius:50%;
  background:#ffffff20;
  color:#fff;
  font-size:23px;
@@ -1074,12 +1074,10 @@ body > footer {
 }
 .perfil-cabecalho{overflow:hidden}
 .perfil-cabecalho img{
- width:auto;
- height:auto;
- max-width:100%;
- max-height:100%;
+ width:100%;
+ height:100%;
  object-fit:contain;
- border-radius:8px;
+ border-radius:50%;
 }
 .perfil-pro-identidade h2{
  margin:12px 0 5px;
@@ -2720,6 +2718,7 @@ function mostrarTela(tela){
   }
 
   if(tela==="home"){
+   restaurarFotoPerfilCabecalho();
    atualizar();
    atualizarMapaEntregas();
    atualizarGanhos();
@@ -4424,6 +4423,7 @@ async function liberarPainelAuth(userId,isAdmin){
   return;
  }
  await prepararDadosConta(userId,isAdmin);
+ await restaurarFotoPerfilCabecalho();
  aplicarPersonalizacao();
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
@@ -4659,6 +4659,18 @@ function atualizarFotoPerfilVisual(foto){
    elemento.textContent="👤";
   }
  });
+}
+
+
+async function restaurarFotoPerfilCabecalho(){
+ try{
+  const user=await usuarioPerfilEntregador();
+  const salvo=localStorage.getItem(chavePerfilEntregador(user.id));
+  const perfil=salvo?JSON.parse(salvo):{};
+  atualizarFotoPerfilVisual(perfil.foto||"");
+ }catch(erro){
+  console.warn("Não foi possível restaurar a foto do perfil:",erro);
+ }
 }
 
 async function selecionarFotoPerfil(input){
