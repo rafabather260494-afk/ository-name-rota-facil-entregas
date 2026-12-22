@@ -1538,11 +1538,47 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </div>
 </div>
 
-<label>Bairro</label>
-<input id="bairro" placeholder="Nome do bairro">
+<label>Estado</label>
+<select id="estado" onchange="carregarCidadesPorEstado()">
+ <option value="">Selecione o estado</option>
+ <option value="AC">Acre - AC</option>
+ <option value="AL">Alagoas - AL</option>
+ <option value="AP">Amapá - AP</option>
+ <option value="AM">Amazonas - AM</option>
+ <option value="BA">Bahia - BA</option>
+ <option value="CE">Ceará - CE</option>
+ <option value="DF">Distrito Federal - DF</option>
+ <option value="ES">Espírito Santo - ES</option>
+ <option value="GO">Goiás - GO</option>
+ <option value="MA">Maranhão - MA</option>
+ <option value="MT">Mato Grosso - MT</option>
+ <option value="MS">Mato Grosso do Sul - MS</option>
+ <option value="MG">Minas Gerais - MG</option>
+ <option value="PA">Pará - PA</option>
+ <option value="PB">Paraíba - PB</option>
+ <option value="PR">Paraná - PR</option>
+ <option value="PE">Pernambuco - PE</option>
+ <option value="PI">Piauí - PI</option>
+ <option value="RJ">Rio de Janeiro - RJ</option>
+ <option value="RN">Rio Grande do Norte - RN</option>
+ <option value="RS">Rio Grande do Sul - RS</option>
+ <option value="RO">Rondônia - RO</option>
+ <option value="RR">Roraima - RR</option>
+ <option value="SC">Santa Catarina - SC</option>
+ <option value="SP">São Paulo - SP</option>
+ <option value="SE">Sergipe - SE</option>
+ <option value="TO">Tocantins - TO</option>
+</select>
 
 <label>Cidade</label>
-<input id="cidade" placeholder="Cidade">
+<input id="cidade" placeholder="Digite ou selecione a cidade"
+ list="listaCidadesCadastro" onchange="atualizarSugestoesBairros()">
+<datalist id="listaCidadesCadastro"></datalist>
+
+<label>Bairro</label>
+<input id="bairro" placeholder="Digite ou selecione o bairro"
+ list="listaBairrosCadastro" onfocus="atualizarSugestoesBairros()">
+<datalist id="listaBairrosCadastro"></datalist>
 <label>Produto / Código da encomenda</label>
 <input id="produto" placeholder="Descrição ou código">
 
@@ -2954,6 +2990,76 @@ async function prepararImagemEtiqueta(arquivo){
  return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
 
+
+async function carregarCidadesPorEstado(){
+ const estado=document.getElementById("estado").value;
+ const lista=document.getElementById("listaCidadesCadastro");
+ lista.innerHTML="";
+
+ if(!estado){
+  await atualizarSugestoesBairros();
+  return;
+ }
+
+ try{
+  const resposta=await fetch(
+   "https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+estado+"/municipios?orderBy=nome"
+  );
+  if(!resposta.ok) throw new Error("Falha ao consultar municípios.");
+
+  const cidades=await resposta.json();
+  const fragmento=document.createDocumentFragment();
+
+  cidades.forEach(c=>{
+   const opcao=document.createElement("option");
+   opcao.value=c.nome;
+   fragmento.appendChild(opcao);
+  });
+
+  lista.appendChild(fragmento);
+ }catch(erro){
+  console.warn("Não foi possível carregar as cidades do IBGE:",erro);
+ }
+
+ await atualizarSugestoesBairros();
+}
+
+async function atualizarSugestoesBairros(){
+ const cidade=document.getElementById("cidade").value.trim();
+ const estado=document.getElementById("estado").value;
+ const lista=document.getElementById("listaBairrosCadastro");
+
+ lista.innerHTML="";
+ if(!cidade || !estado) return;
+
+ const normalizarTexto=valor=>String(valor||"")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase()
+  .trim();
+
+ try{
+  const dados=await todas();
+  const bairros=[...new Set(
+   dados
+    .filter(d=>
+     normalizarTexto(d.cidade)===normalizarTexto(cidade) &&
+     String(d.estado||"").toUpperCase()===estado
+    )
+    .map(d=>String(d.bairro||"").trim())
+    .filter(Boolean)
+  )].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+
+  bairros.forEach(b=>{
+   const opcao=document.createElement("option");
+   opcao.value=b;
+   lista.appendChild(opcao);
+  });
+ }catch(erro){
+  console.warn("Não foi possível carregar os bairros:",erro);
+ }
+}
+
 async function salvar(){
  const estavaEditando = clienteEditando !== null;
 
@@ -2980,7 +3086,8 @@ async function salvar(){
  numero: numero,
  bairro: bairro,
  complemento: document.getElementById("complemento").value,
- cidade: document.getElementById("cidade").value,
+ cidade: document.getElementById("cidade").value.trim(),
+ estado: document.getElementById("estado").value,
  produto: document.getElementById("produto").value,
      codigoRastreio: document.getElementById("codigoRastreio").value.trim(),
  plataforma: document.getElementById("plataforma").value,
@@ -3036,6 +3143,9 @@ if(estavaEditando){
      .querySelectorAll("input,textarea")
      .forEach(el => el.value = "");
 
+   document.getElementById("estado").value="";
+   document.getElementById("listaCidadesCadastro").innerHTML="";
+   document.getElementById("listaBairrosCadastro").innerHTML="";
    document.getElementById("prevEtiqueta").classList.add("hidden");
    document.getElementById("prevFachada").classList.add("hidden");
 
@@ -3200,28 +3310,32 @@ document.getElementById("naoEntregues").textContent=
  <button onclick="verEndereco(${d.id})">👁️ Ver dados do cliente</button>
  </div>`).join("")||"Nenhum cliente cadastrado.";
 
-  const bairrosFixos=["Vila Bela","Vila Nova","Itebe","Sete"];
- const grupos={};
+  const grupos=new Map();
 
-bairrosFixos.forEach(b=>grupos[b]=[]);
-
-grupos["Outros bairros"]=[];
  dados.forEach(d=>{
-  const bairroOriginal=String(d.bairro||"").trim();
-  const bairroEncontrado=bairrosFixos.find(
-   b=>b.toLowerCase()===bairroOriginal.toLowerCase()
-  );
+  const bairro=String(d.bairro||"").trim()||"Bairro não informado";
+  const cidade=String(d.cidade||"").trim()||"Cidade não informada";
+  const estado=String(d.estado||"").trim().toUpperCase()||"UF não informada";
 
-const bairro=bairroEncontrado||"Outros bairros";
-  if(!grupos[bairro]) grupos[bairro]=[];
+  const chaveGrupo=JSON.stringify([
+   estado,
+   cidade.toLocaleLowerCase("pt-BR"),
+   bairro.toLocaleLowerCase("pt-BR")
+  ]);
+
+  let grupo=grupos.get(chaveGrupo);
+
+  if(!grupo){
+   grupo={bairro,cidade,estado,clientes:[]};
+   grupos.set(chaveGrupo,grupo);
+  }
 
   const chave=chaveUnicaCliente(d);
-
-  let cliente=grupos[bairro].find(c=>c.chave===chave);
+  let cliente=grupo.clientes.find(c=>c.chave===chave);
 
   if(!cliente){
    cliente={chave,nome:d.nome,encomendas:[]};
-   grupos[bairro].push(cliente);
+   grupo.clientes.push(cliente);
   }
 
   cliente.encomendas.push(d);
@@ -3229,21 +3343,22 @@ const bairro=bairroEncontrado||"Outros bairros";
 
 
 document.getElementById("listaBairros").innerHTML=
-  Object.entries(grupos).map(([bairro,clientes])=>`
+  Array.from(grupos.values()).map(grupo=>`
 
-<details class="cartao-bairro" data-nav-key="bairro:${encodeURIComponent(bairro)}">
+<details class="cartao-bairro" data-nav-key="bairro:${encodeURIComponent(grupo.estado+"|"+grupo.cidade+"|"+grupo.bairro)}">
  <summary class="cabecalho-bairro">
   <span class="icone-bairro">🏘️</span>
   <div>
-   <h3>${seguro(bairro)}</h3>
+   <h3>${seguro(grupo.bairro)}</h3>
+   <p>${seguro(grupo.cidade)} - ${seguro(grupo.estado)}</p>
    <p>${
-    clientes.reduce((s,c)=>s+c.encomendas.length,0)
-   } entregas • ${clientes.length} clientes</p>
+    grupo.clientes.reduce((s,c)=>s+c.encomendas.length,0)
+   } entregas • ${grupo.clientes.length} clientes</p>
   </div>
   <strong class="quantidade-bairro">⌄</strong>
  </summary>
 
-   ${clientes.map(c=>{
+   ${grupo.clientes.map(c=>{
     const d=c.encomendas[0];
     return `
         <details class="cliente-entrega" data-nav-key="cliente:${encodeURIComponent(c.chave)}">
@@ -3578,9 +3693,12 @@ async function editarCliente(id){
  document.getElementById("cep").value=d.cep||"";
  document.getElementById("rua").value=d.rua||"";
  document.getElementById("numero").value=d.numero||"";
+ document.getElementById("estado").value=d.estado||"";
  document.getElementById("bairro").value=d.bairro||"";
  document.getElementById("complemento").value=d.complemento||"";
  document.getElementById("cidade").value=d.cidade||"";
+ carregarCidadesPorEstado();
+ atualizarSugestoesBairros();
  document.getElementById("produto").value=d.produto||"";
  document.getElementById("codigoRastreio").value=d.codigoRastreio||"";
   document.getElementById("plataforma").value=d.plataforma||"";
