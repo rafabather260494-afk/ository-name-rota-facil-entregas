@@ -2317,9 +2317,16 @@ document.addEventListener("click",function(event){
  }
 },true);
 
+window.addEventListener("pagehide",function(){
+ if(window.rotaArquivoAtivo){
+  guardarEstadoAntesDaCamera();
+ }
+});
+
 document.addEventListener("visibilitychange",function(){
  if(document.visibilityState==="hidden" && window.rotaArquivoAtivo){
   window.rotaArquivoEmSegundoPlano=true;
+  guardarEstadoAntesDaCamera();
  }
 
  if(document.visibilityState==="visible" && window.rotaArquivoAtivo){
@@ -3821,6 +3828,71 @@ async function contratarAssinatura(){
  }
 }
 
+
+function guardarEstadoAntesDaCamera(){
+ if(!window.rotaArquivoAtivo) return;
+
+ try{
+  const campos=[];
+  document.querySelectorAll("main input, main select, main textarea").forEach(el=>{
+   if(!el.id || el.type==="file" || el.type==="password" ||
+      ["button","submit","hidden"].includes(el.type) ||
+      el.closest("#telaLogin")) return;
+
+   campos.push({
+    id:el.id,
+    value:el.value,
+    checked:el.type==="checkbox" || el.type==="radio" ? el.checked : undefined
+   });
+  });
+
+  const estado={
+   tela:telaAtual,
+   pilha:pilhaTelas,
+   campos:campos
+  };
+
+  sessionStorage.setItem("rotaEstadoCamera",JSON.stringify(estado));
+ }catch(erro){
+  console.error("Não foi possível guardar os dados da tela:",erro);
+ }
+}
+
+function restaurarEstadoDepoisDaAutenticacao(){
+ if(window.rotaEstadoRestaurado) return true;
+
+ try{
+  const salvo=sessionStorage.getItem("rotaEstadoCamera");
+  if(!salvo) return false;
+
+  const estado=JSON.parse(salvo);
+  if(!estado || !estado.tela ||
+     !document.getElementById(estado.tela) ||
+     estado.tela==="telaLogin") return false;
+
+  (estado.campos||[]).forEach(item=>{
+   const el=document.getElementById(item.id);
+   if(!el || el.type==="file" || el.type==="password") return;
+
+   el.value=item.value ?? "";
+   if(el.type==="checkbox" || el.type==="radio"){
+    el.checked=!!item.checked;
+   }
+  });
+
+  telaAtual=estado.tela;
+  pilhaTelas=Array.isArray(estado.pilha)?estado.pilha:[];
+  mostrarTela(telaAtual);
+
+  window.rotaEstadoRestaurado=true;
+  sessionStorage.removeItem("rotaEstadoCamera");
+  return true;
+ }catch(erro){
+  console.error("Erro ao restaurar a tela:",erro);
+  return false;
+ }
+}
+
 async function liberarPainelAuth(userId,isAdmin){
  if(window.rotaEmRecuperacao){
   abrirFormularioNovaSenha();
@@ -3831,7 +3903,7 @@ async function liberarPainelAuth(userId,isAdmin){
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
- mostrarTela("home");
+ if(!restaurarEstadoDepoisDaAutenticacao()) mostrarTela("home");
 
  if(typeof window.rotaSincronizar==="function"){
   window.rotaSincronizar();
