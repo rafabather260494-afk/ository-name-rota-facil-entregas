@@ -3037,13 +3037,9 @@ let telaAtual="home";
 let pilhaTelas=[];
 let ignorarPopstateAndroid=false;
 
-if(!history.state ||
-   (!history.state.rotaFacilBase &&
-    !history.state.rotaFacilGuard &&
-    !history.state.rotaFacilApp)){
- history.replaceState({rotaFacilBase:true},"");
- history.pushState({rotaFacilGuard:true},"");
-}
+// Reconstrói a proteção do botão Voltar ao iniciar ou atualizar o app.
+history.replaceState({rotaFacilBase:true},"");
+history.pushState({rotaFacilGuard:true},"");
 
 function adicionarHistoricoAndroid(tipo,chave){
  history.pushState({
