@@ -1482,11 +1482,9 @@ body > footer {
 <h2>📦 Nova encomenda</h2>
 
 <div class="card">
-<label>Plataforma</label>
+<label>Transportadora</label>
 <select id="plataforma">
-<option>Shopee</option>
-<option>Mercado Livre</option>
-<option>Outra</option>
+<option value="">Selecione uma transportadora cadastrada</option>
 </select>
 
 <label>Fotografar etiqueta</label>
@@ -1665,19 +1663,19 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
  <h2>💰 CONTROLE DE GANHOS</h2>
 
  <div class="card">
-  <h3>🏢 Minhas empresas e modalidades</h3>
-  <p>Cadastre onde você trabalha e quanto recebe por pacote entregue.</p>
+  <h3>🚚 Minhas transportadoras</h3>
+  <p>Cadastre suas transportadoras e a comissão recebida por pacote entregue.</p>
 
-  <label>Nome da empresa ou modalidade</label>
+  <label>Nome da transportadora</label>
   <input id="empresaEntregaNome" type="text"
-   placeholder="Ex.: Minhas Entregas, Shopee, Mercado Livre">
+   placeholder="Digite o nome da transportadora">
 
   <label>Comissão por pacote (R$)</label>
   <input id="empresaEntregaComissao" type="number"
    min="0" step="0.01" placeholder="Ex.: 2,50">
 
   <button onclick="salvarEmpresaEntrega()">
-   💾 SALVAR EMPRESA E COMISSÃO
+   💾 SALVAR TRANSPORTADORA E COMISSÃO
   </button>
 
   <div id="listaEmpresasEntrega"></div>
@@ -2389,7 +2387,7 @@ async function alterarStatus(id,status){
 
   if(status==="entregue" && !encomenda.comissaoRegistrada){
    const empresas=listarEmpresasEntrega();
-   const nomeSelecionado=(encomenda.plataforma||"Minhas Entregas").trim();
+   const nomeSelecionado=(encomenda.plataforma||"Transportadora não informada").trim();
 
    const empresa=empresas.find(e=>
     encomenda.empresaEntregaId && e.id===encomenda.empresaEntregaId
@@ -2402,9 +2400,7 @@ async function alterarStatus(id,status){
     encomenda.plataforma=empresa.nome;
    }
 
-   encomenda.valorComissao=empresa
-    ? Number(empresa.comissao||0)
-    : Number(localStorage.getItem("rotaComissaoPacote")||0);
+   encomenda.valorComissao=empresa ? Number(empresa.comissao||0) : 0;
 
    encomenda.empresaComissaoNome=empresa
     ? empresa.nome
@@ -2516,7 +2512,7 @@ function iniciarPainelDeslizanteHome(){
 
 async function atualizarGanhos(){
  const campo=document.getElementById("comissaoPacote");
- if(campo) campo.value=localStorage.getItem("rotaComissaoPacote") || "";
+ if(campo) campo.value="";
  renderizarEmpresasEntrega();
  const dados=await carregarDadosPainel();
  const pendentesRota=dados.filter(d=>
@@ -2692,27 +2688,21 @@ function listarEmpresasEntrega(){
  try{
   empresas=JSON.parse(localStorage.getItem(chave)||"[]");
  }catch(erro){
-  console.warn("Lista de empresas inválida:",erro);
+  console.warn("Lista de transportadoras inválida:",erro);
  }
 
- if(!Array.isArray(empresas) || !empresas.length){
-  const antiga=localStorage.getItem("rotaComissaoPacote");
-  const comissaoAntiga=Number(antiga);
-  empresas=[
-   {
-    id:"minhas-entregas",
-    nome:"Minhas Entregas",
-    comissao:Number.isFinite(comissaoAntiga) && comissaoAntiga>=0 ? comissaoAntiga : 0,
-    fixa:true
-   },
-   {id:"shopee",nome:"Shopee",comissao:0,fixa:true},
-   {id:"mercado-livre",nome:"Mercado Livre",comissao:0,fixa:true},
-   {id:"outra",nome:"Outra",comissao:0,fixa:true}
-  ];
-  localStorage.setItem(chave,JSON.stringify(empresas));
+ if(!Array.isArray(empresas)) empresas=[];
+
+ const antigas=["minhas-entregas","shopee","mercado-livre","outra"];
+ const personalizadas=empresas.filter(e=>
+  e && !e.fixa && !antigas.includes(String(e.id||"").toLowerCase())
+ );
+
+ if(personalizadas.length!==empresas.length){
+  localStorage.setItem(chave,JSON.stringify(personalizadas));
  }
 
- return empresas;
+ return personalizadas;
 }
 
 function carregarEmpresasNoCadastro(){
@@ -2729,6 +2719,11 @@ function carregarEmpresasNoCadastro(){
 
  select.textContent="";
 
+ const placeholder=document.createElement("option");
+ placeholder.value="";
+ placeholder.textContent="Selecione uma transportadora cadastrada";
+ select.appendChild(placeholder);
+
  empresas.forEach(empresa=>{
   const opcao=document.createElement("option");
   opcao.value=empresa.id;
@@ -2739,17 +2734,13 @@ function carregarEmpresasNoCadastro(){
  if(selecionada && !empresaPorId && !empresaPorNome){
   const opcao=document.createElement("option");
   opcao.value=selecionada;
-  opcao.textContent=selecionada;
+  opcao.textContent=selecionada+" (registro antigo)";
   select.appendChild(opcao);
  }
 
  select.value=empresaPorId ? empresaPorId.id :
   empresaPorNome ? empresaPorNome.id :
-  selecionada || "minhas-entregas";
-
- if(!select.value && select.options.length){
-  select.selectedIndex=0;
- }
+  selecionada || "";
 }
 
 function renderizarEmpresasEntrega(){
@@ -2781,7 +2772,7 @@ function renderizarEmpresasEntrega(){
 
   linha.append(nome,valor,editar);
 
-  if(!empresa.fixa){
+  {
    const excluir=document.createElement("button");
    excluir.type="button";
    excluir.className="secondary";
@@ -2854,7 +2845,8 @@ function salvarEmpresaEntrega(){
   document.getElementById("empresaEntregaNome").value="";
   campo.value="";
   renderizarEmpresasEntrega();
-  alert("Empresa e comissão salvas com sucesso!");
+  carregarEmpresasNoCadastro();
+  alert("Transportadora e comissão salvas com sucesso!");
 
  }catch(erro){
   console.error(erro);
@@ -3347,6 +3339,11 @@ async function salvar(){
  if(!nome || !rua || !numero || !bairro){
    alert("Preencha nome, rua, número e bairro.");
    return;
+ }
+
+ if(!document.getElementById("plataforma").value){
+  alert("Cadastre e selecione uma transportadora em Controle de Ganhos.");
+  return;
  }
 
  const botao = document.querySelector("#cadastro button:last-of-type");
@@ -4003,7 +4000,7 @@ async function editarCliente(id){
   selectEmpresa.appendChild(opcaoAntiga);
   selectEmpresa.value=d.plataforma;
  }else{
-  selectEmpresa.value="minhas-entregas";
+  selectEmpresa.value="";
  }
  document.getElementById("referencia").value=d.referencia||"";
 
