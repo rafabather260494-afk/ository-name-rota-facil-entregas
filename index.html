@@ -1053,6 +1053,30 @@ body > footer {
  background:#e5edf6;
  border:4px solid #ffc928;
  font-size:42px;
+ overflow:hidden;
+}
+.perfil-pro-avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.perfil-foto-escolher{
+ display:inline-block;
+ margin-top:12px;
+ padding:10px 16px;
+ border-radius:20px;
+ background:#102b50;
+ color:#fff;
+ font-size:13px;
+ font-weight:700;
+ cursor:pointer;
+}
+.perfil-cabecalho{overflow:hidden}
+.perfil-cabecalho img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ border-radius:50%;
 }
 .perfil-pro-identidade h2{
  margin:12px 0 5px;
@@ -1386,6 +1410,9 @@ body > footer {
 
   <div class="perfil-pro-identidade">
    <div class="perfil-pro-avatar" id="perfilAvatar">👤</div>
+   <label class="perfil-foto-escolher" for="perfilFotoArquivo">📷 Escolher foto do celular</label>
+   <input id="perfilFotoArquivo" type="file" accept="image/*"
+    capture="user" hidden onchange="selecionarFotoPerfil(this)">
    <h2 id="perfilNomeExibicao">Meu perfil profissional</h2>
    <p id="perfilApresentacaoExibicao">Apresente-se aos seus clientes e parceiros.</p>
   </div>
@@ -4613,6 +4640,75 @@ async function usuarioPerfilEntregador(){
  return user;
 }
 
+function atualizarFotoPerfilVisual(foto){
+ const avatar=document.getElementById("perfilAvatar");
+ const botao=document.querySelector(".perfil-cabecalho");
+
+ [avatar,botao].forEach(elemento=>{
+  if(!elemento) return;
+  elemento.replaceChildren();
+  if(foto){
+   const img=document.createElement("img");
+   img.src=foto;
+   img.alt="Foto do perfil";
+   elemento.appendChild(img);
+  }else{
+   elemento.textContent="👤";
+  }
+ });
+}
+
+async function selecionarFotoPerfil(input){
+ const arquivo=input.files && input.files[0];
+ if(!arquivo) return;
+
+ if(!arquivo.type.startsWith("image/")){
+  alert("Escolha um arquivo de imagem.");
+  input.value="";
+  return;
+ }
+
+ try{
+  const fotoReduzida=await new Promise((resolve,reject)=>{
+   const leitor=new FileReader();
+   leitor.onerror=()=>reject(new Error("Não foi possível ler a foto."));
+   leitor.onload=()=>{
+    const imagem=new Image();
+    imagem.onerror=()=>reject(new Error("Imagem inválida."));
+    imagem.onload=()=>{
+     const limite=600;
+     const escala=Math.min(1,limite/Math.max(imagem.width,imagem.height));
+     const canvas=document.createElement("canvas");
+     canvas.width=Math.round(imagem.width*escala);
+     canvas.height=Math.round(imagem.height*escala);
+     const contexto=canvas.getContext("2d");
+     contexto.drawImage(imagem,0,0,canvas.width,canvas.height);
+     resolve(canvas.toDataURL("image/jpeg",0.78));
+    };
+    imagem.src=leitor.result;
+   };
+   leitor.readAsDataURL(arquivo);
+  });
+
+  const user=await usuarioPerfilEntregador();
+  const chave=chavePerfilEntregador(user.id);
+  const salvo=localStorage.getItem(chave);
+  const perfil=salvo?JSON.parse(salvo):{};
+  perfil.foto=fotoReduzida;
+  localStorage.setItem(chave,JSON.stringify(perfil));
+
+  atualizarFotoPerfilVisual(fotoReduzida);
+  const mensagem=document.getElementById("perfilMensagem");
+  mensagem.textContent="Foto de perfil atualizada com sucesso!";
+  mensagem.style.color="#087b57";
+ }catch(erro){
+  console.error("Erro ao salvar foto:",erro);
+  alert("Não foi possível salvar a foto. Tente escolher uma imagem menor.");
+ }finally{
+  input.value="";
+ }
+}
+
 async function carregarPerfilEntregador(){
  const mensagem=document.getElementById("perfilMensagem");
 
@@ -4620,6 +4716,7 @@ async function carregarPerfilEntregador(){
   const user=await usuarioPerfilEntregador();
   const salvo=localStorage.getItem(chavePerfilEntregador(user.id));
   const perfil=salvo?JSON.parse(salvo):{};
+  atualizarFotoPerfilVisual(perfil.foto||"");
   const nomeConta=(user.user_metadata && user.user_metadata.full_name)||"";
 
   document.getElementById("perfilNome").value=perfil.nome||nomeConta;
@@ -4691,7 +4788,8 @@ async function salvarPerfilEntregador(){
    apresentacao:document.getElementById("perfilApresentacao").value.trim(),
    telefone:document.getElementById("perfilTelefone").value.trim(),
    veiculo:document.getElementById("perfilVeiculo").value,
-   veiculoIdentificacao:document.getElementById("perfilVeiculoIdentificacao").value.trim()
+   veiculoIdentificacao:document.getElementById("perfilVeiculoIdentificacao").value.trim(),
+   foto:(JSON.parse(localStorage.getItem(chavePerfilEntregador(user.id))||"{}")).foto||""
   };
 
   localStorage.setItem(
