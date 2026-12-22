@@ -2318,14 +2318,18 @@ document.addEventListener("click",function(event){
 },true);
 
 window.addEventListener("pagehide",function(){
- if(window.rotaArquivoAtivo){
-  guardarEstadoAntesDaCamera();
- }
+ guardarEstadoAntesDaCamera();
+});
+
+window.addEventListener("beforeunload",function(){
+ guardarEstadoAntesDaCamera();
 });
 
 document.addEventListener("visibilitychange",function(){
- if(document.visibilityState==="hidden" && window.rotaArquivoAtivo){
-  window.rotaArquivoEmSegundoPlano=true;
+ if(document.visibilityState==="hidden"){
+  if(window.rotaArquivoAtivo){
+   window.rotaArquivoEmSegundoPlano=true;
+  }
   guardarEstadoAntesDaCamera();
  }
 
@@ -3830,7 +3834,8 @@ async function contratarAssinatura(){
 
 
 function guardarEstadoAntesDaCamera(){
- if(!window.rotaArquivoAtivo) return;
+ if(!telaAtual || telaAtual==="telaLogin" ||
+    !document.getElementById(telaAtual)) return;
 
  try{
   const campos=[];
