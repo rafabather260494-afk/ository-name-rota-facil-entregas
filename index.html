@@ -1130,12 +1130,6 @@ body > footer {
 <button type="button" onclick="lerEtiqueta()">
 🔎 LER ETIQUETA AUTOMATICAMENTE
 </button>
-<button type="button" onclick="lerCodigoRastreio()">
-📦 LER QR CODE / CÓDIGO DE BARRAS
-</button>
-<button type="button" onclick="lerEtiquetaAoVivo()">
-📷 LER ETIQUETA AO VIVO
-</button>
 <div class="card">
 <strong>Texto reconhecido na etiqueta:</strong>
 <textarea id="textoOCR" rows="6"
@@ -1185,15 +1179,6 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 <label>Código de rastreamento</label>
 <input id="codigoRastreio" placeholder="Código lido no pacote">
-<div id="leitorRastreio" style="display:none;margin:12px 0">
-  <video id="videoRastreio" autoplay playsinline
-  style="width:100%;max-height:350px;background:#000;border-radius:12px"></video>
-  <p>Aponte para o QR Code ou código de barras.</p>
-  <button type="button" onclick="capturarCodigoRastreio()">
-📷 CAPTURAR CÓDIGO
-</button>
-  <button type="button" onclick="fecharLeitorRastreio()">FECHAR CÂMERA</button>
-</div>
 <label>Foto da fachada da casa</label>
 <input type="file" id="fachada" accept="image/*" capture="environment">
 <img id="prevFachada" class="photo hidden">
@@ -2319,7 +2304,52 @@ document.addEventListener("click",function(event){
  }
 },true);
 
+// Proteção da navegação durante abertura da câmera ou galeria.
+window.rotaArquivoAtivo=false;
+window.rotaPopstateIgnorado=false;
+window.rotaIgnorarProximoPopstate=false;
+
+document.addEventListener("click",function(event){
+ const campo=event.target.closest('input[type="file"]');
+ if(campo){
+  window.rotaArquivoAtivo=true;
+  window.rotaPopstateIgnorado=false;
+ }
+},true);
+
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden" && window.rotaArquivoAtivo){
+  window.rotaArquivoEmSegundoPlano=true;
+ }
+
+ if(document.visibilityState==="visible" && window.rotaArquivoAtivo){
+  window.rotaArquivoAtivo=false;
+
+  if(!window.rotaPopstateIgnorado){
+   window.rotaIgnorarProximoPopstate=true;
+   setTimeout(function(){
+    window.rotaIgnorarProximoPopstate=false;
+   },2000);
+  }
+
+  window.rotaPopstateIgnorado=false;
+  window.rotaArquivoEmSegundoPlano=false;
+ }
+});
+
 window.addEventListener("popstate",function(event){
+ if(window.rotaArquivoEmSegundoPlano){
+  window.rotaPopstateIgnorado=true;
+  history.pushState({rotaFacilGuard:true},"");
+  return;
+ }
+
+ if(window.rotaIgnorarProximoPopstate){
+  window.rotaIgnorarProximoPopstate=false;
+  history.pushState({rotaFacilGuard:true},"");
+  return;
+ }
+
  if(ignorarPopstateAndroid){
   ignorarPopstateAndroid=false;
   return;
