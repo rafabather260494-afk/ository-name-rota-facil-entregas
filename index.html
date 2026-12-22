@@ -1618,6 +1618,21 @@ async function buscarClienteCadastrado(texto){
  return maior >= 5 ? melhor : null;
 }
 
+function chaveUnicaCliente(c){
+ let telefone=String(c.telefone||"").replace(/\D/g,"");
+ if(telefone.startsWith("55") && telefone.length>=12){
+  telefone=telefone.slice(2);
+ }
+ if(telefone.length>=8) return "telefone:"+telefone;
+
+ const nome=normalizarTexto(c.nome);
+ const rua=normalizarTexto(c.rua);
+ const numero=normalizarTexto(c.numero);
+ const cep=String(c.cep||"").replace(/\D/g,"");
+
+ return "endereco:"+[nome,rua,numero,cep].join("|");
+}
+
 async function sugerirClientes(texto){
  const lista = document.getElementById("listaClientes");
  if(!lista) return;
@@ -2737,8 +2752,12 @@ async function atualizar(){
   : [];
  const dados=await todas();
  document.getElementById("total").textContent=dados.length;
- const nomes=[...new Set(dados.map(d=>d.nome.toLowerCase()))];
- document.getElementById("clientes").textContent=nomes.length;
+ const clientesUnicos=new Map();
+ dados.slice().reverse().forEach(d=>{
+  const chave=chaveUnicaCliente(d);
+  if(!clientesUnicos.has(chave)) clientesUnicos.set(chave,d);
+ });
+ document.getElementById("clientes").textContent=clientesUnicos.size;
 
 document.getElementById("pendentes").textContent=
  dados.filter(d=>!d.status || d.status==="pendente").length;
@@ -2755,20 +2774,15 @@ document.getElementById("naoEntregues").textContent=
  
 
  document.getElementById("clientesLista").innerHTML=
- dados.map(d=>`
+ [...clientesUnicos.values()].map(d=>`
  <div class="record">
  <strong>${seguro(d.nome)}</strong>
+ <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
  <p>${seguro(d.rua)}, ${seguro(d.numero)} - ${seguro(d.bairro)}</p>
-
- <button onclick="navegar(${d.id})">📍 Abrir no mapa</button>
-
- <button onclick="verEndereco(${d.id})">👁️ Ver endereço</button>
-
- <button onclick="editarCliente(${d.id})">✏️ Editar cliente</button>
-
- <button onclick="excluirCliente(${d.id})">🗑️ Excluir cliente</button>
-
+ <button onclick="novaEncomendaCliente(${d.id})">📦 Nova encomenda</button>
+ <button onclick="verEndereco(${d.id})">👁️ Ver dados do cliente</button>
  </div>`).join("")||"Nenhum cliente cadastrado.";
+
   const bairrosFixos=["Vila Bela","Vila Nova","Itebe","Sete"];
  const grupos={};
 
@@ -2784,12 +2798,7 @@ grupos["Outros bairros"]=[];
 const bairro=bairroEncontrado||"Outros bairros";
   if(!grupos[bairro]) grupos[bairro]=[];
 
-  const nome=String(d.nome||"").trim().toLowerCase();
-  const rua=String(d.rua||"").trim().toLowerCase();
-  const numero=String(d.numero||"").trim().toLowerCase();
-  const cep=String(d.cep||"").replace(/\D/g,"");
-
-  const chave=[nome,rua,numero,cep].join("|");
+  const chave=chaveUnicaCliente(d);
 
   let cliente=grupos[bairro].find(c=>c.chave===chave);
 
