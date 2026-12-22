@@ -1150,7 +1150,9 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <datalist id="listaClientes"></datalist>
 
 <label>Telefone (opcional)</label>
-<input id="telefone" placeholder="Telefone do cliente">
+<input id="telefone" placeholder="Telefone do cliente"
+ oninput="buscarClientesPorTelefone(this.value)" autocomplete="off">
+<div id="sugestoesTelefone" style="display:none;margin:8px 0;padding:8px;background:#eef3f9;border-radius:10px"></div>
 
 <label>CEP</label>
 <input id="cep" placeholder="CEP">
@@ -1643,6 +1645,97 @@ async function sugerirClientes(texto){
    opcao.value = nome;
    lista.appendChild(opcao);
   });
+}
+
+async function buscarClientesPorTelefone(valor){
+ const area=document.getElementById("sugestoesTelefone");
+ if(!area) return;
+
+ area.innerHTML="";
+ area.style.display="none";
+
+ let busca=String(valor||"").replace(/\D/g,"");
+ if(busca.startsWith("55") && busca.length>=12){
+  busca=busca.slice(2);
+ }
+ if(busca.length<8) return;
+
+ try{
+  const dados=await todas();
+  const encontrados=new Map();
+
+  for(const c of dados.slice().reverse()){
+   let telefone=String(c.telefone||"").replace(/\D/g,"");
+   if(telefone.startsWith("55") && telefone.length>=12){
+    telefone=telefone.slice(2);
+   }
+
+   if(telefone.length>=8 && telefone.includes(busca)){
+    const chave=telefone;
+    if(!encontrados.has(chave)){
+     encontrados.set(chave,c);
+    }
+   }
+  }
+
+  window.rotaClientesTelefoneEncontrados=[...encontrados.values()];
+
+  if(!window.rotaClientesTelefoneEncontrados.length) return;
+
+  area.style.display="block";
+
+  const titulo=document.createElement("div");
+  titulo.textContent="CLIENTE(S) ENCONTRADO(S):";
+  titulo.style.cssText="font-weight:bold;margin-bottom:6px;color:#173b60";
+  area.appendChild(titulo);
+
+  window.rotaClientesTelefoneEncontrados.forEach((cliente,indice)=>{
+   const botao=document.createElement("button");
+   botao.type="button";
+   botao.textContent=(cliente.nome||"Cliente")+
+    " — "+(cliente.telefone||"");
+   botao.style.cssText="display:block;width:100%;padding:12px;margin:5px 0;border:1px solid #b8c9dc;border-radius:8px;background:white;color:#173b60;text-align:left;font-weight:bold";
+   botao.addEventListener("click",()=>selecionarClientePorTelefone(indice));
+   area.appendChild(botao);
+  });
+
+ }catch(erro){
+  console.error("Erro ao buscar cliente pelo telefone:",erro);
+ }
+}
+
+function selecionarClientePorTelefone(indice){
+ const cliente=(window.rotaClientesTelefoneEncontrados||[])[indice];
+ if(!cliente) return;
+
+ document.getElementById("nome").value=cliente.nome||"";
+ document.getElementById("telefone").value=cliente.telefone||"";
+ document.getElementById("cep").value=cliente.cep||"";
+ document.getElementById("rua").value=cliente.rua||"";
+ document.getElementById("numero").value=cliente.numero||"";
+ document.getElementById("bairro").value=cliente.bairro||"";
+ document.getElementById("complemento").value=cliente.complemento||"";
+ document.getElementById("cidade").value=cliente.cidade||"";
+ document.getElementById("referencia").value=cliente.referencia||"";
+
+ window.fotoCasaAtual=cliente.fotoCasa||"";
+
+ const preview=document.getElementById("prevFachada");
+ if(preview){
+  preview.src=cliente.fotoCasa||"";
+  preview.style.display=cliente.fotoCasa?"block":"none";
+ }
+
+ latitudeEntrega=cliente.latitude||null;
+ longitudeEntrega=cliente.longitude||null;
+
+ const area=document.getElementById("sugestoesTelefone");
+ if(area){
+  area.innerHTML="";
+  area.style.display="none";
+ }
+
+ alert("Cliente encontrado! Dados preenchidos automaticamente.");
 }
 
 async function selecionarClientePorNome(nomeDigitado){
