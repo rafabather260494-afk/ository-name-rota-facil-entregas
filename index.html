@@ -422,6 +422,66 @@ main>section:not(#home) button.secondary{
 .home-pro-indicador span{font-size:22px}
 .home-pro-indicador strong{font-size:27px;color:#102b50}
 .home-pro-indicador small{font-size:11px}
+
+/* PAINEL DESLIZANTE DA TELA INICIAL */
+.home-pro-painel{
+ width:100%;
+ min-width:0;
+ margin-top:18px;
+}
+.home-pro-painel-abas{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:7px;
+ margin-bottom:10px;
+}
+.home-pro-painel-abas button{
+ min-width:0;
+ padding:11px 3px;
+ border:1px solid #d9e3ef;
+ border-bottom:3px solid #ffc928;
+ border-radius:11px;
+ background:#102b50;
+ color:#fff;
+ font-size:10px;
+ font-weight:bold;
+}
+.home-pro-painel-slides{
+ display:flex;
+ width:100%;
+ min-width:0;
+ overflow-x:auto;
+ overflow-y:hidden;
+ scroll-snap-type:x mandatory;
+ scroll-behavior:smooth;
+ -webkit-overflow-scrolling:touch;
+ scrollbar-width:none;
+}
+.home-pro-painel-slides::-webkit-scrollbar{
+ display:none;
+}
+.home-pro-painel-slide{
+ flex:0 0 100%;
+ width:100%;
+ min-width:0;
+ box-sizing:border-box;
+ scroll-snap-align:start;
+}
+.home-pro-painel-slide .home-pro-financeiro,
+.home-pro-painel-slide .home-pro-rota,
+.home-pro-painel-slide .home-pro-mapa{
+ margin-top:0;
+ margin-bottom:8px;
+ box-sizing:border-box;
+ width:100%;
+}
+.home-pro-painel-dica{
+ margin:5px 0 18px;
+ text-align:center;
+ color:#64748b;
+ font-size:11px;
+}
+
 .home-pro-financeiro{
  padding:18px;border-radius:19px;background:#102b50;color:#fff;
  border-bottom:5px solid #ffc928;margin-top:22px;
@@ -1044,7 +1104,19 @@ body > footer {
     </div>
   </div>
 
-  <div class="home-pro-financeiro">
+
+<div class="home-pro-painel">
+
+  <div class="home-pro-painel-abas">
+    <button type="button" onclick="irPainelHome(0)">💰 FINANCEIRO</button>
+    <button type="button" onclick="irPainelHome(1)">🚚 ROTA</button>
+    <button type="button" onclick="irPainelHome(2)">🗺️ MAPA</button>
+  </div>
+
+  <div id="homePainelDeslizante" class="home-pro-painel-slides">
+
+    <div class="home-pro-painel-slide">
+      <div class="home-pro-financeiro">
     <div class="home-pro-secao-topo">
       <div>
         <small>DESEMPENHO FINANCEIRO</small>
@@ -1062,8 +1134,40 @@ body > footer {
 
     <button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO →</button>
   </div>
+    </div>
 
-  <h3 class="home-pro-titulo">CENTRAL DE OPERAÇÕES</h3>
+    <div class="home-pro-painel-slide">
+      <h3 class="home-pro-titulo">ROTA INTELIGENTE</h3>
+
+  <div class="home-pro-rota">
+    <h3>⏱️ Previsão da rota</h3>
+    <div class="home-pro-rota-dados">
+      <div><small>Entregas pendentes</small><strong id="homeRotaPendentes">0</strong></div>
+      <div><small>Tempo estimado</small><strong id="homeRotaTempo">Calculando...</strong></div>
+      <div><small>Distância estimada</small><strong id="homeRotaDistancia">Calculando...</strong></div>
+      <div><small>Bairro prioritário</small><strong id="homeRotaBairro">Calculando...</strong></div>
+    </div>
+    <p>Previsão baseada nas encomendas cadastradas e nas coordenadas GPS.</p>
+  </div>
+    </div>
+
+    <div class="home-pro-painel-slide">
+      <h3 class="home-pro-titulo">MAPA DE ENTREGAS</h3>
+
+  <div class="home-pro-mapa">
+    <div id="mapaEntregas" style="width:100%;height:320px;border-radius:14px"></div>
+    <h3>🏘️ Concentração por bairro</h3>
+    <div id="mapaBairros">Carregando bairros...</div>
+  </div>
+    </div>
+
+  </div>
+
+  <p class="home-pro-painel-dica">← Deslize para os lados para acessar os painéis →</p>
+</div>
+
+
+<h3 class="home-pro-titulo">CENTRAL DE OPERAÇÕES</h3>
 
   <div class="home-pro-atalhos">
     <button class="home-pro-atalho" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
@@ -1077,28 +1181,7 @@ body > footer {
     <button class="home-pro-atalho" onclick="sairDaConta()"><span>🚪</span>SAIR DA CONTA</button>
   </div>
 
-  <h3 class="home-pro-titulo">ROTA INTELIGENTE</h3>
-
-  <div class="home-pro-rota">
-    <h3>⏱️ Previsão da rota</h3>
-    <div class="home-pro-rota-dados">
-      <div><small>Entregas pendentes</small><strong id="homeRotaPendentes">0</strong></div>
-      <div><small>Tempo estimado</small><strong id="homeRotaTempo">Calculando...</strong></div>
-      <div><small>Distância estimada</small><strong id="homeRotaDistancia">Calculando...</strong></div>
-      <div><small>Bairro prioritário</small><strong id="homeRotaBairro">Calculando...</strong></div>
-    </div>
-    <p>Previsão baseada nas encomendas cadastradas e nas coordenadas GPS.</p>
-  </div>
-
-  <h3 class="home-pro-titulo">MAPA DE ENTREGAS</h3>
-
-  <div class="home-pro-mapa">
-    <div id="mapaEntregas" style="width:100%;height:320px;border-radius:14px"></div>
-    <h3>🏘️ Concentração por bairro</h3>
-    <div id="mapaBairros">Carregando bairros...</div>
-  </div>
-
-  <div class="home-pro-backup">
+<div class="home-pro-backup">
     <h3>💾 Segurança dos dados</h3>
     <p>Faça uma cópia das suas encomendas ou restaure um backup.</p>
     <button onclick="fazerBackup()">FAZER BACKUP</button>
@@ -1125,7 +1208,7 @@ body > footer {
 <label>Fotografar etiqueta</label>
 <input type="file" id="etiqueta" accept="image/*" capture="environment">
 <img id="prevEtiqueta" class="photo hidden">
-  
+
 <button type="button" onclick="lerEtiqueta()">
 🔎 LER ETIQUETA AUTOMATICAMENTE
 </button>
@@ -1183,7 +1266,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <label>Foto da fachada da casa</label>
 <input type="file" id="fachada" accept="image/*" capture="environment">
 <img id="prevFachada" class="photo hidden">
-  
+
 <button type="button" onclick="capturarGPS()">
 📍 REGISTRAR LOCALIZAÇÃO DA CASA
 </button>
@@ -1859,7 +1942,7 @@ async function guardarComprovante(id,input){
 
  try{
   const dados=await todas();
-   
+
    const encomenda=dados.find(d=>d.id===Number(id));
 
   if(!encomenda){
@@ -1930,7 +2013,7 @@ const arquivo=new File(
   console.error(erro);
  }
 }
-  
+
 
 async function alterarStatus(id,status){
 
@@ -2009,6 +2092,53 @@ async function carregarDadosPainel(){
   });
  }
  return window.dadosPainelPromise;
+}
+
+
+function irPainelHome(indice){
+ const area=document.getElementById("homePainelDeslizante");
+ if(!area) return;
+
+ const pagina=Math.max(0,Math.min(2,Number(indice)||0));
+
+ area.scrollTo({
+  left:area.clientWidth*pagina,
+  behavior:"smooth"
+ });
+
+ atualizarAbasPainelHome(pagina);
+}
+
+function atualizarAbasPainelHome(pagina){
+ const abas=document.querySelectorAll(".home-pro-painel-abas button");
+
+ abas.forEach((botao,i)=>{
+  botao.style.background=i===pagina?"#ffc928":"#102b50";
+  botao.style.color=i===pagina?"#102b50":"#ffffff";
+ });
+}
+
+function iniciarPainelDeslizanteHome(){
+ const area=document.getElementById("homePainelDeslizante");
+ if(!area || area.dataset.ouvindo==="sim") return;
+
+ area.dataset.ouvindo="sim";
+
+ let temporizador;
+ area.addEventListener("scroll",()=>{
+  clearTimeout(temporizador);
+
+  temporizador=setTimeout(()=>{
+   const pagina=Math.round(area.scrollLeft/area.clientWidth);
+   atualizarAbasPainelHome(pagina);
+
+   if(pagina===2 && window.mapaRota){
+    setTimeout(()=>window.mapaRota.invalidateSize(),150);
+   }
+  },100);
+ });
+
+ atualizarAbasPainelHome(0);
 }
 
 async function atualizarGanhos(){
@@ -2283,6 +2413,7 @@ async function atualizarContadorTeste(){
 }
 
 function mostrarTela(tela){
+ iniciarPainelDeslizanteHome();
  if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
   tela="assinatura";
  }
@@ -2623,7 +2754,7 @@ if(estavaEditando){
 
    document.getElementById("etiqueta").value = "";
 document.getElementById("fachada").value = "";
-   
+
    latitudeEntrega = null;
    longitudeEntrega = null;
 
@@ -2770,7 +2901,7 @@ document.getElementById("entreguesPainel").textContent=
 document.getElementById("naoEntregues").textContent=
  dados.filter(d=>d.status==="nao_entregue").length;
 
- 
+
 
  document.getElementById("clientesLista").innerHTML=
  [...clientesUnicos.values()].map(d=>`
@@ -2812,7 +2943,7 @@ const bairro=bairroEncontrado||"Outros bairros";
 
 document.getElementById("listaBairros").innerHTML=
   Object.entries(grupos).map(([bairro,clientes])=>`
-  
+
 <details class="cartao-bairro" data-nav-key="bairro:${encodeURIComponent(bairro)}">
  <summary class="cabecalho-bairro">
   <span class="icone-bairro">🏘️</span>
@@ -2824,7 +2955,7 @@ document.getElementById("listaBairros").innerHTML=
   </div>
   <strong class="quantidade-bairro">⌄</strong>
  </summary>
-     
+
    ${clientes.map(c=>{
     const d=c.encomendas[0];
     return `
@@ -2952,7 +3083,7 @@ function atualizarRelatorio(dados){
 }
 
 
-  
+
 async function registrarLocal(id){
  if(!navigator.geolocation){
   alert("GPS não disponível neste aparelho.");
@@ -3377,7 +3508,7 @@ async function irParaProximaEntrega(){
  }
 
 }
-  
+
 function mostrarFichaEntrega(d,url){
 
  window.urlEntregaAtual=url;
@@ -3691,7 +3822,7 @@ function finalizarPersonalizacao(){aplicarPersonalizacao();alert("Personalizaç�
 document.addEventListener("DOMContentLoaded",aplicarPersonalizacao);
 document.addEventListener("DOMContentLoaded",()=>iniciarAutenticacao());
 
-  
+
 async function lerEtiquetaAoVivo(){
  const area=document.getElementById("leitorRastreio");
  const video=document.getElementById("videoRastreio");
