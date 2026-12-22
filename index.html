@@ -318,6 +318,27 @@ body{background:var(--rota-fundo);color:var(--rota-texto)}
 }
 #cabecalhoApp h1{color:#fff}
 #cabecalhoApp p{color:#dbe7f5}
+
+#cabecalhoApp{position:relative}
+.perfil-cabecalho{
+ position:absolute;
+ top:14px;
+ right:14px;
+ width:44px;
+ height:44px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border:2px solid #ffc928;
+ border-radius:50%;
+ background:#ffffff20;
+ color:#fff;
+ font-size:23px;
+ cursor:pointer;
+ box-shadow:0 3px 10px #0003;
+}
+.perfil-cabecalho:active{transform:scale(.94)}
+
 #home{max-width:850px;margin:auto}
 #home>.grid{gap:12px}
 #home .card{
@@ -1203,6 +1224,9 @@ body > footer {
 
 
 <header id="cabecalhoApp">
+<button class="perfil-cabecalho" type="button"
+ onclick="abrir('espacoEntregador')" aria-label="Abrir meu perfil"
+ title="Meu perfil">👤</button>
 <img id="logoCabecalho" style="display:none;width:65px;height:65px;object-fit:contain;margin-bottom:8px;">
 <h1 id="tituloApp">🚚 ROTA FÁCIL</h1>
 <p id="descricaoApp">ENTREGAS INTELIGENTES</p>
@@ -1328,7 +1352,7 @@ body > footer {
     <button class="home-pro-atalho" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
     <button class="home-pro-atalho" onclick="abrir('lista')"><span>👥</span>CLIENTES SALVOS</button>
     <button class="home-pro-atalho" onclick="abrir('relatorio')"><span>📊</span>RELATÓRIOS</button>
-    <button class="home-pro-atalho" onclick="abrir('espacoEntregador')"><span>👤</span>ESPAÇO DO ENTREGADOR</button>
+
     <button class="home-pro-atalho" onclick="abrir('mapa')"><span>🗺️</span>MAPA DE ENTREGAS</button>
     <button class="home-pro-atalho" onclick="abrir('personalizar')"><span>⚙️</span>PERSONALIZAR</button>
     <button class="home-pro-atalho" onclick="abrir('assinatura')"><span>💳</span>ASSINATURA</button>
