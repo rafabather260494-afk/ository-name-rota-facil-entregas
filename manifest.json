@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "ROTA FÁCIL – ENTREGAS",
-  "short_name": "Rota Fácil",
+  "name": "ROTA FÁCIL PRO",
+  "short_name": "ROTA FÁCIL",
   "description": "Aplicativo de gerenciamento de entregas.",
   "start_url": "./",
   "scope": "./",

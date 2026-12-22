@@ -15,6 +15,7 @@ window.rotaSupabase = window.supabase.createClient(
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#101d35">
 <meta name="theme-color" content="#101d35">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -300,896 +301,6 @@ body.tema-escuro .record{border-color:#374151;}
  color:#718096 !important;
 }
 
-
-/* ===== IDENTIDADE VISUAL ROTA FACIL PRO ===== */
-:root{
- --rota-azul:#102b50;
- --rota-azul2:#183b63;
- --rota-amarelo:#ffc928;
- --rota-fundo:#f3f6fb;
- --rota-texto:#17243a;
-}
-body{background:var(--rota-fundo);color:var(--rota-texto)}
-#cabecalhoApp{
- background:linear-gradient(135deg,var(--rota-azul),var(--rota-azul2));
- border-radius:0 0 24px 24px;
- padding:22px 18px;
- box-shadow:0 5px 18px #102b5025;
-}
-#cabecalhoApp h1{color:#fff}
-#cabecalhoApp p{color:#dbe7f5}
-
-#cabecalhoApp{position:relative}
-.perfil-cabecalho{
- position:absolute;
- top:14px;
- left:14px;
- width:70px;
- height:70px;
- padding:4px;
- display:flex;
- align-items:center;
- justify-content:center;
- border:2px solid #ffc928;
- border-radius:50%;
- background:#ffffff20;
- color:#fff;
- font-size:23px;
- cursor:pointer;
- box-shadow:0 3px 10px #0003;
-}
-.perfil-cabecalho:active{transform:scale(.94)}
-
-#home{max-width:850px;margin:auto}
-#home>.grid{gap:12px}
-#home .card{
- border:1px solid #e3e9f2;
- border-radius:17px;
- box-shadow:0 5px 16px #102b5010;
-}
-#home .menuitem{
- background:#fff;
- color:var(--rota-azul);
- border:1px solid #e0e7f0;
- border-bottom:4px solid var(--rota-amarelo);
- border-radius:16px;
- min-height:105px;
- padding:15px 10px;
- font-weight:700;
- box-shadow:0 4px 13px #102b5010;
-}
-#home .menuitem:active{transform:scale(.98)}
-#home button:not(.menuitem){
- background:var(--rota-amarelo);
- color:var(--rota-azul);
- font-weight:800;
-}
-#home h3{color:var(--rota-azul)}
-#home .pagina-painel>.card{
- border-radius:18px;
-}
-#home .pagina-painel .card h3{color:var(--rota-azul)}
-#home .pagina-painel .card button{
- background:var(--rota-amarelo);
- color:var(--rota-azul);
-}
-section.hidden{display:none!important}
-main>section:not(#home){max-width:850px;margin:0 auto}
-main>section:not(#home)>h2{
- color:var(--rota-azul);
- padding:8px 2px;
-}
-main>section:not(#home)>.card,
-main>section:not(#home) .card{
- background:#fff;
- border:1px solid #e1e8f0;
- border-radius:17px;
- box-shadow:0 4px 14px #102b5010;
-}
-main>section:not(#home) button:not(.secondary){
- background:var(--rota-azul);
- color:#fff;
-}
-main>section:not(#home) button.secondary{
- background:#e8edf5;
- color:var(--rota-azul);
-}
-.entregas-pro{background:var(--rota-azul)}
-.entregas-pro .painel-entregas{
- background:linear-gradient(135deg,var(--rota-azul),#244d78);
- border-bottom:4px solid var(--rota-amarelo);
-}
-.entregas-pro .botao-rota-pro{
- background:var(--rota-amarelo);
- color:var(--rota-azul);
-}
-.entregas-pro .botao-rota-pro small{color:var(--rota-azul)}
-.entregas-pro h3{color:var(--rota-amarelo)}
-.entregas-pro .quantidade-bairro{color:var(--rota-amarelo)}
-@media(max-width:480px){
- main{padding:13px}
- #home>.grid{gap:9px}
- #home .menuitem{min-height:95px;font-size:13px}
-}
-
-
-/* PAINEL INICIAL PROFISSIONAL */
-.home-pro-hero{
- display:flex;justify-content:space-between;align-items:center;gap:12px;
- padding:23px 19px;margin-bottom:14px;border-radius:20px;
- color:#fff;background:linear-gradient(135deg,#102b50,#214b78);
- border-bottom:5px solid #ffc928;box-shadow:0 7px 20px #102b5025;
-}
-.home-pro-hero small,.home-pro-hero span{color:#d7e4f3;font-size:11px}
-.home-pro-hero h2{color:#fff;margin:10px 0;font-size:24px}
-.home-pro-hero p{color:#e2ebf5;margin:0 0 10px}
-.home-pro-logo{font-size:48px}
-.home-pro-nova{
- display:flex;align-items:center;justify-content:flex-start;gap:14px;
- padding:15px 18px;background:#ffc928;color:#102b50;
- border-radius:16px;text-align:left;margin:14px 0 22px;
- box-shadow:0 5px 14px #102b5020;
-}
-.home-pro-nova>span{font-size:34px}
-.home-pro-nova small{display:block;color:#34445b;font-weight:normal;margin-top:4px}
-.home-pro-titulo{color:#102b50;margin:23px 2px 12px;font-size:16px}
-.home-pro-indicadores{
- display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
-}
-.home-pro-indicador{
- display:flex;flex-direction:column;gap:7px;padding:15px;
- background:#fff;border:1px solid #e1e8f0;border-radius:16px;
- box-shadow:0 4px 13px #102b5010;min-width:0;
-}
-.home-pro-indicador span{font-size:22px}
-.home-pro-indicador strong{font-size:27px;color:#102b50}
-.home-pro-indicador small{font-size:11px}
-
-/* PAINEL DESLIZANTE DA TELA INICIAL */
-.home-pro-painel{
- width:100%;
- min-width:0;
- margin-top:18px;
-}
-.home-pro-painel-abas{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:7px;
- margin-bottom:10px;
-}
-.home-pro-painel-abas button{
- min-width:0;
- padding:11px 3px;
- border:1px solid #d9e3ef;
- border-bottom:3px solid #ffc928;
- border-radius:11px;
- background:#102b50;
- color:#fff;
- font-size:10px;
- font-weight:bold;
-}
-.home-pro-painel-slides{
- display:flex;
- width:100%;
- min-width:0;
- overflow-x:auto;
- overflow-y:hidden;
- scroll-snap-type:x mandatory;
- scroll-behavior:smooth;
- -webkit-overflow-scrolling:touch;
- scrollbar-width:none;
-}
-.home-pro-painel-slides::-webkit-scrollbar{
- display:none;
-}
-.home-pro-painel-slide{
- flex:0 0 100%;
- width:100%;
- min-width:0;
- box-sizing:border-box;
- scroll-snap-align:start;
-}
-.home-pro-painel-slide .home-pro-financeiro,
-.home-pro-painel-slide .home-pro-rota,
-.home-pro-painel-slide .home-pro-mapa{
- margin-top:0;
- margin-bottom:8px;
- box-sizing:border-box;
- width:100%;
-}
-.home-pro-painel-dica{
- margin:5px 0 18px;
- text-align:center;
- color:#64748b;
- font-size:11px;
-}
-
-.home-pro-financeiro{
- padding:18px;border-radius:19px;background:#102b50;color:#fff;
- border-bottom:5px solid #ffc928;margin-top:22px;
-}
-.home-pro-secao-topo{display:flex;justify-content:space-between;align-items:center}
-.home-pro-secao-topo small{color:#d4dfed;font-size:10px}
-.home-pro-secao-topo h3{color:#fff;margin:7px 0 15px}
-.home-pro-secao-topo>span{font-size:27px}
-.home-pro-ganhos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.home-pro-ganhos>div{background:#1b3c63;padding:12px;border-radius:12px;min-width:0}
-.home-pro-ganhos small{display:block;color:#d4dfed;font-size:11px}
-.home-pro-ganhos strong{display:block;color:#ffc928;font-size:18px;margin-top:7px;overflow-wrap:anywhere}
-.home-pro-financeiro button{background:#ffc928;color:#102b50;margin-top:16px}
-.home-pro-atalhos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.home-pro-atalho{
- min-height:95px;background:#fff;color:#102b50;border:1px solid #e1e8f0;
- border-bottom:4px solid #ffc928;border-radius:15px;padding:13px 8px;
- box-shadow:0 4px 12px #102b5010;font-size:12px;
-}
-.home-pro-atalho span{display:block;font-size:25px;margin-bottom:8px}
-.home-pro-rota,.home-pro-mapa,.home-pro-backup{
- background:#fff;border:1px solid #e1e8f0;border-radius:17px;
- padding:16px;margin-bottom:14px;box-shadow:0 4px 13px #102b5010;
-}
-.home-pro-rota h3,.home-pro-mapa h3,.home-pro-backup h3{color:#102b50}
-.home-pro-rota-dados{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.home-pro-rota-dados>div{background:#f1f5fa;padding:12px;border-radius:12px;min-width:0}
-.home-pro-rota-dados small{display:block;font-size:11px}
-.home-pro-rota-dados strong{display:block;color:#102b50;margin-top:6px;overflow-wrap:anywhere}
-.home-pro-rota p,.home-pro-backup p{font-size:12px;color:#64748b}
-.home-pro-backup button{background:#102b50;color:#fff}
-@media(max-width:360px){
- .home-pro-ganhos strong{font-size:15px}
- .home-pro-indicador{padding:11px}
-}
-
-/* ===== DESIGN PROFISSIONAL DAS TELAS INTERNAS ===== */
-main>section:not(#home):not(#bairros){
- background:#f3f6fb;
- padding:12px;
- border-radius:20px;
-}
-main>section:not(#home):not(#bairros)>h2{
- background:linear-gradient(135deg,#102b50,#183b63);
- color:#fff;
- padding:20px 16px;
- border-radius:16px;
- border-bottom:4px solid #ffc928;
- margin:10px 0 18px;
- font-size:21px;
-}
-main>section:not(#home):not(#bairros)>.card,
-main>section:not(#home):not(#bairros) .card{
- background:#fff;
- border:1px solid #e1e8f0;
- border-radius:17px;
- padding:18px;
- margin-bottom:15px;
- box-shadow:0 5px 16px #102b5010;
-}
-main>section:not(#home):not(#bairros) label{
- color:#102b50;
- font-size:13px;
- font-weight:700;
-}
-main>section:not(#home):not(#bairros) input,
-main>section:not(#home):not(#bairros) select,
-main>section:not(#home):not(#bairros) textarea{
- border:1px solid #d5deea;
- border-radius:11px;
- background:#f9fbfe;
- color:#17243a;
- padding:14px;
-}
-main>section:not(#home):not(#bairros) input:focus,
-main>section:not(#home):not(#bairros) select:focus,
-main>section:not(#home):not(#bairros) textarea:focus{
- outline:2px solid #ffc928;
- border-color:#102b50;
-}
-main>section:not(#home):not(#bairros) button:not(.secondary){
- background:#ffc928;
- color:#102b50;
- border-radius:12px;
- font-weight:800;
- box-shadow:0 3px 8px #102b5018;
-}
-main>section:not(#home):not(#bairros) button.secondary{
- background:#e5edf7;
- color:#102b50;
- border-radius:11px;
-}
-main>section:not(#home):not(#bairros) h3{
- color:#102b50;
-}
-main>section:not(#home):not(#bairros) .record{
- background:#fff;
- border:1px solid #e1e8f0;
- border-radius:13px;
- margin:10px 0;
- padding:14px;
-}
-body.tema-escuro main>section:not(#home):not(#bairros){background:#111827}
-body.tema-escuro main>section:not(#home):not(#bairros)>h2{color:#fff}
-
-
-/* ===== ROTA FACIL PRO - REFORMA VISUAL COMPLETA ===== */
-
-:root {
-  --rota-azul: #102b50;
-  --rota-azul2: #183b63;
-  --rota-amarelo: #ffc928;
-  --rota-fundo: #f2f5fa;
-  --rota-texto: #17243a;
-  --rota-branco: #ffffff;
-  --rota-borda: #e1e7f0;
-  --rota-sombra: 0 8px 25px rgba(16,43,80,.09);
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background: var(--rota-fundo);
-  color: var(--rota-texto);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-body > header {
-  background: linear-gradient(135deg,#102b50,#174b70) !important;
-  color: white !important;
-  padding: 25px 18px !important;
-  text-align: center;
-  border-bottom: 5px solid var(--rota-amarelo);
-  box-shadow: 0 5px 20px rgba(0,0,0,.15);
-}
-
-body > header h1,
-body > header p {
-  color: white !important;
-}
-
-body > header h1 {
-  font-size: 25px;
-  font-weight: 900;
-  letter-spacing: .5px;
-}
-
-body > header p {
-  font-size: 11px;
-  letter-spacing: 2px;
-  opacity: .85;
-}
-
-main {
-  width: min(100% - 24px, 1050px);
-  margin: 22px auto;
-  padding: 0;
-}
-
-.hidden {
-  display: none !important;
-}
-
-/* TELAS INTERNAS */
-
-main > section:not(#home):not(#bairros) {
-  background: transparent;
-  border-radius: 20px;
-  padding: 5px 0 25px;
-  animation: rotaEntrada .25s ease;
-}
-
-@keyframes rotaEntrada {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-main > section:not(#home):not(#bairros) > h2 {
-  color: var(--rota-azul);
-  font-size: 21px;
-  font-weight: 900;
-  padding: 18px 17px;
-  margin: 15px 0;
-  background: white;
-  border-radius: 15px;
-  border-left: 5px solid var(--rota-amarelo);
-  box-shadow: var(--rota-sombra);
-}
-
-/* CARTÕES */
-
-.card {
-  background: var(--rota-branco) !important;
-  border: 1px solid var(--rota-borda) !important;
-  border-radius: 17px !important;
-  padding: 20px !important;
-  margin: 15px 0 !important;
-  box-shadow: var(--rota-sombra);
-}
-
-.card h2,
-.card h3 {
-  color: var(--rota-azul);
-}
-
-.card h3 {
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.card p {
-  color: #64748b;
-  line-height: 1.6;
-}
-
-/* FORMULARIOS */
-
-label {
-  display: block;
-  color: var(--rota-azul);
-  font-size: 13px;
-  font-weight: 800;
-  margin: 15px 0 7px;
-}
-
-input:not([type="file"]):not([type="color"]):not([type="checkbox"]),
-select,
-textarea {
-  width: 100%;
-  min-height: 47px;
-  padding: 12px 14px;
-  border: 1px solid #d6deea;
-  border-radius: 11px;
-  background: #f9fbfe;
-  color: var(--rota-texto);
-  font-size: 15px;
-  outline: none;
-  box-sizing: border-box;
-  transition: .2s;
-}
-
-textarea {
-  min-height: 95px;
-  resize: vertical;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: #2872a8;
-  background: white;
-  box-shadow: 0 0 0 3px rgba(40,114,168,.12);
-}
-
-input[type="file"] {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  margin: 8px 0;
-  background: #f3f6fb;
-  border: 1px dashed #aebed1;
-  border-radius: 11px;
-  box-sizing: border-box;
-}
-
-input[type="color"] {
-  width: 100%;
-  height: 48px;
-  border: 1px solid var(--rota-borda);
-  border-radius: 10px;
-  background: white;
-}
-
-/* BOTOES */
-
-button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 11px;
-  padding: 12px 17px;
-  background: var(--rota-azul);
-  color: white;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .2px;
-  cursor: pointer;
-  transition: transform .15s, box-shadow .15s;
-}
-
-button:active {
-  transform: scale(.98);
-}
-
-button.secondary {
-  background: #e8eef6 !important;
-  color: var(--rota-azul) !important;
-  border: 1px solid #d8e1ed !important;
-  box-shadow: none;
-}
-
-#cadastro .card > button,
-#personalizar .card > button,
-#ganhos .card > button,
-#relatorio > button {
-  margin-top: 13px;
-}
-
-#cadastro .card > button:last-child,
-#personalizar .card > button:last-child {
-  width: 100%;
-  min-height: 54px;
-  background: var(--rota-amarelo);
-  color: var(--rota-azul);
-  font-size: 15px;
-  box-shadow: 0 5px 12px rgba(180,135,0,.16);
-}
-
-/* NOVA ENCOMENDA */
-
-#cadastro .card {
-  padding: 20px;
-}
-
-#cadastro .card .card {
-  background: #f3f6fb !important;
-  box-shadow: none;
-  border: 1px solid var(--rota-borda) !important;
-}
-
-#cadastro .photo,
-.photo {
-  max-width: 100%;
-  max-height: 260px;
-  object-fit: cover;
-  border-radius: 13px;
-  margin: 10px 0;
-}
-
-#statusGPS {
-  padding: 12px;
-  border-radius: 10px;
-  background: #edf4fb;
-  color: var(--rota-azul);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* CLIENTES E RELATORIOS */
-
-#clientesLista,
-#relatorioLista {
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-#lista .card,
-#relatorio .card {
-  border-radius: 16px;
-}
-
-/* CONTROLE DE GANHOS */
-
-#ganhos .card {
-  padding: 20px;
-}
-
-#ganhos .card h2[id] {
-  display: inline-block;
-  color: var(--rota-azul);
-  font-size: 25px;
-  font-weight: 900;
-  background: #f0f5fb;
-  border-radius: 10px;
-  padding: 10px 13px;
-  margin: 5px 0 17px;
-}
-
-#ganhos .card h3 {
-  margin-bottom: 5px;
-}
-
-#historicoGanhos {
-  overflow-x: auto;
-  line-height: 1.7;
-}
-
-/* PERSONALIZACAO */
-
-#personalizar .card h3 {
-  margin-top: 20px;
-}
-
-/* ASSINATURA */
-
-#assinatura .card:first-of-type {
-  background: linear-gradient(145deg,#102b50,#194b70) !important;
-  color: white;
-  border: 0 !important;
-  padding: 24px !important;
-}
-
-#assinatura .card:first-of-type h2,
-#assinatura .card:first-of-type h3,
-#assinatura .card:first-of-type p {
-  color: white !important;
-}
-
-#assinatura .card:first-of-type h2 {
-  display: inline-block;
-  background: var(--rota-amarelo);
-  color: var(--rota-azul) !important;
-  padding: 10px 16px;
-  border-radius: 10px;
-}
-
-#botaoContratarAssinatura {
-  background: var(--rota-amarelo) !important;
-  color: var(--rota-azul) !important;
-  font-weight: 900;
-  box-shadow: 0 5px 15px rgba(0,0,0,.12);
-}
-
-#form-checkout {
-  background: #f7f9fc;
-  padding: 15px;
-  border-radius: 13px;
-}
-
-#form-checkout__submit {
-  background: var(--rota-amarelo) !important;
-  color: var(--rota-azul) !important;
-}
-
-/* COMO USAR E AJUDA */
-
-#como-usar .card,
-#ajuda .card {
-  border-left: 4px solid var(--rota-amarelo) !important;
-}
-
-#como-usar .card h3,
-#ajuda .card h3 {
-  font-size: 16px;
-}
-
-/* PAINEL DE BAIRROS - PRESERVA A ESTRUTURA EXISTENTE */
-
-#bairros .entregas-pro {
-  border-radius: 18px;
-  overflow: hidden;
-}
-
-/* RODAPE */
-
-body > footer {
-  margin-top: 30px;
-  padding: 22px 12px;
-  background: var(--rota-azul);
-  color: white;
-  text-align: center;
-  font-size: 12px;
-  border-top: 4px solid var(--rota-amarelo);
-}
-
-/* CELULAR */
-
-@media (max-width: 600px) {
-  main {
-    width: calc(100% - 18px);
-    margin: 13px auto;
-  }
-
-  body > header {
-    padding: 20px 12px !important;
-  }
-
-  body > header h1 {
-    font-size: 22px;
-  }
-
-  main > section:not(#home):not(#bairros) > h2 {
-    font-size: 18px;
-    padding: 15px;
-  }
-
-  .card {
-    padding: 15px !important;
-    border-radius: 14px !important;
-  }
-
-  #cadastro .grid {
-    gap: 10px;
-  }
-
-  button {
-    max-width: 100%;
-  }
-
-  #assinatura .card:first-of-type {
-    padding: 19px !important;
-  }
-}
-
-/* ===== FIM DA REFORMA VISUAL ===== */
-
-
-/* ESPAÇO PROFISSIONAL DO ENTREGADOR */
-.perfil-pro{
- width:100%;
- max-width:720px;
- margin:18px auto;
- color:#17304f;
-}
-.perfil-pro-topo{
- padding:25px 20px;
- border-radius:18px;
- color:white;
- background:linear-gradient(135deg,#102b50,#176b83);
- border-bottom:5px solid #ffc928;
-}
-.perfil-pro-topo small{
- color:#ffc928;
- font-weight:800;
- letter-spacing:2px;
-}
-.perfil-pro-topo h1{
- margin:12px 0 5px;
- font-size:23px;
-}
-.perfil-pro-topo p{
- margin:0;
- color:#dce8f4;
-}
-.perfil-pro-identidade{
- text-align:center;
- padding:22px 15px;
-}
-.perfil-pro-avatar{
- width:88px;
- height:88px;
- margin:auto;
- display:flex;
- align-items:center;
- justify-content:center;
- border-radius:50%;
- background:#e5edf6;
- border:4px solid #ffc928;
- font-size:42px;
- overflow:hidden;
-}
-.perfil-pro-avatar img{
- width:100%;
- height:100%;
- object-fit:cover;
-}
-.perfil-foto-escolher{
- display:inline-block;
- margin-top:12px;
- padding:10px 16px;
- border-radius:20px;
- background:#102b50;
- color:#fff;
- font-size:13px;
- font-weight:700;
- cursor:pointer;
-}
-.perfil-cabecalho{overflow:hidden}
-.perfil-cabecalho img{
- width:100%;
- height:100%;
- object-fit:contain;
- border-radius:50%;
-}
-.perfil-pro-identidade h2{
- margin:12px 0 5px;
- color:#102b50;
- font-size:21px;
-}
-.perfil-pro-identidade p{
- margin:0;
- color:#64748b;
- font-size:13px;
-}
-.perfil-pro-resumo{
- display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:9px;
- margin-bottom:15px;
-}
-.perfil-pro-resumo div{
- padding:16px 5px;
- text-align:center;
- border-radius:13px;
- background:#102b50;
- color:white;
- border-bottom:4px solid #ffc928;
-}
-.perfil-pro-resumo strong{
- display:block;
- font-size:23px;
-}
-.perfil-pro-resumo span{
- display:block;
- margin-top:5px;
- font-size:11px;
-}
-.perfil-pro-card{
- padding:18px;
- margin-bottom:15px;
- border:1px solid #dce5ef;
- border-radius:15px;
- background:#fff;
- box-shadow:0 4px 15px rgba(16,43,80,.07);
-}
-.perfil-pro-card h3{
- margin:0 0 16px;
- color:#102b50;
- font-size:15px;
-}
-.perfil-pro-card label{
- display:block;
- margin:12px 0 6px;
- color:#334155;
- font-size:13px;
- font-weight:700;
-}
-.perfil-pro-card input,
-.perfil-pro-card textarea,
-.perfil-pro-card select{
- width:100%;
- box-sizing:border-box;
- padding:12px;
- border:1px solid #cbd5e1;
- border-radius:9px;
- background:#f8fafc;
- color:#17304f;
- font-size:14px;
-}
-.perfil-pro-card input[readonly]{
- background:#e9eef5;
-}
-.perfil-pro-card button{
- width:100%;
- margin-top:18px;
- padding:14px;
- border:0;
- border-radius:10px;
- background:#102b50;
- color:#fff;
- font-weight:800;
- border-bottom:4px solid #ffc928;
-}
-.perfil-pro-indicadores{
- display:grid;
- gap:12px;
-}
-.perfil-pro-indicadores div{
- display:flex;
- justify-content:space-between;
- gap:10px;
- padding:12px;
- border-radius:9px;
- background:#f1f5f9;
-}
-.perfil-pro-indicadores strong{
- color:#087b57;
-}
-#perfilConquistas p{
- padding:11px;
- margin:7px 0;
- border-radius:9px;
- background:#f1f5f9;
- color:#17304f;
-}
-#perfilMensagem{
- font-size:13px;
- color:#087b57;
-}
-@media(max-width:420px){
- .perfil-pro-topo h1{font-size:20px}
- .perfil-pro-card{padding:14px}
- .perfil-pro-resumo strong{font-size:20px}
-}
-
 </style>
 </head>
 
@@ -1249,9 +360,6 @@ body > footer {
 
 
 <header id="cabecalhoApp">
-<button class="perfil-cabecalho" type="button"
- onclick="abrir('espacoEntregador')" aria-label="Abrir meu perfil"
- title="Meu perfil">👤</button>
 <img id="logoCabecalho" style="display:none;width:65px;height:65px;object-fit:contain;margin-bottom:8px;">
 <h1 id="tituloApp">🚚 ROTA FÁCIL</h1>
 <p id="descricaoApp">ENTREGAS INTELIGENTES</p>
@@ -1260,224 +368,131 @@ body > footer {
 <main>
 
 
-
 <section id="home">
+<div style="background:linear-gradient(135deg,#102b50,#167b91);color:white;padding:22px;border-radius:18px;margin-bottom:16px;box-shadow:0 8px 22px #102b5030"><small style="color:#c5e8f2">PAINEL DE OPERAÇÕES</small><h2 style="color:white;margin:10px 0">Olá, entregador!</h2><p style="color:#e0f2f7;margin:0">Sua logística em um só lugar.</p><p style="font-size:12px;color:#c5e8f2">ROTA FÁCIL PRO • GESTÃO INTELIGENTE</p></div>
+ <div id="carrosselPainel" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch">
+<div class="pagina-painel" style="flex:0 0 100%;width:100%;scroll-snap-align:start">
+<div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:15px;margin-bottom:16px">
+  <h3 style="color:#43D6A0">🗺️ MAPA INTELIGENTE DE ENTREGAS</h3>
+ <div id="mapaEntregas" style="width:100%;height:350px;border-radius:14px"></div>
+<h3 style="color:#43D6A0">🏘️ CONCENTRAÇÃO POR BAIRRO</h3>
+ <div id="mapaBairros">Carregando bairros...</div>
+</div>
+<br><br>
 
-  <div class="home-pro-hero">
-    <div>
-      <small>PAINEL DE OPERAÇÕES</small>
-      <h2>Olá, entregador!</h2>
-      <p>Sua logística em um só lugar.</p>
-      <span>ROTA FÁCIL PRO • GESTÃO INTELIGENTE</span>
-    </div>
-    <div class="home-pro-logo">🚚</div>
+<p>Organize suas encomendas e encontre seus destinos.</p>
+<hr>
+
+<h3>💾 Segurança dos dados</h3>
+
+<button onclick="fazerBackup()">
+💾 Fazer backup das encomendas
+</button>
+
+<br><br>
+
+<button onclick="restaurarBackup()">
+📥 Restaurar backup
+</button>
+
+<input
+ type="file"
+ id="arquivoBackup"
+ accept=".json"
+ style="display:none"
+
+  onchange="restaurarBackupArquivo(this)"
+>
+</div>
+   <div class="pagina-painel" style="flex:0 0 100%;width:100%;scroll-snap-align:start"><h3>📊 RESUMO OPERACIONAL</h3>
+   <div class="card" style="background:#0b1d32;color:white;border-radius:18px;padding:18px;margin-top:15px">
+
+ <h3 style="color:#43D6A0">⏱️ PREVISÃO INTELIGENTE DA ROTA</h3>
+
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+
+  <div>
+   <small>📦 ENTREGAS PENDENTES</small>
+   <h2 id="homeRotaPendentes">0</h2>
   </div>
 
-  <button class="home-pro-nova" onclick="abrir('cadastro')">
-    <span>＋</span>
-    <div>NOVA ENCOMENDA<small>Cadastre um novo pacote</small></div>
-  </button>
-
-  <h3 class="home-pro-titulo">RESUMO DAS ENTREGAS</h3>
-
-  <div class="home-pro-indicadores">
-    <div class="home-pro-indicador">
-      <span>📦</span>
-      <strong id="total">0</strong>
-      <small>Total de encomendas</small>
-    </div>
-    <div class="home-pro-indicador">
-      <span>👥</span>
-      <strong id="clientes">0</strong>
-      <small>Clientes registrados</small>
-    </div>
-    <div class="home-pro-indicador">
-      <span>🟠</span>
-      <strong id="pendentes">0</strong>
-      <small>Pendentes</small>
-    </div>
-    <div class="home-pro-indicador">
-      <span>🟢</span>
-      <strong id="entregues">0</strong>
-      <small>Entregues</small>
-    </div>
-    <div class="home-pro-indicador">
-      <span>🔴</span>
-      <strong id="naoEntregues">0</strong>
-      <small>Não entregues</small>
-    </div>
+  <div>
+   <small>⏱️ TEMPO ESTIMADO</small>
+   <h2 id="homeRotaTempo">Calculando...</h2>
   </div>
 
-
-<div class="home-pro-painel">
-
-  <div class="home-pro-painel-abas">
-    <button type="button" onclick="irPainelHome(0)">💰 FINANCEIRO</button>
-    <button type="button" onclick="irPainelHome(1)">🚚 ROTA</button>
-    <button type="button" onclick="irPainelHome(2)">🗺️ MAPA</button>
+  <div>
+   <small>📍 DISTÂNCIA ESTIMADA</small>
+   <h2 id="homeRotaDistancia">Calculando...</h2>
   </div>
 
-  <div id="homePainelDeslizante" class="home-pro-painel-slides">
-
-    <div class="home-pro-painel-slide">
-      <div class="home-pro-financeiro">
-    <div class="home-pro-secao-topo">
-      <div>
-        <small>DESEMPENHO FINANCEIRO</small>
-        <h3>💰 Central de resultados</h3>
-      </div>
-      <span>🏆</span>
-    </div>
-
-    <div class="home-pro-ganhos">
-      <div><small>Ganhos de hoje</small><strong id="homeGanhosHoje">R$ 0,00</strong></div>
-      <div><small>Ganhos do mês</small><strong id="homeGanhosMes">R$ 0,00</strong></div>
-      <div><small>Pacotes entregues</small><strong id="homePacotes">0</strong></div>
-      <div><small>Ganhos acumulados</small><strong id="homeGanhosTotal">R$ 0,00</strong></div>
-    </div>
-
-    <button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO →</button>
-  </div>
-    </div>
-
-    <div class="home-pro-painel-slide">
-      <h3 class="home-pro-titulo">ROTA INTELIGENTE</h3>
-
-  <div class="home-pro-rota">
-    <h3>⏱️ Previsão da rota</h3>
-    <div class="home-pro-rota-dados">
-      <div><small>Entregas pendentes</small><strong id="homeRotaPendentes">0</strong></div>
-      <div><small>Tempo estimado</small><strong id="homeRotaTempo">Calculando...</strong></div>
-      <div><small>Distância estimada</small><strong id="homeRotaDistancia">Calculando...</strong></div>
-      <div><small>Bairro prioritário</small><strong id="homeRotaBairro">Calculando...</strong></div>
-    </div>
-    <p>Previsão baseada nas encomendas cadastradas e nas coordenadas GPS.</p>
-  </div>
-    </div>
-
-    <div class="home-pro-painel-slide">
-      <h3 class="home-pro-titulo">MAPA DE ENTREGAS</h3>
-
-  <div class="home-pro-mapa">
-    <div id="mapaEntregas" style="width:100%;height:320px;border-radius:14px"></div>
-    <h3>🏘️ Concentração por bairro</h3>
-    <div id="mapaBairros">Carregando bairros...</div>
-  </div>
-    </div>
-
+  <div>
+   <small>🏘️ BAIRRO PRIORITÁRIO</small>
+   <h2 id="homeRotaBairro">Calculando...</h2>
   </div>
 
-  <p class="home-pro-painel-dica">← Deslize para os lados para acessar os painéis →</p>
+ </div>
+
+ <p style="color:#c1d2e2;font-size:12px">
+ Previsão baseada nas encomendas cadastradas e nas coordenadas GPS.
+ </p>
+
+</div>
+</div>
+<div class="pagina-painel" style="flex:0 0 100%;width:100%;scroll-snap-align:start">
+ <div class="card" style="background:linear-gradient(135deg,#e8f5ff,#ffffff);border-left:5px solid #167b91"><h3>💼 CENTRAL DE RESULTADOS</h3><p>📦 Acompanhe seus pacotes entregues</p><p>💰 Consulte suas comissões e ganhos</p><button onclick="abrir('ganhos')">ABRIR CONTROLE FINANCEIRO</button></div>
+
+   <div class="grid"><div class="card"><small>💰 GANHOS DE HOJE</small><h2 id="homeGanhosHoje">R$ 0,00</h2></div><div class="card"><small>📅 GANHOS DO MÊS</small><h2 id="homeGanhosMes">R$ 0,00</h2></div><div class="card"><small>📦 PACOTES ENTREGUES</small><h2 id="homePacotes">0</h2></div><div class="card"><small>🏆 GANHOS ACUMULADOS</small><h2 id="homeGanhosTotal">R$ 0,00</h2></div></div>
+
+</div>
+</div>
+   <div class="grid" style="align-items:stretch">
+ <div class="card">
+  <strong id="total" style="font-size:30px;color:#176b83">0</strong>
+  <p><small>Total de encomendas</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="clientes" style="font-size:30px;color:#176b83">0</strong>
+  <p><small>Clientes registrados</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="pendentes" style="font-size:30px;color:#d97706">0</strong>
+  <p><small>🟠 Pendentes</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="entregues" style="font-size:30px;color:#16845b">0</strong>
+  <p><small>🟢 Entregues</small></p>
+ </div>
+
+ <div class="card">
+  <strong id="naoEntregues" style="font-size:30px;color:#dc2626">0</strong>
+  <p><small>🔴 Não entregues</small></p>
+ </div>
 </div>
 
+<h3>CENTRAL DE OPERAÇÕES</h3>
 
-<h3 class="home-pro-titulo">CENTRAL DE OPERAÇÕES</h3>
-
-  <div class="home-pro-atalhos">
-    <button class="home-pro-atalho" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
-    <button class="home-pro-atalho" onclick="abrir('lista')"><span>👥</span>CLIENTES SALVOS</button>
-    <button class="home-pro-atalho" onclick="abrir('relatorio')"><span>📊</span>RELATÓRIOS</button>
-
-    <button class="home-pro-atalho" onclick="abrir('mapa')"><span>🗺️</span>MAPA DE ENTREGAS</button>
-    <button class="home-pro-atalho" onclick="abrir('personalizar')"><span>⚙️</span>PERSONALIZAR</button>
-    <button class="home-pro-atalho" onclick="abrir('assinatura')"><span>💳</span>ASSINATURA</button>
-    <button class="home-pro-atalho" onclick="abrir('como-usar')"><span>📚</span>COMO USAR</button>
-    <button class="home-pro-atalho" onclick="abrir('ajuda')"><span>🆘</span>AJUDA E SUPORTE</button>
-    <button class="home-pro-atalho" onclick="sairDaConta()"><span>🚪</span>SAIR DA CONTA</button>
-  </div>
-
-<div class="home-pro-backup">
-    <h3>💾 Segurança dos dados</h3>
-    <p>Faça uma cópia das suas encomendas ou restaure um backup.</p>
-    <button onclick="fazerBackup()">FAZER BACKUP</button>
-    <button onclick="restaurarBackup()">RESTAURAR BACKUP</button>
-    <input type="file" id="arquivoBackup" accept=".json"
-      style="display:none" onchange="restaurarBackupArquivo(this)">
-  </div>
-
+<div class="grid" style="align-items:stretch">
+ <button class="menuitem" onclick="abrir('cadastro')"><span>📦</span>Nova encomenda</button>
+ <button class="menuitem" onclick="abrir('lista')"><span>👥</span>Clientes salvos</button>
+<button class="menuitem" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
+  <button class="menuitem" onclick="abrir('relatorio')">
+<span>📊</span>Relatórios
+</button>
+ <button class="menuitem" onclick="abrir('mapa')"><span>🗺️</span>Mapa de entregas</button>
+ <button class="menuitem" onclick="abrir('cadastro')"><span>📸</span>Fotos das casas</button>
+ <button class="menuitem" onclick="abrir('ganhos')"><span>💰</span>Controle de ganhos</button>
+<button class="menuitem" onclick="abrir('personalizar')"><span>⚙️</span>Personalizar tela inicial</button>
+ <button class="menuitem" onclick="sairDaConta()"><span>🚪</span>Sair da conta</button>
+</div>
 </section>
 
-
-
-<section id="espacoEntregador" class="hidden">
- <button class="secondary" onclick="voltarTela()">← Voltar</button>
-
- <div class="perfil-pro">
-  <header class="perfil-pro-topo">
-   <small>ROTA FÁCIL PRO</small>
-   <h1>👤 ESPAÇO DO ENTREGADOR</h1>
-   <p>Sua identidade profissional</p>
-  </header>
-
-  <div class="perfil-pro-identidade">
-   <div class="perfil-pro-avatar" id="perfilAvatar">👤</div>
-   <h2 id="perfilNomeExibicao">Meu perfil profissional</h2>
-   <label class="perfil-foto-escolher" for="perfilFotoArquivo">📷 FOTO DE PERFIL</label>
-   <input id="perfilFotoArquivo" type="file" accept="image/*"
-    hidden onchange="selecionarFotoPerfil(this)">
-   <p id="perfilApresentacaoExibicao">Apresente-se aos seus clientes e parceiros.</p>
-  </div>
-
-  <div class="perfil-pro-resumo">
-   <div><strong id="perfilTotalEntregas">0</strong><span>Pacotes</span></div>
-   <div><strong id="perfilEntregasConcluidas">0</strong><span>Entregues</span></div>
-   <div><strong id="perfilEntregasPendentes">0</strong><span>Pendentes</span></div>
-  </div>
-
-  <div class="perfil-pro-card">
-   <h3>📋 MEUS DADOS PROFISSIONAIS</h3>
-
-   <label>Nome completo</label>
-   <input id="perfilNome" type="text" placeholder="Seu nome completo">
-
-   <label>Apresentação profissional</label>
-   <textarea id="perfilApresentacao" rows="3"
-    placeholder="Conte um pouco sobre sua experiência com entregas"></textarea>
-
-   <label>Telefone</label>
-   <input id="perfilTelefone" type="tel" placeholder="Seu telefone">
-
-
-   <h3>🚚 MEU VEÍCULO</h3>
-
-   <label>Tipo de veículo</label>
-   <select id="perfilVeiculo">
-    <option value="">Selecione</option>
-    <option value="Moto">Moto</option>
-    <option value="Carro">Carro</option>
-    <option value="Bicicleta">Bicicleta</option>
-    <option value="Van">Van</option>
-    <option value="Utilitário">Utilitário</option>
-    <option value="Outro">Outro</option>
-   </select>
-
-   <label>Modelo ou identificação</label>
-   <input id="perfilVeiculoIdentificacao" type="text"
-    placeholder="Ex.: Honda CG 160">
-
-   <button type="button" onclick="salvarPerfilEntregador()">
-    💾 SALVAR MEU PERFIL
-   </button>
-   <p id="perfilMensagem" aria-live="polite"></p>
-  </div>
-
-  <div class="perfil-pro-card">
-   <h3>🏆 MINHAS CONQUISTAS</h3>
-   <div id="perfilConquistas">Carregando conquistas...</div>
-  </div>
-
-  <div class="perfil-pro-card">
-   <h3>📊 MEU DESEMPENHO</h3>
-   <div class="perfil-pro-indicadores">
-    <div><span>Taxa de conclusão</span><strong id="perfilTaxaConclusao">0%</strong></div>
-    <div><span>Entregas não concluídas</span><strong id="perfilNaoEntregues">0</strong></div>
-   </div>
-  </div>
- </div>
-</section>
 
 <section id="cadastro" class="hidden">
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
 <h2>📦 Nova encomenda</h2>
 
 <div class="card">
@@ -1494,6 +509,12 @@ body > footer {
 
 <button type="button" onclick="lerEtiqueta()">
 🔎 LER ETIQUETA AUTOMATICAMENTE
+</button>
+<button type="button" onclick="lerCodigoRastreio()">
+📦 LER QR CODE / CÓDIGO DE BARRAS
+</button>
+<button type="button" onclick="lerEtiquetaAoVivo()">
+📷 LER ETIQUETA AO VIVO
 </button>
 <div class="card">
 <strong>Texto reconhecido na etiqueta:</strong>
@@ -1515,9 +536,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <datalist id="listaClientes"></datalist>
 
 <label>Telefone (opcional)</label>
-<input id="telefone" placeholder="Telefone do cliente"
- oninput="buscarClientesPorTelefone(this.value)" autocomplete="off">
-<div id="sugestoesTelefone" style="display:none;margin:8px 0;padding:8px;background:#eef3f9;border-radius:10px"></div>
+<input id="telefone" placeholder="Telefone do cliente">
 
 <label>CEP</label>
 <input id="cep" placeholder="CEP">
@@ -1536,52 +555,25 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </div>
 </div>
 
-<label>Estado</label>
-<select id="estado" onchange="carregarCidadesPorEstado()">
- <option value="">Selecione o estado</option>
- <option value="AC">Acre - AC</option>
- <option value="AL">Alagoas - AL</option>
- <option value="AP">Amapá - AP</option>
- <option value="AM">Amazonas - AM</option>
- <option value="BA">Bahia - BA</option>
- <option value="CE">Ceará - CE</option>
- <option value="DF">Distrito Federal - DF</option>
- <option value="ES">Espírito Santo - ES</option>
- <option value="GO">Goiás - GO</option>
- <option value="MA">Maranhão - MA</option>
- <option value="MT">Mato Grosso - MT</option>
- <option value="MS">Mato Grosso do Sul - MS</option>
- <option value="MG">Minas Gerais - MG</option>
- <option value="PA">Pará - PA</option>
- <option value="PB">Paraíba - PB</option>
- <option value="PR">Paraná - PR</option>
- <option value="PE">Pernambuco - PE</option>
- <option value="PI">Piauí - PI</option>
- <option value="RJ">Rio de Janeiro - RJ</option>
- <option value="RN">Rio Grande do Norte - RN</option>
- <option value="RS">Rio Grande do Sul - RS</option>
- <option value="RO">Rondônia - RO</option>
- <option value="RR">Roraima - RR</option>
- <option value="SC">Santa Catarina - SC</option>
- <option value="SP">São Paulo - SP</option>
- <option value="SE">Sergipe - SE</option>
- <option value="TO">Tocantins - TO</option>
-</select>
+<label>Bairro</label>
+<input id="bairro" placeholder="Nome do bairro">
 
 <label>Cidade</label>
-<input id="cidade" placeholder="Digite ou selecione a cidade"
- list="listaCidadesCadastro" onchange="atualizarSugestoesBairros()">
-<datalist id="listaCidadesCadastro"></datalist>
-
-<label>Bairro</label>
-<input id="bairro" placeholder="Digite ou selecione o bairro"
- list="listaBairrosCadastro" onfocus="atualizarSugestoesBairros()">
-<datalist id="listaBairrosCadastro"></datalist>
+<input id="cidade" placeholder="Cidade">
 <label>Produto / Código da encomenda</label>
 <input id="produto" placeholder="Descrição ou código">
 
 <label>Código de rastreamento</label>
 <input id="codigoRastreio" placeholder="Código lido no pacote">
+<div id="leitorRastreio" style="display:none;margin:12px 0">
+  <video id="videoRastreio" autoplay playsinline
+  style="width:100%;max-height:350px;background:#000;border-radius:12px"></video>
+  <p>Aponte para o QR Code ou código de barras.</p>
+  <button type="button" onclick="capturarCodigoRastreio()">
+📷 CAPTURAR CÓDIGO
+</button>
+  <button type="button" onclick="fecharLeitorRastreio()">FECHAR CÂMERA</button>
+</div>
 <label>Foto da fachada da casa</label>
 <input type="file" id="fachada" accept="image/*" capture="environment">
 <img id="prevFachada" class="photo hidden">
@@ -1600,7 +592,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </section>
 
 <section id="lista" class="hidden">
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
 <h2>👥 Clientes salvos</h2>
 <div id="clientesLista" class="card"></div>
 </section>
@@ -1610,7 +602,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 <div class="entregas-pro">
 
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
 
 <header class="painel-entregas">
  <small>ROTA FÁCIL PRO</small>
@@ -1645,7 +637,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 
 <section id="relatorio" class="hidden">
- <button class="secondary" onclick="voltarTela()">← Voltar</button>
+ <button class="secondary" onclick="abrir('home')">← Voltar</button>
 
  <h2>📊 Relatório de entregas</h2>
 
@@ -1659,49 +651,9 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 
 
- <section id="ganhos" class="hidden">
- <button class="secondary" onclick="voltarTela()">← Voltar</button>
- <h2>💰 CONTROLE DE GANHOS</h2>
-
- <div class="card">
-  <h3>🏢 Minhas empresas e modalidades</h3>
-  <p>Cadastre onde você trabalha e quanto recebe por pacote entregue.</p>
-
-  <label>Nome da empresa ou modalidade</label>
-  <input id="empresaEntregaNome" type="text"
-   placeholder="Ex.: Minhas Entregas, Shopee, Mercado Livre">
-
-  <label>Comissão por pacote (R$)</label>
-  <input id="empresaEntregaComissao" type="number"
-   min="0" step="0.01" placeholder="Ex.: 2,50">
-
-  <button onclick="salvarEmpresaEntrega()">
-   💾 SALVAR EMPRESA E COMISSÃO
-  </button>
-
-  <div id="listaEmpresasEntrega"></div>
- </div>
-
- <div class="card">
-  <h3>📦 Pacotes entregues</h3>
-  <h2 id="totalPacotesGanhos">0</h2>
-  <h3>💵 Ganhos de hoje</h3>
-  <h2 id="ganhosHoje">R$ 0,00</h2>
-  <h3>📅 Ganhos deste mês</h3>
-  <h2 id="ganhosMes">R$ 0,00</h2>
-  <h3>🏆 Ganhos acumulados</h3>
-  <h2 id="ganhosTotal">R$ 0,00</h2>
- </div>
-
- <div class="card">
-  <h3>🏢 Ganhos por empresa</h3>
-  <div id="ganhosPorEmpresa">Nenhuma comissão registrada.</div>
-  <h3>📋 Histórico de comissões</h3>
-  <div id="historicoGanhos">Nenhuma comissão registrada.</div>
- </div>
-</section>
+ <section id="ganhos" class="hidden"><button class="secondary" onclick="abrir('home')">← Voltar</button><h2>💰 CONTROLE DE GANHOS</h2><div class="card"><label>Comissão fixa por pacote (R$)</label><input id="comissaoPacote" type="number" min="0" step="0.01" placeholder="Ex.: 2.00"><button onclick="salvarComissao()">💾 Salvar comissão</button></div><div class="card"><h3>📦 Pacotes entregues</h3><h2 id="totalPacotesGanhos">0</h2><h3>💵 Ganhos de hoje</h3><h2 id="ganhosHoje">R$ 0,00</h2><h3>📅 Ganhos deste mês</h3><h2 id="ganhosMes">R$ 0,00</h2><h3>🏆 Ganhos acumulados</h3><h2 id="ganhosTotal">R$ 0,00</h2></div><div class="card"><h3>📋 Histórico de comissões</h3><div id="historicoGanhos">Nenhuma comissão registrada.</div></div></section>
 <section id="personalizar" class="hidden">
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
+<button class="secondary" onclick="abrir('home')">← Voltar</button>
 <h2>⚙️ Personalizar tela inicial</h2>
 <div class="card">
 <label>Nome do aplicativo</label>
@@ -1718,135 +670,6 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <button onclick="salvarPersonalizacao()">💾 SALVAR PERSONALIZAÇÃO</button>
 </div>
 </section>
-
-<section id="assinatura" class="hidden">
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
-<h2>💳 MINHA ASSINATURA</h2>
-
-<div class="card">
-<h3>ROTA FÁCIL PRO</h3>
-<p>Acesso completo às ferramentas de entregas.</p>
-<h2>7 dias grátis</h2>
-<p>Após o período grátis:</p>
-<h3>R$ 19,90 no primeiro mês pago</h3>
-<h3>R$ 59,90/mês a partir do segundo mês pago</h3>
-<p>Assinatura recorrente. Você pode cancelar quando quiser, interrompendo as próximas renovações. O acesso permanece até o fim do período já pago.</p>
-</div>
-
-<div class="card">
-<h3>📋 Situação da assinatura</h3>
-<p>O status do seu plano, os dias restantes do teste, o histórico de pagamentos e a próxima cobrança serão exibidos aqui após a integração com o Mercado Pago.</p>
-<div id="contadorTeste" style="display:none;background:#eaf5ee;border:1px solid #a5d6b5;border-radius:14px;padding:18px;margin:15px 0;text-align:center;color:#155c32;">
-<strong style="font-size:13px;">🎁 SEU PERÍODO GRATUITO</strong>
-<div id="diasRestantesTeste" style="font-size:28px;font-weight:900;margin:8px 0;">Calculando...</div>
-<p id="mensagemContadorTeste" style="margin:0;font-size:13px;">Consulte seu prazo de teste.</p>
-</div>
-<p id="statusAssinatura">Escolha sua assinatura para continuar.</p>
-<div id="formularioCartao" style="display:none;margin-top:18px;">
- <h3>🔒 Dados do cartão</h3>
- <p>Preencha os dados para cadastrar sua assinatura.</p>
-
- <form id="form-checkout" style="display:flex;flex-direction:column;gap:12px;">
-  <label>Número do cartão</label>
-  <div id="form-checkout__cardNumber" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
-
-  <label>Validade</label>
-  <div id="form-checkout__expirationDate" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
-
-  <label>CVV</label>
-  <div id="form-checkout__securityCode" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
-
-  <label>Nome do titular</label>
-  <input id="form-checkout__cardholderName" placeholder="Nome impresso no cartão" required>
-
-  <label>Banco emissor</label>
-  <select id="form-checkout__issuer"></select>
-
-  <select id="form-checkout__installments"></select>
-
-  <label>Documento</label>
-  <select id="form-checkout__identificationType"></select>
-  <input id="form-checkout__identificationNumber" placeholder="CPF" required>
-
-  <label>E-mail do comprador</label>
-  <input type="email" id="form-checkout__cardholderEmail" required>
-
-  <button type="submit" id="form-checkout__submit"
-   style="background:#087f5b;color:white;padding:15px;border:0;border-radius:10px;font-weight:bold;">
-   CONFIRMAR ASSINATURA
-  </button>
-
-  <progress value="0" class="progress-bar" style="width:100%;"></progress>
- </form>
-</div>
-<button id="botaoContratarAssinatura" type="button" onclick="mostrarFormularioCartao()"
- style="width:100%;padding:16px;background:#087f5b;color:white;border:0;border-radius:12px;font-weight:bold;font-size:16px;">
- 💳 CONTRATAR ASSINATURA
-</button>
-<p style="font-size:12px;">Preencha os dados do cartão no formulário seguro para ativar sua assinatura.</p>
-</div>
-</section>
-
-<section id="como-usar" class="hidden">
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
-<h2>📚 COMO USAR O ROTA FÁCIL PRO</h2>
-
-<div class="card">
-<h3>📦 1. Cadastrar encomendas</h3>
-<p>Entre em Nova encomenda, informe os dados do destinatário, endereço e plataforma. Você também pode fotografar a etiqueta para tentar reconhecer os dados automaticamente.</p>
-</div>
-
-<div class="card">
-<h3>🏘️ 2. Organizar entregas por bairro</h3>
-<p>Acesse ENTREGAS para visualizar as encomendas agrupadas por bairro e consultar os clientes de cada região.</p>
-</div>
-
-<div class="card">
-<h3>🗺️ 3. Usar o GPS</h3>
-<p>Cadastre ou capture a localização do endereço. Na ficha da entrega, utilize a opção de navegação para abrir a rota no Google Maps.</p>
-</div>
-
-<div class="card">
-<h3>✅ 4. Confirmar uma entrega</h3>
-<p>Abra a encomenda correspondente e registre o resultado da entrega. Quando disponível, adicione o comprovante.</p>
-</div>
-
-<div class="card">
-<h3>💰 5. Acompanhar ganhos</h3>
-<p>Acesse Controle de ganhos, configure sua comissão por pacote e acompanhe os valores registrados nas entregas concluídas.</p>
-</div>
-</section>
-
-<section id="ajuda" class="hidden">
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
-<h2>🆘 AJUDA E SUPORTE</h2>
-
-<div class="card">
-<h3>Como funciona o teste grátis?</h3>
-<p>O plano oferece 7 dias grátis. Depois, o primeiro mês pago custa R$ 19,90 e, a partir do segundo mês pago, R$ 59,90 por mês.</p>
-</div>
-
-<div class="card">
-<h3>Posso cancelar?</h3>
-<p>Sim. O cancelamento interrompe as próximas renovações. O acesso continua até o fim do período já pago, respeitadas as regras legais aplicáveis.</p>
-</div>
-
-<div class="card">
-<h3>Quando serei cobrado?</h3>
-<p>A data e o valor da próxima cobrança deverão ser apresentados antes da confirmação da assinatura e ficarão disponíveis na área Minha assinatura após a integração de pagamentos.</p>
-</div>
-
-<div class="card">
-<h3>Meus dados estão seguros?</h3>
-<p>O aplicativo utiliza uma conta individual para organizar e sincronizar os dados. As informações e práticas de privacidade deverão ser consultadas nos termos e na política de privacidade oficiais.</p>
-</div>
-
-<div class="card">
-<h3>📩 Atendimento</h3>
-<p>O canal oficial de suporte será informado nesta área quando estiver configurado.</p>
-</div>
-</section>
-
 </main>
 
 <footer>ROTA FÁCIL – ENTREGAS © 2026</footer>
@@ -2059,21 +882,6 @@ async function buscarClienteCadastrado(texto){
  return maior >= 5 ? melhor : null;
 }
 
-function chaveUnicaCliente(c){
- let telefone=String(c.telefone||"").replace(/\D/g,"");
- if(telefone.startsWith("55") && telefone.length>=12){
-  telefone=telefone.slice(2);
- }
- if(telefone.length>=8) return "telefone:"+telefone;
-
- const nome=normalizarTexto(c.nome);
- const rua=normalizarTexto(c.rua);
- const numero=normalizarTexto(c.numero);
- const cep=String(c.cep||"").replace(/\D/g,"");
-
- return "endereco:"+[nome,rua,numero,cep].join("|");
-}
-
 async function sugerirClientes(texto){
  const lista = document.getElementById("listaClientes");
  if(!lista) return;
@@ -2101,97 +909,6 @@ async function sugerirClientes(texto){
    opcao.value = nome;
    lista.appendChild(opcao);
   });
-}
-
-async function buscarClientesPorTelefone(valor){
- const area=document.getElementById("sugestoesTelefone");
- if(!area) return;
-
- area.innerHTML="";
- area.style.display="none";
-
- let busca=String(valor||"").replace(/\D/g,"");
- if(busca.startsWith("55") && busca.length>=12){
-  busca=busca.slice(2);
- }
- if(busca.length<8) return;
-
- try{
-  const dados=await todas();
-  const encontrados=new Map();
-
-  for(const c of dados.slice().reverse()){
-   let telefone=String(c.telefone||"").replace(/\D/g,"");
-   if(telefone.startsWith("55") && telefone.length>=12){
-    telefone=telefone.slice(2);
-   }
-
-   if(telefone.length>=8 && telefone.includes(busca)){
-    const chave=telefone;
-    if(!encontrados.has(chave)){
-     encontrados.set(chave,c);
-    }
-   }
-  }
-
-  window.rotaClientesTelefoneEncontrados=[...encontrados.values()];
-
-  if(!window.rotaClientesTelefoneEncontrados.length) return;
-
-  area.style.display="block";
-
-  const titulo=document.createElement("div");
-  titulo.textContent="CLIENTE(S) ENCONTRADO(S):";
-  titulo.style.cssText="font-weight:bold;margin-bottom:6px;color:#173b60";
-  area.appendChild(titulo);
-
-  window.rotaClientesTelefoneEncontrados.forEach((cliente,indice)=>{
-   const botao=document.createElement("button");
-   botao.type="button";
-   botao.textContent=(cliente.nome||"Cliente")+
-    " — "+(cliente.telefone||"");
-   botao.style.cssText="display:block;width:100%;padding:12px;margin:5px 0;border:1px solid #b8c9dc;border-radius:8px;background:white;color:#173b60;text-align:left;font-weight:bold";
-   botao.addEventListener("click",()=>selecionarClientePorTelefone(indice));
-   area.appendChild(botao);
-  });
-
- }catch(erro){
-  console.error("Erro ao buscar cliente pelo telefone:",erro);
- }
-}
-
-function selecionarClientePorTelefone(indice){
- const cliente=(window.rotaClientesTelefoneEncontrados||[])[indice];
- if(!cliente) return;
-
- document.getElementById("nome").value=cliente.nome||"";
- document.getElementById("telefone").value=cliente.telefone||"";
- document.getElementById("cep").value=cliente.cep||"";
- document.getElementById("rua").value=cliente.rua||"";
- document.getElementById("numero").value=cliente.numero||"";
- document.getElementById("bairro").value=cliente.bairro||"";
- document.getElementById("complemento").value=cliente.complemento||"";
- document.getElementById("cidade").value=cliente.cidade||"";
- document.getElementById("referencia").value=cliente.referencia||"";
-
- window.fotoCasaAtual=cliente.fotoCasa||"";
-
- const preview=document.getElementById("prevFachada");
- if(preview){
-  preview.src=cliente.fotoCasa||"";
-  preview.style.display=cliente.fotoCasa?"block":"none";
- }
-
- latitudeEntrega=cliente.latitude||null;
- longitudeEntrega=cliente.longitude||null;
-
- const area=document.getElementById("sugestoesTelefone");
- if(area){
-  area.innerHTML="";
-  area.style.display="none";
- }
-
- alert("Cliente encontrado! Dados preenchidos automaticamente.");
 }
 
 async function selecionarClientePorNome(nomeDigitado){
@@ -2387,28 +1104,7 @@ async function alterarStatus(id,status){
   }
 
   if(status==="entregue" && !encomenda.comissaoRegistrada){
-   const empresas=listarEmpresasEntrega();
-   const nomeSelecionado=(encomenda.plataforma||"Minhas Entregas").trim();
-
-   const empresa=empresas.find(e=>
-    encomenda.empresaEntregaId && e.id===encomenda.empresaEntregaId
-   ) || empresas.find(e=>
-    e.nome.trim().toLowerCase()===nomeSelecionado.toLowerCase()
-   );
-
-   if(empresa){
-    encomenda.empresaEntregaId=empresa.id;
-    encomenda.plataforma=empresa.nome;
-   }
-
-   encomenda.valorComissao=empresa
-    ? Number(empresa.comissao||0)
-    : Number(localStorage.getItem("rotaComissaoPacote")||0);
-
-   encomenda.empresaComissaoNome=empresa
-    ? empresa.nome
-    : nomeSelecionado;
-
+   encomenda.valorComissao=Number(localStorage.getItem("rotaComissaoPacote") || 0);
    encomenda.dataComissao=new Date().toISOString();
    encomenda.comissaoRegistrada=true;
   }
@@ -2457,6 +1153,14 @@ async function alterarStatus(id,status){
 
 }
 
+function salvarComissao(){
+ const campo=document.getElementById("comissaoPacote");
+ const valor=Number(campo.value);
+ if(!campo.value || !Number.isFinite(valor) || valor<0){alert("Informe um valor válido.");return;}
+ localStorage.setItem("rotaComissaoPacote",String(valor));
+ atualizarGanhos();
+ alert("Comissão salva com sucesso!");
+}
 async function carregarDadosPainel(){
  if(!window.dadosPainelPromise){
   window.dadosPainelPromise=todas().finally(()=>{
@@ -2466,57 +1170,9 @@ async function carregarDadosPainel(){
  return window.dadosPainelPromise;
 }
 
-
-function irPainelHome(indice){
- const area=document.getElementById("homePainelDeslizante");
- if(!area) return;
-
- const pagina=Math.max(0,Math.min(2,Number(indice)||0));
-
- area.scrollTo({
-  left:area.clientWidth*pagina,
-  behavior:"smooth"
- });
-
- atualizarAbasPainelHome(pagina);
-}
-
-function atualizarAbasPainelHome(pagina){
- const abas=document.querySelectorAll(".home-pro-painel-abas button");
-
- abas.forEach((botao,i)=>{
-  botao.style.background=i===pagina?"#ffc928":"#102b50";
-  botao.style.color=i===pagina?"#102b50":"#ffffff";
- });
-}
-
-function iniciarPainelDeslizanteHome(){
- const area=document.getElementById("homePainelDeslizante");
- if(!area || area.dataset.ouvindo==="sim") return;
-
- area.dataset.ouvindo="sim";
-
- let temporizador;
- area.addEventListener("scroll",()=>{
-  clearTimeout(temporizador);
-
-  temporizador=setTimeout(()=>{
-   const pagina=Math.round(area.scrollLeft/area.clientWidth);
-   atualizarAbasPainelHome(pagina);
-
-   if(pagina===2 && window.mapaRota){
-    setTimeout(()=>window.mapaRota.invalidateSize(),150);
-   }
-  },100);
- });
-
- atualizarAbasPainelHome(0);
-}
-
 async function atualizarGanhos(){
  const campo=document.getElementById("comissaoPacote");
  if(campo) campo.value=localStorage.getItem("rotaComissaoPacote") || "";
- renderizarEmpresasEntrega();
  const dados=await carregarDadosPainel();
  const pendentesRota=dados.filter(d=>
   !d.status || d.status==="pendente"
@@ -2614,45 +1270,7 @@ async function atualizarGanhos(){
    campoTempo.textContent="GPS pendente";
   }
  }
-
  const entregues=dados.filter(d=>d.status==="entregue" && d.comissaoRegistrada);
-
- const ganhosPorEmpresa=document.getElementById("ganhosPorEmpresa");
- if(ganhosPorEmpresa){
-  const grupos={};
-
-  entregues.forEach(d=>{
-   const nome=d.empresaComissaoNome || d.plataforma || "Sem identificação";
-   if(!grupos[nome]) grupos[nome]={pacotes:0,total:0};
-   grupos[nome].pacotes++;
-   grupos[nome].total+=Number(d.valorComissao||0);
-  });
-
-  ganhosPorEmpresa.textContent="";
-  const nomes=Object.keys(grupos).sort((a,b)=>a.localeCompare(b,"pt-BR"));
-
-  if(!nomes.length){
-   ganhosPorEmpresa.textContent="Nenhuma comissão registrada.";
-  }else{
-   nomes.forEach(nome=>{
-    const linha=document.createElement("div");
-    linha.style.cssText="padding:12px;margin:8px 0;border:1px solid #d5deea;border-radius:10px;";
-
-    const titulo=document.createElement("strong");
-    titulo.textContent=nome;
-
-    const quantidade=document.createElement("p");
-    quantidade.textContent=grupos[nome].pacotes+" pacote(s) entregue(s)";
-
-    const valor=document.createElement("p");
-    valor.textContent="Total: "+grupos[nome].total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-
-    linha.append(titulo,quantidade,valor);
-    ganhosPorEmpresa.appendChild(linha);
-   });
-  }
- }
-
  const agora=new Date();
  const dataLocal=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
  const mesAtual=agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0");
@@ -2673,191 +1291,7 @@ async function atualizarGanhos(){
  const historico=document.getElementById("historicoGanhos");
  if(historico){
   historico.style.whiteSpace="pre-line";
-  historico.textContent=entregues.slice().sort((a,b)=>new Date(b.dataComissao)-new Date(a.dataComissao)).map(d=>(d.nome||"Cliente")+" - "+(d.empresaComissaoNome||d.plataforma||"Sem identificação")+" - "+new Date(d.dataComissao).toLocaleString("pt-BR")+" - "+moeda(Number(d.valorComissao||0))).join("\n") || "Nenhuma comissão registrada.";
- }
-}
-
-
-function chaveEmpresasEntrega(){
- const userId=window.rotaUsuarioAtualId;
- if(!userId) throw new Error("Conta não identificada.");
- return "rotaEmpresasEntrega_"+userId;
-}
-
-function listarEmpresasEntrega(){
- const chave=chaveEmpresasEntrega();
- let empresas=[];
-
- try{
-  empresas=JSON.parse(localStorage.getItem(chave)||"[]");
- }catch(erro){
-  console.warn("Lista de empresas inválida:",erro);
- }
-
- if(!Array.isArray(empresas) || !empresas.length){
-  const antiga=localStorage.getItem("rotaComissaoPacote");
-  const comissaoAntiga=Number(antiga);
-  empresas=[
-   {
-    id:"minhas-entregas",
-    nome:"Minhas Entregas",
-    comissao:Number.isFinite(comissaoAntiga) && comissaoAntiga>=0 ? comissaoAntiga : 0,
-    fixa:true
-   },
-   {id:"shopee",nome:"Shopee",comissao:0,fixa:true},
-   {id:"mercado-livre",nome:"Mercado Livre",comissao:0,fixa:true},
-   {id:"outra",nome:"Outra",comissao:0,fixa:true}
-  ];
-  localStorage.setItem(chave,JSON.stringify(empresas));
- }
-
- return empresas;
-}
-
-function carregarEmpresasNoCadastro(){
- const select=document.getElementById("plataforma");
- if(!select) return;
-
- const selecionada=select.value;
- const empresas=listarEmpresasEntrega();
-
- const empresaPorId=empresas.find(e=>e.id===selecionada);
- const empresaPorNome=empresas.find(e=>
-  e.nome.trim().toLowerCase()===String(selecionada).trim().toLowerCase()
- );
-
- select.textContent="";
-
- empresas.forEach(empresa=>{
-  const opcao=document.createElement("option");
-  opcao.value=empresa.id;
-  opcao.textContent=empresa.nome;
-  select.appendChild(opcao);
- });
-
- if(selecionada && !empresaPorId && !empresaPorNome){
-  const opcao=document.createElement("option");
-  opcao.value=selecionada;
-  opcao.textContent=selecionada;
-  select.appendChild(opcao);
- }
-
- select.value=empresaPorId ? empresaPorId.id :
-  empresaPorNome ? empresaPorNome.id :
-  selecionada || "minhas-entregas";
-
- if(!select.value && select.options.length){
-  select.selectedIndex=0;
- }
-}
-
-function renderizarEmpresasEntrega(){
- const area=document.getElementById("listaEmpresasEntrega");
- if(!area) return;
-
- const empresas=listarEmpresasEntrega();
- area.textContent="";
-
- empresas.forEach(empresa=>{
-  const linha=document.createElement("div");
-  linha.style.cssText="padding:12px;margin-top:10px;border:1px solid #d5deea;border-radius:10px;";
-
-  const nome=document.createElement("strong");
-  nome.textContent=empresa.nome;
-
-  const valor=document.createElement("p");
-  valor.textContent="Comissão: "+Number(empresa.comissao||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-
-  const editar=document.createElement("button");
-  editar.type="button";
-  editar.textContent="✏️ Editar";
-  editar.addEventListener("click",()=>{
-   document.getElementById("empresaEntregaNome").value=empresa.nome;
-   document.getElementById("empresaEntregaComissao").value=empresa.comissao;
-   window.empresaEntregaEditandoId=empresa.id;
-   document.querySelector("#ganhos h2").scrollIntoView({behavior:"smooth"});
-  });
-
-  linha.append(nome,valor,editar);
-
-  if(!empresa.fixa){
-   const excluir=document.createElement("button");
-   excluir.type="button";
-   excluir.className="secondary";
-   excluir.textContent="Excluir";
-   excluir.addEventListener("click",()=>{
-    if(!confirm("Deseja excluir "+empresa.nome+" da lista? O histórico de entregas será preservado.")) return;
-    const atualizadas=listarEmpresasEntrega().filter(e=>e.id!==empresa.id);
-    localStorage.setItem(chaveEmpresasEntrega(),JSON.stringify(atualizadas));
-    if(window.empresaEntregaEditandoId===empresa.id){
-     window.empresaEntregaEditandoId=null;
-     document.getElementById("empresaEntregaNome").value="";
-     document.getElementById("empresaEntregaComissao").value="";
-    }
-    renderizarEmpresasEntrega();
-   });
-   linha.appendChild(excluir);
-  }
-
-  area.appendChild(linha);
- });
-}
-
-function salvarEmpresaEntrega(){
- try{
-  const nome=document.getElementById("empresaEntregaNome").value.trim();
-  const campo=document.getElementById("empresaEntregaComissao");
-  const valor=Number(campo.value);
-
-  if(!nome){
-   alert("Informe o nome da empresa ou modalidade.");
-   return;
-  }
-
-  if(campo.value==="" || !Number.isFinite(valor) || valor<0){
-   alert("Informe uma comissão válida.");
-   return;
-  }
-
-  const empresas=listarEmpresasEntrega();
-  const editando=window.empresaEntregaEditandoId||null;
-
-  const duplicada=empresas.some(e=>
-   e.nome.trim().toLowerCase()===nome.toLowerCase() && e.id!==editando
-  );
-
-  if(duplicada){
-   alert("Já existe uma empresa com esse nome.");
-   return;
-  }
-
-  if(editando){
-   const empresa=empresas.find(e=>e.id===editando);
-   if(!empresa){
-    alert("Empresa não encontrada.");
-    return;
-   }
-   empresa.nome=nome;
-   empresa.comissao=valor;
-  }else{
-   empresas.push({
-    id:"empresa-"+Date.now()+"-"+Math.floor(Math.random()*100000),
-    nome:nome,
-    comissao:valor,
-    fixa:false
-   });
-  }
-
-  localStorage.setItem(chaveEmpresasEntrega(),JSON.stringify(empresas));
-  window.empresaEntregaEditandoId=null;
-  document.getElementById("empresaEntregaNome").value="";
-  campo.value="";
-  renderizarEmpresasEntrega();
-  alert("Empresa e comissão salvas com sucesso!");
-
- }catch(erro){
-  console.error(erro);
-  alert("Não foi possível salvar a empresa: "+erro.message);
+  historico.textContent=entregues.slice().sort((a,b)=>new Date(b.dataComissao)-new Date(a.dataComissao)).map(d=>(d.nome||"Cliente")+" - "+new Date(d.dataComissao).toLocaleString("pt-BR")+" - "+moeda(Number(d.valorComissao||0))).join("\n") || "Nenhuma comissão registrada.";
  }
 }
 
@@ -2952,84 +1386,17 @@ async function atualizarMapaEntregas(){
 
 }
 
-async function atualizarContadorTeste(){
- const caixa=document.getElementById("contadorTeste");
- const diasTexto=document.getElementById("diasRestantesTeste");
- const mensagem=document.getElementById("mensagemContadorTeste");
-
- if(!caixa || !window.rotaSupabase) return;
-
- caixa.style.display="block";
- diasTexto.textContent="Consultando...";
- mensagem.textContent="Verificando seu período gratuito.";
-
- try{
-  const {data:sessao,error:erroSessao}=await window.rotaSupabase.auth.getSession();
-  if(erroSessao) throw erroSessao;
-
-  const user=sessao?.session?.user;
-  if(!user){
-   caixa.style.display="none";
-   return;
-  }
-
-  const {data:assinatura,error}=await window.rotaSupabase
-   .from("subscriptions")
-   .select("status,trial_ends_at")
-   .eq("user_id",user.id)
-   .single();
-
-  if(error) throw error;
-
-  if(assinatura.status==="trialing" && assinatura.trial_ends_at){
-   const fim=new Date(assinatura.trial_ends_at).getTime();
-   const restante=fim-Date.now();
-   const dias=Math.max(0,Math.ceil(restante/86400000));
-
-   if(restante>0){
-    diasTexto.textContent=dias===1 ? "1 dia restante" : dias+" dias restantes";
-    mensagem.textContent="Seu teste grátis de 7 dias termina em "+
-     new Date(fim).toLocaleDateString("pt-BR")+".";
-   }else{
-    diasTexto.textContent="Período encerrado";
-    mensagem.textContent="Seu período grátis terminou. Consulte as opções de assinatura.";
-   }
-  }else if(assinatura.status==="active"){
-   diasTexto.textContent="Plano ativo";
-   mensagem.textContent="Sua assinatura está ativa.";
-  }else{
-   caixa.style.display="none";
-  }
- }catch(erro){
-  console.error("Erro ao consultar período grátis:",erro);
-  diasTexto.textContent="Não foi possível consultar";
-  mensagem.textContent="Verifique sua conexão e tente novamente.";
- }
-}
-
 function mostrarTela(tela){
- iniciarPainelDeslizanteHome();
- if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
-  tela="assinatura";
- }
-
  document.querySelectorAll("main section").forEach(s=>
   s.classList.add("hidden")
  );
 
- const destino=document.getElementById(tela);
+ const destino = document.getElementById(tela);
 
  if(destino){
   destino.classList.remove("hidden");
-  if(tela==="espacoEntregador") carregarPerfilEntregador();
-  if(tela==="cadastro") carregarEmpresasNoCadastro();
-
-  if(tela==="assinatura"){
-   atualizarContadorTeste();
-  }
 
   if(tela==="home"){
-   restaurarFotoPerfilCabecalho();
    atualizar();
    atualizarMapaEntregas();
    atualizarGanhos();
@@ -3040,173 +1407,44 @@ function mostrarTela(tela){
  }
 }
 
-let telaAtual="home";
-let pilhaTelas=[];
-let ignorarPopstateAndroid=false;
+let telaAtual = "home";
+let pilhaTelas = [];
 
-history.replaceState({rotaFacilBase:true},"");
-history.pushState({rotaFacilGuard:true},"");
-
-function adicionarHistoricoAndroid(tipo,chave){
- history.pushState({
-  rotaFacilApp:true,
-  tipo:tipo,
-  chave:chave||null
- },"");
-}
-
-function sincronizarVoltaManual(){
- if(history.state && history.state.rotaFacilApp){
-  ignorarPopstateAndroid=true;
-  history.back();
- }
-}
-
-function voltarGlobal(){
- const ficha=document.getElementById("fichaEntrega");
- if(ficha && ficha.style.display==="block"){
-  ficha.style.display="none";
-  return;
- }
-
- const detalhes=document.getElementById("detalhesCliente");
- if(detalhes && detalhes.style.display==="block"){
-  detalhes.style.display="none";
-  return;
- }
-
- if(telaAtual==="bairros"){
-  const clientesAbertos=document.querySelectorAll(
-   "#listaBairros details.cliente-entrega[open]"
-  );
-  if(clientesAbertos.length){
-   clientesAbertos[clientesAbertos.length-1].open=false;
-   return;
-  }
-
-  const bairrosAbertos=document.querySelectorAll(
-   "#listaBairros details.cartao-bairro[open]"
-  );
-  if(bairrosAbertos.length){
-   bairrosAbertos[bairrosAbertos.length-1].open=false;
-   return;
-  }
- }
-
- if(pilhaTelas.length>0){
-  telaAtual=pilhaTelas.pop();
- }else{
-  telaAtual="home";
- }
-
- mostrarTela(telaAtual);
-}
-
-function voltarTela(){
- voltarGlobal();
- sincronizarVoltaManual();
-}
+history.replaceState({rotaFacil:true}, "");
+history.pushState({rotaFacil:true}, "");
 
 function abrir(tela){
- if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
-  mostrarTela("assinatura");
-  telaAtual="assinatura";
-  return;
- }
-
- if(tela===telaAtual){
+ if(tela === telaAtual){
   mostrarTela(tela);
   return;
  }
 
  pilhaTelas.push(telaAtual);
- telaAtual=tela;
- adicionarHistoricoAndroid("tela",tela);
+ telaAtual = tela;
+
+ history.pushState({rotaFacil:true}, "");
  mostrarTela(tela);
 }
 
-document.addEventListener("click",function(event){
- const resumo=event.target.closest(
-  "#listaBairros details[data-nav-key] > summary"
- );
- if(!resumo)return;
+window.addEventListener("popstate", function(){
 
- const item=resumo.parentElement;
+ const detalhes = document.getElementById("detalhesCliente");
 
- if(item.open){
-  sincronizarVoltaManual();
+ if(detalhes && detalhes.style.display === "block"){
+  detalhes.style.display = "none";
+  history.pushState({rotaFacil:true}, "");
+  return;
+ }
+
+ if(pilhaTelas.length > 0){
+  telaAtual = pilhaTelas.pop();
  }else{
-  adicionarHistoricoAndroid("detalhe",item.dataset.navKey);
- }
-},true);
-
-// Proteção da navegação durante abertura da câmera ou galeria.
-window.rotaArquivoAtivo=false;
-window.rotaPopstateIgnorado=false;
-window.rotaIgnorarProximoPopstate=false;
-
-document.addEventListener("click",function(event){
- const campo=event.target.closest('input[type="file"]');
- if(campo){
-  window.rotaArquivoAtivo=true;
-  window.rotaPopstateIgnorado=false;
- }
-},true);
-
-window.addEventListener("pagehide",function(){
- guardarEstadoAntesDaCamera();
-});
-
-window.addEventListener("beforeunload",function(){
- guardarEstadoAntesDaCamera();
-});
-
-document.addEventListener("visibilitychange",function(){
- if(document.visibilityState==="hidden"){
-  if(window.rotaArquivoAtivo){
-   window.rotaArquivoEmSegundoPlano=true;
-  }
-  guardarEstadoAntesDaCamera();
+  telaAtual = "home";
  }
 
- if(document.visibilityState==="visible" && window.rotaArquivoAtivo){
-  window.rotaArquivoAtivo=false;
+ mostrarTela(telaAtual);
 
-  if(!window.rotaPopstateIgnorado){
-   window.rotaIgnorarProximoPopstate=true;
-   setTimeout(function(){
-    window.rotaIgnorarProximoPopstate=false;
-   },2000);
-  }
-
-  window.rotaPopstateIgnorado=false;
-  window.rotaArquivoEmSegundoPlano=false;
- }
-});
-
-window.addEventListener("popstate",function(event){
- if(window.rotaArquivoEmSegundoPlano){
-  window.rotaPopstateIgnorado=true;
-  history.pushState({rotaFacilGuard:true},"");
-  return;
- }
-
- if(window.rotaIgnorarProximoPopstate){
-  window.rotaIgnorarProximoPopstate=false;
-  history.pushState({rotaFacilGuard:true},"");
-  return;
- }
-
- if(ignorarPopstateAndroid){
-  ignorarPopstateAndroid=false;
-  return;
- }
-
- voltarGlobal();
-
- if(event.state && event.state.rotaFacilBase){
-  history.pushState({rotaFacilGuard:true},"");
- }
+ history.pushState({rotaFacil:true}, "");
 });
 
 function fotoPreview(input,preview){
@@ -3223,7 +1461,6 @@ function fotoPreview(input,preview){
 
    if(input==="fachada"){
     window.fotoCasaAtual=reader.result;
-    window.fotoCasaNova=true;
    }
   };
 
@@ -3265,78 +1502,7 @@ async function prepararImagemEtiqueta(arquivo){
  return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 }
 
-
-async function carregarCidadesPorEstado(){
- const estado=document.getElementById("estado").value;
- const lista=document.getElementById("listaCidadesCadastro");
- lista.innerHTML="";
-
- if(!estado){
-  await atualizarSugestoesBairros();
-  return;
- }
-
- try{
-  const resposta=await fetch(
-   "https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+estado+"/municipios?orderBy=nome"
-  );
-  if(!resposta.ok) throw new Error("Falha ao consultar municípios.");
-
-  const cidades=await resposta.json();
-  const fragmento=document.createDocumentFragment();
-
-  cidades.forEach(c=>{
-   const opcao=document.createElement("option");
-   opcao.value=c.nome;
-   fragmento.appendChild(opcao);
-  });
-
-  lista.appendChild(fragmento);
- }catch(erro){
-  console.warn("Não foi possível carregar as cidades do IBGE:",erro);
- }
-
- await atualizarSugestoesBairros();
-}
-
-async function atualizarSugestoesBairros(){
- const cidade=document.getElementById("cidade").value.trim();
- const estado=document.getElementById("estado").value;
- const lista=document.getElementById("listaBairrosCadastro");
-
- lista.innerHTML="";
- if(!cidade || !estado) return;
-
- const normalizarTexto=valor=>String(valor||"")
-  .normalize("NFD")
-  .replace(/[\u0300-\u036f]/g,"")
-  .toLowerCase()
-  .trim();
-
- try{
-  const dados=await todas();
-  const bairros=[...new Set(
-   dados
-    .filter(d=>
-     normalizarTexto(d.cidade)===normalizarTexto(cidade) &&
-     String(d.estado||"").toUpperCase()===estado
-    )
-    .map(d=>String(d.bairro||"").trim())
-    .filter(Boolean)
-  )].sort((a,b)=>a.localeCompare(b,"pt-BR"));
-
-  bairros.forEach(b=>{
-   const opcao=document.createElement("option");
-   opcao.value=b;
-   lista.appendChild(opcao);
-  });
- }catch(erro){
-  console.warn("Não foi possível carregar os bairros:",erro);
- }
-}
-
 async function salvar(){
- const estavaEditando = clienteEditando !== null;
 
  const nome = document.getElementById("nome").value.trim();
  const rua = document.getElementById("rua").value.trim();
@@ -3353,12 +1519,6 @@ async function salvar(){
 
  try{
 
-   const plataformaSelecionada=document.getElementById("plataforma").value;
-   const empresasCadastradas=listarEmpresasEntrega();
-   const empresaSelecionada=empresasCadastradas.find(e=>
-    e.id===plataformaSelecionada || e.nome===plataformaSelecionada
-   );
-
    const dados = {
  nome: nome,
  telefone: document.getElementById("telefone").value,
@@ -3367,12 +1527,10 @@ async function salvar(){
  numero: numero,
  bairro: bairro,
  complemento: document.getElementById("complemento").value,
- cidade: document.getElementById("cidade").value.trim(),
- estado: document.getElementById("estado").value,
+ cidade: document.getElementById("cidade").value,
  produto: document.getElementById("produto").value,
      codigoRastreio: document.getElementById("codigoRastreio").value.trim(),
- plataforma: empresaSelecionada ? empresaSelecionada.nome : plataformaSelecionada,
- empresaEntregaId: empresaSelecionada ? empresaSelecionada.id : "",
+ plataforma: document.getElementById("plataforma").value,
  referencia: document.getElementById("referencia").value,
  latitude: latitudeEntrega,
  longitude: longitudeEntrega,
@@ -3402,9 +1560,7 @@ if(clienteEditando){
   data:antigo.data
  };
 
- if(window.fotoCasaNova) delete atualizado.fotoCasaPath;
  await atualizarRegistro(atualizado);
- window.fotoCasaNova=false;
  clienteEditando=null;
 
 }else{
@@ -3414,7 +1570,7 @@ if(clienteEditando){
 
 }
 window.fotoCasaAtual = "";
-window.fotoCasaNova = false;
+const estavaEditando = clienteEditando !== null;
 if(estavaEditando){
  alert("Cliente atualizado com sucesso!");
 }else{
@@ -3425,9 +1581,6 @@ if(estavaEditando){
      .querySelectorAll("input,textarea")
      .forEach(el => el.value = "");
 
-   document.getElementById("estado").value="";
-   document.getElementById("listaCidadesCadastro").innerHTML="";
-   document.getElementById("listaBairrosCadastro").innerHTML="";
    document.getElementById("prevEtiqueta").classList.add("hidden");
    document.getElementById("prevFachada").classList.add("hidden");
 
@@ -3440,7 +1593,7 @@ document.getElementById("fachada").value = "";
    document.getElementById("statusGPS").textContent =
      "Localização ainda não registrada.";
 
-   voltarTela();
+   abrir("home");
 
  }catch(erro){
 
@@ -3554,19 +1707,10 @@ for(const encomenda of backup.encomendas){
 
 async function atualizar(){
  if(!banco)return;
- const listaBairros=document.getElementById("listaBairros");
- const chavesAbertas=listaBairros
-  ? [...listaBairros.querySelectorAll("details[data-nav-key][open]")]
-     .map(el=>el.dataset.navKey)
-  : [];
  const dados=await todas();
  document.getElementById("total").textContent=dados.length;
- const clientesUnicos=new Map();
- dados.slice().reverse().forEach(d=>{
-  const chave=chaveUnicaCliente(d);
-  if(!clientesUnicos.has(chave)) clientesUnicos.set(chave,d);
- });
- document.getElementById("clientes").textContent=clientesUnicos.size;
+ const nomes=[...new Set(dados.map(d=>d.nome.toLowerCase()))];
+ document.getElementById("clientes").textContent=nomes.length;
 
 document.getElementById("pendentes").textContent=
  dados.filter(d=>!d.status || d.status==="pendente").length;
@@ -3583,41 +1727,47 @@ document.getElementById("naoEntregues").textContent=
 
 
  document.getElementById("clientesLista").innerHTML=
- [...clientesUnicos.values()].map(d=>`
+ dados.map(d=>`
  <div class="record">
  <strong>${seguro(d.nome)}</strong>
- <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
  <p>${seguro(d.rua)}, ${seguro(d.numero)} - ${seguro(d.bairro)}</p>
- <button onclick="novaEncomendaCliente(${d.id})">📦 Nova encomenda</button>
- <button onclick="verEndereco(${d.id})">👁️ Ver dados do cliente</button>
+
+ <button onclick="navegar(${d.id})">📍 Abrir no mapa</button>
+
+ <button onclick="verEndereco(${d.id})">👁️ Ver endereço</button>
+
+ <button onclick="editarCliente(${d.id})">✏️ Editar cliente</button>
+
+ <button onclick="excluirCliente(${d.id})">🗑️ Excluir cliente</button>
+
  </div>`).join("")||"Nenhum cliente cadastrado.";
+  const bairrosFixos=["Vila Bela","Vila Nova","Itebe","Sete"];
+ const grupos={};
 
-  const grupos=new Map();
+bairrosFixos.forEach(b=>grupos[b]=[]);
 
+grupos["Outros bairros"]=[];
  dados.forEach(d=>{
-  const bairro=String(d.bairro||"").trim()||"Bairro não informado";
-  const cidade=String(d.cidade||"").trim()||"Cidade não informada";
-  const estado=String(d.estado||"").trim().toUpperCase()||"UF não informada";
+  const bairroOriginal=String(d.bairro||"").trim();
+  const bairroEncontrado=bairrosFixos.find(
+   b=>b.toLowerCase()===bairroOriginal.toLowerCase()
+  );
 
-  const chaveGrupo=JSON.stringify([
-   estado,
-   cidade.toLocaleLowerCase("pt-BR"),
-   bairro.toLocaleLowerCase("pt-BR")
-  ]);
+const bairro=bairroEncontrado||"Outros bairros";
+  if(!grupos[bairro]) grupos[bairro]=[];
 
-  let grupo=grupos.get(chaveGrupo);
+  const nome=String(d.nome||"").trim().toLowerCase();
+  const rua=String(d.rua||"").trim().toLowerCase();
+  const numero=String(d.numero||"").trim().toLowerCase();
+  const cep=String(d.cep||"").replace(/\D/g,"");
 
-  if(!grupo){
-   grupo={bairro,cidade,estado,clientes:[]};
-   grupos.set(chaveGrupo,grupo);
-  }
+  const chave=[nome,rua,numero,cep].join("|");
 
-  const chave=chaveUnicaCliente(d);
-  let cliente=grupo.clientes.find(c=>c.chave===chave);
+  let cliente=grupos[bairro].find(c=>c.chave===chave);
 
   if(!cliente){
    cliente={chave,nome:d.nome,encomendas:[]};
-   grupo.clientes.push(cliente);
+   grupos[bairro].push(cliente);
   }
 
   cliente.encomendas.push(d);
@@ -3625,25 +1775,24 @@ document.getElementById("naoEntregues").textContent=
 
 
 document.getElementById("listaBairros").innerHTML=
-  Array.from(grupos.values()).map(grupo=>`
+  Object.entries(grupos).map(([bairro,clientes])=>`
 
-<details class="cartao-bairro" data-nav-key="bairro:${encodeURIComponent(grupo.estado+"|"+grupo.cidade+"|"+grupo.bairro)}">
+<details class="cartao-bairro">
  <summary class="cabecalho-bairro">
   <span class="icone-bairro">🏘️</span>
   <div>
-   <h3>${seguro(grupo.bairro)}</h3>
-   <p>${seguro(grupo.cidade)} - ${seguro(grupo.estado)}</p>
+   <h3>${seguro(bairro)}</h3>
    <p>${
-    grupo.clientes.reduce((s,c)=>s+c.encomendas.length,0)
-   } entregas • ${grupo.clientes.length} clientes</p>
+    clientes.reduce((s,c)=>s+c.encomendas.length,0)
+   } entregas • ${clientes.length} clientes</p>
   </div>
   <strong class="quantidade-bairro">⌄</strong>
  </summary>
 
-   ${grupo.clientes.map(c=>{
+   ${clientes.map(c=>{
     const d=c.encomendas[0];
     return `
-        <details class="cliente-entrega" data-nav-key="cliente:${encodeURIComponent(c.chave)}">
+        <details class="cliente-entrega">
      <summary class="resumo-cliente">
       <strong>👤 ${seguro(c.nome)}</strong>
       <span class="contador-cliente">
@@ -3701,17 +1850,6 @@ document.getElementById("listaBairros").innerHTML=
    }).join("")}
   </details>
  `).join("") || "Nenhuma encomenda registrada.";
-
- chavesAbertas.forEach(chave=>{
-  const item=listaBairros?.querySelector(
-   'details[data-nav-key="'+chave+'"]'
-  );
-  if(item){
-   item.dataset.ignorarHistorico="1";
-   item.open=true;
-  }
- });
-
 atualizarRelatorio(dados);
 }
 
@@ -3841,12 +1979,6 @@ async function registrarLocal(id){
 }
 
 
-function fecharDetalhesCliente(){
- const tela=document.getElementById("detalhesCliente");
- if(tela) tela.style.display="none";
- sincronizarVoltaManual();
-}
-
 async function verEndereco(id){
  const dados=await todas();
  const d=dados.find(item=>item.id===id);
@@ -3899,12 +2031,11 @@ ${d.latitude && d.longitude ? `
   <button onclick="novaEncomendaCliente(${d.id})">
 📦 NOVA ENCOMENDA PARA ESTE CLIENTE
 </button>
-  <button onclick="fecharDetalhesCliente()">Voltar</button>
+  <button onclick="history.back()">Voltar</button>
  </div>`;
 
-
+ history.pushState({detalhesCliente:true}, "");
  tela.style.display="block";
- adicionarHistoricoAndroid("overlay-cliente");
 }
 
 async function novaEncomendaCliente(id){
@@ -3947,7 +2078,6 @@ async function novaEncomendaCliente(id){
  longitudeEntrega = d.longitude || null;
 
  document.getElementById("detalhesCliente").style.display = "none";
- history.replaceState({rotaFacilGuard:true},"");
 
  abrir("cadastro");
 
@@ -3975,35 +2105,12 @@ async function editarCliente(id){
  document.getElementById("cep").value=d.cep||"";
  document.getElementById("rua").value=d.rua||"";
  document.getElementById("numero").value=d.numero||"";
- document.getElementById("estado").value=d.estado||"";
  document.getElementById("bairro").value=d.bairro||"";
  document.getElementById("complemento").value=d.complemento||"";
  document.getElementById("cidade").value=d.cidade||"";
- carregarCidadesPorEstado();
- atualizarSugestoesBairros();
  document.getElementById("produto").value=d.produto||"";
  document.getElementById("codigoRastreio").value=d.codigoRastreio||"";
- carregarEmpresasNoCadastro();
-
- const selectEmpresa=document.getElementById("plataforma");
- const empresasEdicao=listarEmpresasEntrega();
- const empresaEdicao=empresasEdicao.find(e=>
-  e.id===d.empresaEntregaId
- ) || empresasEdicao.find(e=>
-  e.nome.trim().toLowerCase()===(d.plataforma||"").trim().toLowerCase()
- );
-
- if(empresaEdicao){
-  selectEmpresa.value=empresaEdicao.id;
- }else if(d.plataforma){
-  const opcaoAntiga=document.createElement("option");
-  opcaoAntiga.value=d.plataforma;
-  opcaoAntiga.textContent=d.plataforma;
-  selectEmpresa.appendChild(opcaoAntiga);
-  selectEmpresa.value=d.plataforma;
- }else{
-  selectEmpresa.value="minhas-entregas";
- }
+  document.getElementById("plataforma").value=d.plataforma||"";
  document.getElementById("referencia").value=d.referencia||"";
 
  latitudeEntrega=d.latitude||null;
@@ -4202,6 +2309,7 @@ async function irParaProximaEntrega(){
     encodeURIComponent(destino)+
     "&travelmode=driving";
 
+   alert("Chegou na próxima entrega: " + (proxima.nome || "Sem nome"));
    mostrarFichaEntrega(proxima,url);
 
   },()=>{
@@ -4224,6 +2332,7 @@ function mostrarFichaEntrega(d,url){
  if(!ficha){
   ficha=document.createElement("div");
   ficha.id="fichaEntrega";
+  ficha.style.cssText="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.85);overflow:auto;padding:15px;";
   document.body.appendChild(ficha);
  }
 
@@ -4233,150 +2342,42 @@ function mostrarFichaEntrega(d,url){
   d.complemento,
   d.bairro,
   d.cidade,
-  d.estado
+  d.cep
  ].filter(Boolean).join(", ");
 
- ficha.style.cssText=[
-  "display:block",
-  "position:fixed",
-  "inset:0",
-  "z-index:99999",
-  "background:rgba(4,15,32,.94)",
-  "overflow-y:auto",
-  "padding:18px",
-  "box-sizing:border-box"
- ].join(";");
-
  ficha.innerHTML=`
-  <div style="
-   background:#fff;
-   color:#172b45;
-   max-width:460px;
-   margin:18px auto;
-   border-radius:22px;
-   overflow:hidden;
-   box-shadow:0 18px 55px rgba(0,0,0,.4);
-  ">
+  <div style="background:white;color:#222;max-width:450px;margin:25px auto;padding:18px;border-radius:15px;">
+   <h2>📦 DADOS DA ENTREGA</h2>
 
-   <div style="
-    background:linear-gradient(135deg,#092747,#12617c);
-    color:white;
-    padding:25px 22px;
-   ">
-    <small style="letter-spacing:2px;font-weight:800;color:#facc15">
-     ROTA FÁCIL PRO
-    </small>
-    <h2 style="margin:12px 0 5px;font-size:24px">
-     CENTRAL DE NAVEGAÇÃO
-    </h2>
-    <p style="margin:0;color:#dceaf5;font-size:14px">
-     Próxima parada da sua rota inteligente
-    </p>
-   </div>
+   <h3>${seguro(d.nome)}</h3>
 
-   <div style="padding:22px">
+   <p>📍 ${seguro(endereco)}</p>
+   ${d.referencia ? `<p>🧭 Referência: ${seguro(d.referencia)}</p>` : ""}
 
-    <div style="
-     display:inline-block;
-     background:#fff4cc;
-     color:#805900;
-     padding:7px 12px;
-     border-radius:20px;
-     font-size:12px;
-     font-weight:800;
-    ">
-     📍 PRÓXIMA ENTREGA
-    </div>
+   ${d.fotoCasa
+    ? `<img src="${d.fotoCasa}" style="width:100%;border-radius:12px;margin:10px 0;">`
+    : `<p>📷 Nenhuma foto da fachada cadastrada.</p>`
+   }
 
-    <h2 style="
-     font-size:23px;
-     margin:16px 0 18px;
-     color:#102c4b;
-     overflow-wrap:anywhere;
-    ">${seguro(d.nome||"Cliente não identificado")}</h2>
+   <button onclick="abrirGpsFicha()" style="width:100%;padding:15px;background:#16803c;color:white;border:0;border-radius:10px;font-weight:bold;">
+    🗺️ ABRIR GPS
+   </button>
 
-    <div style="
-     background:#f1f5f9;
-     border-radius:14px;
-     padding:16px;
-     margin-bottom:14px;
-    ">
-     <strong style="color:#12617c">📍 ENDEREÇO DE ENTREGA</strong>
-     <p style="line-height:1.6;margin:10px 0 0">
-      ${seguro(endereco||"Endereço não informado")}
-     </p>
-    </div>
-
-    ${d.referencia ? `
-     <div style="
-      background:#f8fafc;
-      border-left:4px solid #eab308;
-      padding:13px;
-      border-radius:9px;
-      margin-bottom:14px;
-     ">
-      <strong>🧭 PONTO DE REFERÊNCIA</strong>
-      <p style="margin:7px 0 0">${seguro(d.referencia)}</p>
-     </div>
-    ` : ""}
-
-    ${d.fotoCasa
-     ? `
-      <div style="margin:16px 0">
-       <strong>🏠 FOTO DA FACHADA</strong>
-       <img src="${d.fotoCasa}" alt="Foto da fachada para identificação do endereço"
-        style="display:block;width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:10px">
-      </div>
-     `
-     : `
-      <p style="color:#64748b;font-size:13px">
-       📷 Nenhuma foto da fachada cadastrada.
-      </p>
-     `
-    }
-
-    <button onclick="abrirGpsFicha()" style="
-     width:100%;
-     padding:18px;
-     margin-top:15px;
-     background:#facc15;
-     color:#172b45;
-     border:0;
-     border-radius:13px;
-     font-size:16px;
-     font-weight:900;
-     cursor:pointer;
-    ">
-     🗺️ INICIAR NAVEGAÇÃO
-    </button>
-
-    <button onclick="fecharFichaEntrega()" style="
-     width:100%;
-     padding:14px;
-     margin-top:10px;
-     background:#e9eef5;
-     color:#334155;
-     border:0;
-     border-radius:12px;
-     font-weight:800;
-     cursor:pointer;
-    ">
-     FECHAR
-    </button>
-
-   </div>
+   <button onclick="fecharFichaEntrega()" style="width:100%;padding:15px;margin-top:10px;border:0;border-radius:10px;">
+    FECHAR
+   </button>
   </div>
  `;
 
- adicionarHistoricoAndroid("overlay-ficha");
+ ficha.style.display="block";
 }
+
 function abrirGpsFicha(){
  window.location.href=window.urlEntregaAtual;
 }
 
 function fecharFichaEntrega(){
  document.getElementById("fichaEntrega").style.display="none";
- sincronizarVoltaManual();
 }
 
 
@@ -4734,7 +2735,6 @@ async function iniciarAutenticacao(){
    window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
   }else if(evento==="SIGNED_OUT"){
-   window.rotaAssinaturaBloqueada=false;
    window.rotaUsuarioAtualId=null;
    window.rotaUsuarioEhAdmin=false;
    aplicarPersonalizacao();
@@ -4784,161 +2784,43 @@ async function verificarAcessoConta(user){
   .single();
 
  if(window.rotaEmRecuperacao) return false;
- if(erroPerfil || !perfil) throw new Error("Não foi possível consultar seu perfil.");
+
+ if(erroPerfil || !perfil){
+  throw new Error("Não foi possível consultar seu perfil.");
+ }
 
  if(perfil.role==="admin"){
-  await liberarPainelAuth(user.id,true);
+  if(window.rotaEmRecuperacao) return false;
+  await liberarPainelAuth(user.id,perfil.role==="admin");
   return true;
  }
 
  const {data:assinatura,error:erroAssinatura}=await window.rotaSupabase
   .from("subscriptions")
-  .select("status,trial_ends_at,current_period_end")
+  .select("status,trial_ends_at")
   .eq("user_id",user.id)
   .single();
 
  if(window.rotaEmRecuperacao) return false;
- if(erroAssinatura || !assinatura) {
+
+ if(erroAssinatura || !assinatura){
   throw new Error("Não foi possível consultar sua assinatura.");
  }
 
- const agora=Date.now();
- const fimTeste=assinatura.trial_ends_at
-  ? new Date(assinatura.trial_ends_at).getTime() : 0;
- const fimPago=assinatura.current_period_end
-  ? new Date(assinatura.current_period_end).getTime() : 0;
+ const testeValido =
+  assinatura.status==="trialing" &&
+  assinatura.trial_ends_at &&
+  new Date(assinatura.trial_ends_at).getTime()>Date.now();
 
- const testeValido=assinatura.status==="trialing" && fimTeste>agora;
- const pagamentoValido=assinatura.status==="active" && fimPago>agora;
- const cancelamentoComAcesso=["cancelled","paused"].includes(assinatura.status) &&
-  fimPago>agora;
-
- if(testeValido || pagamentoValido || cancelamentoComAcesso){
-  window.rotaAssinaturaBloqueada=false;
+ if(assinatura.status==="active" || testeValido){
+  if(window.rotaEmRecuperacao) return false;
   await liberarPainelAuth(user.id,false);
   return true;
  }
 
- window.rotaAssinaturaBloqueada=true;
- await prepararDadosConta(user.id,false);
- aplicarPersonalizacao();
- document.getElementById("telaLogin").style.display="none";
- document.getElementById("cabecalhoApp").style.display="";
- document.querySelector("main").style.display="";
- mostrarTela("assinatura");
-
- if(mensagem) mensagem.textContent="Seu período de acesso terminou. Escolha uma assinatura para continuar.";
+ await window.rotaSupabase.auth.signOut();
+ mensagem.textContent="Seu período de teste terminou. Assine para continuar.";
  return false;
-}
-
-async function contratarAssinatura(){
- throw new Error("Fluxo antigo desativado. Utilize o formulário de cartão.");
- const botao=document.getElementById("botaoContratarAssinatura");
- const status=document.getElementById("statusAssinatura");
-
- if(!window.rotaSupabase){
-  if(status) status.textContent="Conexão indisponível. Tente novamente.";
-  return;
- }
-
- if(botao){
-  botao.disabled=true;
-  botao.textContent="Aguarde...";
- }
- if(status) status.textContent="Preparando sua assinatura segura...";
-
- try{
-  const {data:sessionData,error:sessionError}=await window.rotaSupabase.auth.getSession();
-  if(sessionError) throw sessionError;
-  if(!sessionData.session) throw new Error("Entre na sua conta para contratar.");
-
-  const {data,error}=await window.rotaSupabase.functions.invoke(
-   "mercado-pago-assinaturas",
-   {body:{}}
-  );
-
-  if(error) throw error;
-
-  const checkout=data?.checkout_url || data?.init_point;
-  if(!checkout) throw new Error(data?.error || "O Mercado Pago não retornou o link de pagamento.");
-
-  if(status) status.textContent="Abrindo o Mercado Pago...";
-  window.location.assign(checkout);
-
- }catch(erro){
-  console.error("Erro ao iniciar assinatura:",erro);
-  if(status) status.textContent=erro.message || "Não foi possível iniciar a assinatura. Tente novamente.";
-  if(botao){
-   botao.disabled=false;
-   botao.textContent="💳 CONTRATAR ASSINATURA";
-  }
- }
-}
-
-
-function guardarEstadoAntesDaCamera(){
- if(!telaAtual || telaAtual==="telaLogin" ||
-    !document.getElementById(telaAtual)) return;
-
- try{
-  const campos=[];
-  document.querySelectorAll("main input, main select, main textarea").forEach(el=>{
-   if(!el.id || el.type==="file" || el.type==="password" ||
-      ["button","submit","hidden"].includes(el.type) ||
-      el.closest("#telaLogin")) return;
-
-   campos.push({
-    id:el.id,
-    value:el.value,
-    checked:el.type==="checkbox" || el.type==="radio" ? el.checked : undefined
-   });
-  });
-
-  const estado={
-   tela:telaAtual,
-   pilha:pilhaTelas,
-   campos:campos
-  };
-
-  sessionStorage.setItem("rotaEstadoCamera",JSON.stringify(estado));
- }catch(erro){
-  console.error("Não foi possível guardar os dados da tela:",erro);
- }
-}
-
-function restaurarEstadoDepoisDaAutenticacao(){
- if(window.rotaEstadoRestaurado) return true;
-
- try{
-  const salvo=sessionStorage.getItem("rotaEstadoCamera");
-  if(!salvo) return false;
-
-  const estado=JSON.parse(salvo);
-  if(!estado || !estado.tela ||
-     !document.getElementById(estado.tela) ||
-     estado.tela==="telaLogin") return false;
-
-  (estado.campos||[]).forEach(item=>{
-   const el=document.getElementById(item.id);
-   if(!el || el.type==="file" || el.type==="password") return;
-
-   el.value=item.value ?? "";
-   if(el.type==="checkbox" || el.type==="radio"){
-    el.checked=!!item.checked;
-   }
-  });
-
-  telaAtual=estado.tela;
-  pilhaTelas=Array.isArray(estado.pilha)?estado.pilha:[];
-  mostrarTela(telaAtual);
-
-  window.rotaEstadoRestaurado=true;
-  sessionStorage.removeItem("rotaEstadoCamera");
-  return true;
- }catch(erro){
-  console.error("Erro ao restaurar a tela:",erro);
-  return false;
- }
 }
 
 async function liberarPainelAuth(userId,isAdmin){
@@ -4947,12 +2829,11 @@ async function liberarPainelAuth(userId,isAdmin){
   return;
  }
  await prepararDadosConta(userId,isAdmin);
- await restaurarFotoPerfilCabecalho();
  aplicarPersonalizacao();
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
- if(!restaurarEstadoDepoisDaAutenticacao()) mostrarTela("home");
+ mostrarTela("home");
 
  if(typeof window.rotaSincronizar==="function"){
   window.rotaSincronizar();
@@ -5150,366 +3031,19 @@ async function salvarNovaSenha(){
  }
 }
 
-
-// ===== ESPACO DO ENTREGADOR =====
-
-function chavePerfilEntregador(userId){
- return "rotaPerfilProfissional_"+userId;
-}
-
-async function usuarioPerfilEntregador(){
- const {data,error}=await window.rotaSupabase.auth.getUser();
- if(error) throw error;
- const user=data && data.user;
- if(!user || user.id!==window.rotaUsuarioAtualId){
-  throw new Error("Não foi possível identificar a conta ativa.");
- }
- return user;
-}
-
-function atualizarFotoPerfilVisual(foto){
- const avatar=document.getElementById("perfilAvatar");
- const botao=document.querySelector(".perfil-cabecalho");
-
- [avatar,botao].forEach(elemento=>{
-  if(!elemento) return;
-  elemento.replaceChildren();
-  if(foto){
-   const img=document.createElement("img");
-   img.src=foto;
-   img.alt="Foto do perfil";
-   elemento.appendChild(img);
-  }else{
-   elemento.textContent="👤";
-  }
- });
-}
-
-
-async function restaurarFotoPerfilCabecalho(){
- try{
-  const user=await usuarioPerfilEntregador();
-  const salvo=localStorage.getItem(chavePerfilEntregador(user.id));
-  const perfil=salvo?JSON.parse(salvo):{};
-  atualizarFotoPerfilVisual(perfil.foto||"");
- }catch(erro){
-  console.warn("Não foi possível restaurar a foto do perfil:",erro);
- }
-}
-
-async function selecionarFotoPerfil(input){
- const arquivo=input.files && input.files[0];
- if(!arquivo) return;
-
- if(!arquivo.type.startsWith("image/")){
-  alert("Escolha um arquivo de imagem.");
-  input.value="";
-  return;
- }
-
- try{
-  const fotoReduzida=await new Promise((resolve,reject)=>{
-   const leitor=new FileReader();
-   leitor.onerror=()=>reject(new Error("Não foi possível ler a foto."));
-   leitor.onload=()=>{
-    const imagem=new Image();
-    imagem.onerror=()=>reject(new Error("Imagem inválida."));
-    imagem.onload=()=>{
-     const limite=600;
-     const escala=Math.min(1,limite/Math.max(imagem.width,imagem.height));
-     const canvas=document.createElement("canvas");
-     canvas.width=Math.round(imagem.width*escala);
-     canvas.height=Math.round(imagem.height*escala);
-     const contexto=canvas.getContext("2d");
-     contexto.drawImage(imagem,0,0,canvas.width,canvas.height);
-     resolve(canvas.toDataURL("image/jpeg",0.78));
-    };
-    imagem.src=leitor.result;
-   };
-   leitor.readAsDataURL(arquivo);
-  });
-
-  const user=await usuarioPerfilEntregador();
-  const chave=chavePerfilEntregador(user.id);
-  const salvo=localStorage.getItem(chave);
-  const perfil=salvo?JSON.parse(salvo):{};
-  perfil.foto=fotoReduzida;
-  localStorage.setItem(chave,JSON.stringify(perfil));
-
-  atualizarFotoPerfilVisual(fotoReduzida);
-  const mensagem=document.getElementById("perfilMensagem");
-  mensagem.textContent="Foto de perfil atualizada com sucesso!";
-  mensagem.style.color="#087b57";
- }catch(erro){
-  console.error("Erro ao salvar foto:",erro);
-  alert("Não foi possível salvar a foto. Tente escolher uma imagem menor.");
- }finally{
-  input.value="";
- }
-}
-
-async function carregarPerfilEntregador(){
- const mensagem=document.getElementById("perfilMensagem");
-
- try{
-  const user=await usuarioPerfilEntregador();
-  const salvo=localStorage.getItem(chavePerfilEntregador(user.id));
-  const perfil=salvo?JSON.parse(salvo):{};
-  atualizarFotoPerfilVisual(perfil.foto||"");
-  const nomeConta=(user.user_metadata && user.user_metadata.full_name)||"";
-
-  document.getElementById("perfilNome").value=perfil.nome||nomeConta;
-  document.getElementById("perfilApresentacao").value=perfil.apresentacao||"";
-  document.getElementById("perfilTelefone").value=perfil.telefone||user.phone||"";
-  document.getElementById("perfilVeiculo").value=perfil.veiculo||"";
-  document.getElementById("perfilVeiculoIdentificacao").value=perfil.veiculoIdentificacao||"";
-
-  document.getElementById("perfilNomeExibicao").textContent=
-   perfil.nome||nomeConta||"Meu perfil profissional";
-
-  document.getElementById("perfilApresentacaoExibicao").textContent=
-   perfil.apresentacao||"Apresente-se aos seus clientes e parceiros.";
-
-  const dados=await todas();
-  const total=dados.length;
-  const entregues=dados.filter(d=>d.status==="entregue").length;
-  const pendentes=dados.filter(d=>!d.status||d.status==="pendente").length;
-  const naoEntregues=dados.filter(d=>d.status==="nao_entregue").length;
-  const taxa=total?Math.round(entregues/total*100):0;
-
-  document.getElementById("perfilTotalEntregas").textContent=total;
-  document.getElementById("perfilEntregasConcluidas").textContent=entregues;
-  document.getElementById("perfilEntregasPendentes").textContent=pendentes;
-  document.getElementById("perfilNaoEntregues").textContent=naoEntregues;
-  document.getElementById("perfilTaxaConclusao").textContent=taxa+"%";
-
-  const conquistas=document.getElementById("perfilConquistas");
-  conquistas.replaceChildren();
-
-  const metas=[
-   [1,"🥇 Primeira entrega concluída"],
-   [10,"🏅 10 entregas concluídas"],
-   [50,"⭐ 50 entregas concluídas"],
-   [100,"🏆 100 entregas concluídas"],
-   [500,"🚀 500 entregas concluídas"]
-  ];
-
-  const alcancadas=metas.filter(meta=>entregues>=meta[0]);
-
-  if(!alcancadas.length){
-   const item=document.createElement("p");
-   item.textContent="🎯 Sua primeira conquista espera por você!";
-   conquistas.appendChild(item);
-  }else{
-   alcancadas.forEach(meta=>{
-    const item=document.createElement("p");
-    item.textContent=meta[1];
-    conquistas.appendChild(item);
-   });
-  }
-
-  if(mensagem) mensagem.textContent="";
- }catch(erro){
-  console.error("Erro ao carregar perfil:",erro);
-  if(mensagem) mensagem.textContent="Não foi possível carregar o perfil. Entre novamente na sua conta.";
- }
-}
-
-async function salvarPerfilEntregador(){
- const mensagem=document.getElementById("perfilMensagem");
-
- try{
-  const user=await usuarioPerfilEntregador();
-
-  const perfil={
-   nome:document.getElementById("perfilNome").value.trim(),
-   apresentacao:document.getElementById("perfilApresentacao").value.trim(),
-   telefone:document.getElementById("perfilTelefone").value.trim(),
-   veiculo:document.getElementById("perfilVeiculo").value,
-   veiculoIdentificacao:document.getElementById("perfilVeiculoIdentificacao").value.trim(),
-   foto:(JSON.parse(localStorage.getItem(chavePerfilEntregador(user.id))||"{}")).foto||""
-  };
-
-  localStorage.setItem(
-   chavePerfilEntregador(user.id),
-   JSON.stringify(perfil)
-  );
-
-  document.getElementById("perfilNomeExibicao").textContent=
-   perfil.nome||"Meu perfil profissional";
-
-  document.getElementById("perfilApresentacaoExibicao").textContent=
-   perfil.apresentacao||"Apresente-se aos seus clientes e parceiros.";
-
-  mensagem.textContent="Perfil salvo neste aparelho com sucesso!";
-  mensagem.style.color="#087b57";
- }catch(erro){
-  console.error("Erro ao salvar perfil:",erro);
-  mensagem.textContent="Não foi possível salvar. Verifique sua conta e o espaço disponível no aparelho.";
-  mensagem.style.color="#b42318";
- }
-}
-
-// ===== FIM DO ESPACO DO ENTREGADOR =====
-
 // ===== FIM DA AUTENTICACAO =====
 
 </script>
 
-<script src="https://sdk.mercadopago.com/js/v2"></script>
+
 <script>
-let rotaCardForm = null;
-
-function mostrarFormularioCartao(){
- const area=document.getElementById("formularioCartao");
- const botao=document.getElementById("botaoContratarAssinatura");
- const status=document.getElementById("statusAssinatura");
-
- if(!area) return;
-
- area.style.display="block";
- if(botao) botao.style.display="none";
-
- if(status){
-  status.textContent="Preencha os dados do cartão para cadastrar sua assinatura.";
- }
-
- if(rotaCardForm) return;
-
- if(!window.MercadoPago){
-  status.textContent="SDK do Mercado Pago não carregou. Atualize a página.";
-  return;
- }
-
- try{
-  const mp=new window.MercadoPago(
-   "APP_USR-1a7f077f-dec5-461a-a221-7f669365d771",
-   {locale:"pt-BR"}
-  );
-
-  rotaCardForm=mp.cardForm({
-   amount:"19.90",
-   iframe:true,
-   form:{
-    id:"form-checkout",
-    cardNumber:{
-     id:"form-checkout__cardNumber",
-     placeholder:"Número do cartão"
-    },
-    expirationDate:{
-     id:"form-checkout__expirationDate",
-     placeholder:"MM/AA"
-    },
-    securityCode:{
-     id:"form-checkout__securityCode",
-     placeholder:"CVV"
-    },
-    cardholderName:{
-     id:"form-checkout__cardholderName",
-     placeholder:"Nome do titular"
-    },
-    issuer:{
-     id:"form-checkout__issuer",
-     placeholder:"Banco emissor"
-    },
-    installments:{
-     id:"form-checkout__installments",
-     placeholder:"Parcelas"
-    },
-    identificationType:{
-     id:"form-checkout__identificationType",
-     placeholder:"Tipo de documento"
-    },
-    identificationNumber:{
-     id:"form-checkout__identificationNumber",
-     placeholder:"CPF"
-    },
-    cardholderEmail:{
-     id:"form-checkout__cardholderEmail",
-     placeholder:"E-mail da conta compradora"
-    }
-   },
-   callbacks:{
-    onFormMounted:error=>{
-     if(error){
-      console.error("Erro ao montar cartão:",error);
-      status.textContent="Erro ao carregar os campos do cartão.";
-     }
-    },
-
-    onSubmit:async event=>{
-     event.preventDefault();
-
-     const enviar=document.getElementById("form-checkout__submit");
-
-     try{
-      if(!window.rotaSupabase){
-       throw new Error("Conexão com o servidor indisponível.");
-      }
-
-      enviar.disabled=true;
-      enviar.textContent="Processando cartão...";
-      status.textContent="Gerando token seguro e cadastrando assinatura...";
-
-      const {token}=rotaCardForm.getCardFormData();
-
-      if(!token){
-       throw new Error("Não foi possível gerar o token do cartão.");
-      }
-
-      const {data,error}=await window.rotaSupabase.functions.invoke(
-       "mercado-pago-assinaturas",
-       {body:{card_token_id:token}}
-      );
-
-      if(error){
-       let detalhe=error.message || "Erro ao comunicar com o servidor.";
-       try{
-        if(error.context){
-         const resposta=await error.context.json();
-         detalhe=resposta.error || resposta.message || detalhe;
-        }
-       }catch(leituraErro){
-        console.warn("Não foi possível ler os detalhes da resposta.");
-       }
-       throw new Error(detalhe);
-      }
-      if(!data?.success){
-       throw new Error(data?.error || "Não foi possível criar a assinatura.");
-      }
-
-      status.textContent=
-       "Cartão cadastrado! Sua assinatura foi programada. " +
-       "Teste grátis até " +
-       new Date(data.trial_ends_at).toLocaleDateString("pt-BR") +
-       ". Primeira cobrança: R$ 19,90.";
-
-      document.getElementById("formularioCartao").style.display="none";
-
-     }catch(erro){
-      console.error("Erro na contratação:",erro);
-      status.textContent=erro.message || "Erro ao cadastrar cartão.";
-      enviar.disabled=false;
-      enviar.textContent="TENTAR NOVAMENTE";
-     }
-    },
-
-    onFetching:()=>{
-     const progresso=document.querySelector(".progress-bar");
-     if(progresso) progresso.removeAttribute("value");
-
-     return ()=>{
-      if(progresso) progresso.setAttribute("value","0");
-     };
-    }
-   }
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(erro => console.error("Erro ao registrar aplicativo:", erro));
   });
-
- }catch(erro){
-  console.error("Erro ao iniciar CardForm:",erro);
-  status.textContent="Não foi possível abrir o formulário do cartão.";
- }
 }
 </script>
+
 </body>
 </html>
