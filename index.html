@@ -3214,10 +3214,8 @@ window.addEventListener("popstate",function(event){
 
  voltarGlobal();
 
- // Recria a proteção somente ao chegar à entrada-base.
- if(event.state && event.state.rotaFacilBase){
-  history.pushState({rotaFacilGuard:true},"");
- }
+ // Mantém o botão Voltar dentro do aplicativo após cada navegação.
+ history.pushState({rotaFacilGuard:true},"");
 });
 
 function fotoPreview(input,preview){
