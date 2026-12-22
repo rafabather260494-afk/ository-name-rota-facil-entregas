@@ -1661,7 +1661,47 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 
 
- <section id="ganhos" class="hidden"><button class="secondary" onclick="voltarTela()">← Voltar</button><h2>💰 CONTROLE DE GANHOS</h2><div class="card"><label>Comissão fixa por pacote (R$)</label><input id="comissaoPacote" type="number" min="0" step="0.01" placeholder="Ex.: 2.00"><button onclick="salvarComissao()">💾 Salvar comissão</button></div><div class="card"><h3>📦 Pacotes entregues</h3><h2 id="totalPacotesGanhos">0</h2><h3>💵 Ganhos de hoje</h3><h2 id="ganhosHoje">R$ 0,00</h2><h3>📅 Ganhos deste mês</h3><h2 id="ganhosMes">R$ 0,00</h2><h3>🏆 Ganhos acumulados</h3><h2 id="ganhosTotal">R$ 0,00</h2></div><div class="card"><h3>📋 Histórico de comissões</h3><div id="historicoGanhos">Nenhuma comissão registrada.</div></div></section>
+ <section id="ganhos" class="hidden">
+ <button class="secondary" onclick="voltarTela()">← Voltar</button>
+ <h2>💰 CONTROLE DE GANHOS</h2>
+
+ <div class="card">
+  <h3>🏢 Minhas empresas e modalidades</h3>
+  <p>Cadastre onde você trabalha e quanto recebe por pacote entregue.</p>
+
+  <label>Nome da empresa ou modalidade</label>
+  <input id="empresaEntregaNome" type="text"
+   placeholder="Ex.: Minhas Entregas, Shopee, Mercado Livre">
+
+  <label>Comissão por pacote (R$)</label>
+  <input id="empresaEntregaComissao" type="number"
+   min="0" step="0.01" placeholder="Ex.: 2,50">
+
+  <button onclick="salvarEmpresaEntrega()">
+   💾 SALVAR EMPRESA E COMISSÃO
+  </button>
+
+  <div id="listaEmpresasEntrega"></div>
+ </div>
+
+ <div class="card">
+  <h3>📦 Pacotes entregues</h3>
+  <h2 id="totalPacotesGanhos">0</h2>
+  <h3>💵 Ganhos de hoje</h3>
+  <h2 id="ganhosHoje">R$ 0,00</h2>
+  <h3>📅 Ganhos deste mês</h3>
+  <h2 id="ganhosMes">R$ 0,00</h2>
+  <h3>🏆 Ganhos acumulados</h3>
+  <h2 id="ganhosTotal">R$ 0,00</h2>
+ </div>
+
+ <div class="card">
+  <h3>🏢 Ganhos por empresa</h3>
+  <div id="ganhosPorEmpresa">Nenhuma comissão registrada.</div>
+  <h3>📋 Histórico de comissões</h3>
+  <div id="historicoGanhos">Nenhuma comissão registrada.</div>
+ </div>
+</section>
 <section id="personalizar" class="hidden">
 <button class="secondary" onclick="voltarTela()">← Voltar</button>
 <h2>⚙️ Personalizar tela inicial</h2>
@@ -2349,7 +2389,28 @@ async function alterarStatus(id,status){
   }
 
   if(status==="entregue" && !encomenda.comissaoRegistrada){
-   encomenda.valorComissao=Number(localStorage.getItem("rotaComissaoPacote") || 0);
+   const empresas=listarEmpresasEntrega();
+   const nomeSelecionado=(encomenda.plataforma||"Minhas Entregas").trim();
+
+   const empresa=empresas.find(e=>
+    encomenda.empresaEntregaId && e.id===encomenda.empresaEntregaId
+   ) || empresas.find(e=>
+    e.nome.trim().toLowerCase()===nomeSelecionado.toLowerCase()
+   );
+
+   if(empresa){
+    encomenda.empresaEntregaId=empresa.id;
+    encomenda.plataforma=empresa.nome;
+   }
+
+   encomenda.valorComissao=empresa
+    ? Number(empresa.comissao||0)
+    : Number(localStorage.getItem("rotaComissaoPacote")||0);
+
+   encomenda.empresaComissaoNome=empresa
+    ? empresa.nome
+    : nomeSelecionado;
+
    encomenda.dataComissao=new Date().toISOString();
    encomenda.comissaoRegistrada=true;
   }
@@ -2398,14 +2459,6 @@ async function alterarStatus(id,status){
 
 }
 
-function salvarComissao(){
- const campo=document.getElementById("comissaoPacote");
- const valor=Number(campo.value);
- if(!campo.value || !Number.isFinite(valor) || valor<0){alert("Informe um valor válido.");return;}
- localStorage.setItem("rotaComissaoPacote",String(valor));
- atualizarGanhos();
- alert("Comissão salva com sucesso!");
-}
 async function carregarDadosPainel(){
  if(!window.dadosPainelPromise){
   window.dadosPainelPromise=todas().finally(()=>{
@@ -2465,6 +2518,7 @@ function iniciarPainelDeslizanteHome(){
 async function atualizarGanhos(){
  const campo=document.getElementById("comissaoPacote");
  if(campo) campo.value=localStorage.getItem("rotaComissaoPacote") || "";
+ renderizarEmpresasEntrega();
  const dados=await carregarDadosPainel();
  const pendentesRota=dados.filter(d=>
   !d.status || d.status==="pendente"
@@ -2562,7 +2616,45 @@ async function atualizarGanhos(){
    campoTempo.textContent="GPS pendente";
   }
  }
+
  const entregues=dados.filter(d=>d.status==="entregue" && d.comissaoRegistrada);
+
+ const ganhosPorEmpresa=document.getElementById("ganhosPorEmpresa");
+ if(ganhosPorEmpresa){
+  const grupos={};
+
+  entregues.forEach(d=>{
+   const nome=d.empresaComissaoNome || d.plataforma || "Sem identificação";
+   if(!grupos[nome]) grupos[nome]={pacotes:0,total:0};
+   grupos[nome].pacotes++;
+   grupos[nome].total+=Number(d.valorComissao||0);
+  });
+
+  ganhosPorEmpresa.textContent="";
+  const nomes=Object.keys(grupos).sort((a,b)=>a.localeCompare(b,"pt-BR"));
+
+  if(!nomes.length){
+   ganhosPorEmpresa.textContent="Nenhuma comissão registrada.";
+  }else{
+   nomes.forEach(nome=>{
+    const linha=document.createElement("div");
+    linha.style.cssText="padding:12px;margin:8px 0;border:1px solid #d5deea;border-radius:10px;";
+
+    const titulo=document.createElement("strong");
+    titulo.textContent=nome;
+
+    const quantidade=document.createElement("p");
+    quantidade.textContent=grupos[nome].pacotes+" pacote(s) entregue(s)";
+
+    const valor=document.createElement("p");
+    valor.textContent="Total: "+grupos[nome].total.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+    linha.append(titulo,quantidade,valor);
+    ganhosPorEmpresa.appendChild(linha);
+   });
+  }
+ }
+
  const agora=new Date();
  const dataLocal=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
  const mesAtual=agora.getFullYear()+"-"+String(agora.getMonth()+1).padStart(2,"0");
@@ -2583,7 +2675,191 @@ async function atualizarGanhos(){
  const historico=document.getElementById("historicoGanhos");
  if(historico){
   historico.style.whiteSpace="pre-line";
-  historico.textContent=entregues.slice().sort((a,b)=>new Date(b.dataComissao)-new Date(a.dataComissao)).map(d=>(d.nome||"Cliente")+" - "+new Date(d.dataComissao).toLocaleString("pt-BR")+" - "+moeda(Number(d.valorComissao||0))).join("\n") || "Nenhuma comissão registrada.";
+  historico.textContent=entregues.slice().sort((a,b)=>new Date(b.dataComissao)-new Date(a.dataComissao)).map(d=>(d.nome||"Cliente")+" - "+(d.empresaComissaoNome||d.plataforma||"Sem identificação")+" - "+new Date(d.dataComissao).toLocaleString("pt-BR")+" - "+moeda(Number(d.valorComissao||0))).join("\n") || "Nenhuma comissão registrada.";
+ }
+}
+
+
+function chaveEmpresasEntrega(){
+ const userId=window.rotaUsuarioAtualId;
+ if(!userId) throw new Error("Conta não identificada.");
+ return "rotaEmpresasEntrega_"+userId;
+}
+
+function listarEmpresasEntrega(){
+ const chave=chaveEmpresasEntrega();
+ let empresas=[];
+
+ try{
+  empresas=JSON.parse(localStorage.getItem(chave)||"[]");
+ }catch(erro){
+  console.warn("Lista de empresas inválida:",erro);
+ }
+
+ if(!Array.isArray(empresas) || !empresas.length){
+  const antiga=localStorage.getItem("rotaComissaoPacote");
+  const comissaoAntiga=Number(antiga);
+  empresas=[
+   {
+    id:"minhas-entregas",
+    nome:"Minhas Entregas",
+    comissao:Number.isFinite(comissaoAntiga) && comissaoAntiga>=0 ? comissaoAntiga : 0,
+    fixa:true
+   },
+   {id:"shopee",nome:"Shopee",comissao:0,fixa:true},
+   {id:"mercado-livre",nome:"Mercado Livre",comissao:0,fixa:true},
+   {id:"outra",nome:"Outra",comissao:0,fixa:true}
+  ];
+  localStorage.setItem(chave,JSON.stringify(empresas));
+ }
+
+ return empresas;
+}
+
+function carregarEmpresasNoCadastro(){
+ const select=document.getElementById("plataforma");
+ if(!select) return;
+
+ const selecionada=select.value;
+ const empresas=listarEmpresasEntrega();
+
+ const empresaPorId=empresas.find(e=>e.id===selecionada);
+ const empresaPorNome=empresas.find(e=>
+  e.nome.trim().toLowerCase()===String(selecionada).trim().toLowerCase()
+ );
+
+ select.textContent="";
+
+ empresas.forEach(empresa=>{
+  const opcao=document.createElement("option");
+  opcao.value=empresa.id;
+  opcao.textContent=empresa.nome;
+  select.appendChild(opcao);
+ });
+
+ if(selecionada && !empresaPorId && !empresaPorNome){
+  const opcao=document.createElement("option");
+  opcao.value=selecionada;
+  opcao.textContent=selecionada;
+  select.appendChild(opcao);
+ }
+
+ select.value=empresaPorId ? empresaPorId.id :
+  empresaPorNome ? empresaPorNome.id :
+  selecionada || "minhas-entregas";
+
+ if(!select.value && select.options.length){
+  select.selectedIndex=0;
+ }
+}
+
+function renderizarEmpresasEntrega(){
+ const area=document.getElementById("listaEmpresasEntrega");
+ if(!area) return;
+
+ const empresas=listarEmpresasEntrega();
+ area.textContent="";
+
+ empresas.forEach(empresa=>{
+  const linha=document.createElement("div");
+  linha.style.cssText="padding:12px;margin-top:10px;border:1px solid #d5deea;border-radius:10px;";
+
+  const nome=document.createElement("strong");
+  nome.textContent=empresa.nome;
+
+  const valor=document.createElement("p");
+  valor.textContent="Comissão: "+Number(empresa.comissao||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+
+  const editar=document.createElement("button");
+  editar.type="button";
+  editar.textContent="✏️ Editar";
+  editar.addEventListener("click",()=>{
+   document.getElementById("empresaEntregaNome").value=empresa.nome;
+   document.getElementById("empresaEntregaComissao").value=empresa.comissao;
+   window.empresaEntregaEditandoId=empresa.id;
+   document.querySelector("#ganhos h2").scrollIntoView({behavior:"smooth"});
+  });
+
+  linha.append(nome,valor,editar);
+
+  if(!empresa.fixa){
+   const excluir=document.createElement("button");
+   excluir.type="button";
+   excluir.className="secondary";
+   excluir.textContent="Excluir";
+   excluir.addEventListener("click",()=>{
+    if(!confirm("Deseja excluir "+empresa.nome+" da lista? O histórico de entregas será preservado.")) return;
+    const atualizadas=listarEmpresasEntrega().filter(e=>e.id!==empresa.id);
+    localStorage.setItem(chaveEmpresasEntrega(),JSON.stringify(atualizadas));
+    if(window.empresaEntregaEditandoId===empresa.id){
+     window.empresaEntregaEditandoId=null;
+     document.getElementById("empresaEntregaNome").value="";
+     document.getElementById("empresaEntregaComissao").value="";
+    }
+    renderizarEmpresasEntrega();
+   });
+   linha.appendChild(excluir);
+  }
+
+  area.appendChild(linha);
+ });
+}
+
+function salvarEmpresaEntrega(){
+ try{
+  const nome=document.getElementById("empresaEntregaNome").value.trim();
+  const campo=document.getElementById("empresaEntregaComissao");
+  const valor=Number(campo.value);
+
+  if(!nome){
+   alert("Informe o nome da empresa ou modalidade.");
+   return;
+  }
+
+  if(campo.value==="" || !Number.isFinite(valor) || valor<0){
+   alert("Informe uma comissão válida.");
+   return;
+  }
+
+  const empresas=listarEmpresasEntrega();
+  const editando=window.empresaEntregaEditandoId||null;
+
+  const duplicada=empresas.some(e=>
+   e.nome.trim().toLowerCase()===nome.toLowerCase() && e.id!==editando
+  );
+
+  if(duplicada){
+   alert("Já existe uma empresa com esse nome.");
+   return;
+  }
+
+  if(editando){
+   const empresa=empresas.find(e=>e.id===editando);
+   if(!empresa){
+    alert("Empresa não encontrada.");
+    return;
+   }
+   empresa.nome=nome;
+   empresa.comissao=valor;
+  }else{
+   empresas.push({
+    id:"empresa-"+Date.now()+"-"+Math.floor(Math.random()*100000),
+    nome:nome,
+    comissao:valor,
+    fixa:false
+   });
+  }
+
+  localStorage.setItem(chaveEmpresasEntrega(),JSON.stringify(empresas));
+  window.empresaEntregaEditandoId=null;
+  document.getElementById("empresaEntregaNome").value="";
+  campo.value="";
+  renderizarEmpresasEntrega();
+  alert("Empresa e comissão salvas com sucesso!");
+
+ }catch(erro){
+  console.error(erro);
+  alert("Não foi possível salvar a empresa: "+erro.message);
  }
 }
 
@@ -2748,6 +3024,7 @@ function mostrarTela(tela){
  if(destino){
   destino.classList.remove("hidden");
   if(tela==="espacoEntregador") carregarPerfilEntregador();
+  if(tela==="cadastro") carregarEmpresasNoCadastro();
 
   if(tela==="assinatura"){
    atualizarContadorTeste();
@@ -3078,6 +3355,12 @@ async function salvar(){
 
  try{
 
+   const plataformaSelecionada=document.getElementById("plataforma").value;
+   const empresasCadastradas=listarEmpresasEntrega();
+   const empresaSelecionada=empresasCadastradas.find(e=>
+    e.id===plataformaSelecionada || e.nome===plataformaSelecionada
+   );
+
    const dados = {
  nome: nome,
  telefone: document.getElementById("telefone").value,
@@ -3090,7 +3373,8 @@ async function salvar(){
  estado: document.getElementById("estado").value,
  produto: document.getElementById("produto").value,
      codigoRastreio: document.getElementById("codigoRastreio").value.trim(),
- plataforma: document.getElementById("plataforma").value,
+ plataforma: empresaSelecionada ? empresaSelecionada.nome : plataformaSelecionada,
+ empresaEntregaId: empresaSelecionada ? empresaSelecionada.id : "",
  referencia: document.getElementById("referencia").value,
  latitude: latitudeEntrega,
  longitude: longitudeEntrega,
@@ -3701,7 +3985,27 @@ async function editarCliente(id){
  atualizarSugestoesBairros();
  document.getElementById("produto").value=d.produto||"";
  document.getElementById("codigoRastreio").value=d.codigoRastreio||"";
-  document.getElementById("plataforma").value=d.plataforma||"";
+ carregarEmpresasNoCadastro();
+
+ const selectEmpresa=document.getElementById("plataforma");
+ const empresasEdicao=listarEmpresasEntrega();
+ const empresaEdicao=empresasEdicao.find(e=>
+  e.id===d.empresaEntregaId
+ ) || empresasEdicao.find(e=>
+  e.nome.trim().toLowerCase()===(d.plataforma||"").trim().toLowerCase()
+ );
+
+ if(empresaEdicao){
+  selectEmpresa.value=empresaEdicao.id;
+ }else if(d.plataforma){
+  const opcaoAntiga=document.createElement("option");
+  opcaoAntiga.value=d.plataforma;
+  opcaoAntiga.textContent=d.plataforma;
+  selectEmpresa.appendChild(opcaoAntiga);
+  selectEmpresa.value=d.plataforma;
+ }else{
+  selectEmpresa.value="minhas-entregas";
+ }
  document.getElementById("referencia").value=d.referencia||"";
 
  latitudeEntrega=d.latitude||null;
