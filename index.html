@@ -989,6 +989,161 @@ body > footer {
 
 /* ===== FIM DA REFORMA VISUAL ===== */
 
+
+/* ESPAÇO PROFISSIONAL DO ENTREGADOR */
+.perfil-pro{
+ width:100%;
+ max-width:720px;
+ margin:18px auto;
+ color:#17304f;
+}
+.perfil-pro-topo{
+ padding:25px 20px;
+ border-radius:18px;
+ color:white;
+ background:linear-gradient(135deg,#102b50,#176b83);
+ border-bottom:5px solid #ffc928;
+}
+.perfil-pro-topo small{
+ color:#ffc928;
+ font-weight:800;
+ letter-spacing:2px;
+}
+.perfil-pro-topo h1{
+ margin:12px 0 5px;
+ font-size:23px;
+}
+.perfil-pro-topo p{
+ margin:0;
+ color:#dce8f4;
+}
+.perfil-pro-identidade{
+ text-align:center;
+ padding:22px 15px;
+}
+.perfil-pro-avatar{
+ width:88px;
+ height:88px;
+ margin:auto;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ background:#e5edf6;
+ border:4px solid #ffc928;
+ font-size:42px;
+}
+.perfil-pro-identidade h2{
+ margin:12px 0 5px;
+ color:#102b50;
+ font-size:21px;
+}
+.perfil-pro-identidade p{
+ margin:0;
+ color:#64748b;
+ font-size:13px;
+}
+.perfil-pro-resumo{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:9px;
+ margin-bottom:15px;
+}
+.perfil-pro-resumo div{
+ padding:16px 5px;
+ text-align:center;
+ border-radius:13px;
+ background:#102b50;
+ color:white;
+ border-bottom:4px solid #ffc928;
+}
+.perfil-pro-resumo strong{
+ display:block;
+ font-size:23px;
+}
+.perfil-pro-resumo span{
+ display:block;
+ margin-top:5px;
+ font-size:11px;
+}
+.perfil-pro-card{
+ padding:18px;
+ margin-bottom:15px;
+ border:1px solid #dce5ef;
+ border-radius:15px;
+ background:#fff;
+ box-shadow:0 4px 15px rgba(16,43,80,.07);
+}
+.perfil-pro-card h3{
+ margin:0 0 16px;
+ color:#102b50;
+ font-size:15px;
+}
+.perfil-pro-card label{
+ display:block;
+ margin:12px 0 6px;
+ color:#334155;
+ font-size:13px;
+ font-weight:700;
+}
+.perfil-pro-card input,
+.perfil-pro-card textarea,
+.perfil-pro-card select{
+ width:100%;
+ box-sizing:border-box;
+ padding:12px;
+ border:1px solid #cbd5e1;
+ border-radius:9px;
+ background:#f8fafc;
+ color:#17304f;
+ font-size:14px;
+}
+.perfil-pro-card input[readonly]{
+ background:#e9eef5;
+}
+.perfil-pro-card button{
+ width:100%;
+ margin-top:18px;
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ background:#102b50;
+ color:#fff;
+ font-weight:800;
+ border-bottom:4px solid #ffc928;
+}
+.perfil-pro-indicadores{
+ display:grid;
+ gap:12px;
+}
+.perfil-pro-indicadores div{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ padding:12px;
+ border-radius:9px;
+ background:#f1f5f9;
+}
+.perfil-pro-indicadores strong{
+ color:#087b57;
+}
+#perfilConquistas p{
+ padding:11px;
+ margin:7px 0;
+ border-radius:9px;
+ background:#f1f5f9;
+ color:#17304f;
+}
+#perfilMensagem{
+ font-size:13px;
+ color:#087b57;
+}
+@media(max-width:420px){
+ .perfil-pro-topo h1{font-size:20px}
+ .perfil-pro-card{padding:14px}
+ .perfil-pro-resumo strong{font-size:20px}
+}
+
 </style>
 </head>
 
@@ -1173,6 +1328,7 @@ body > footer {
     <button class="home-pro-atalho" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
     <button class="home-pro-atalho" onclick="abrir('lista')"><span>👥</span>CLIENTES SALVOS</button>
     <button class="home-pro-atalho" onclick="abrir('relatorio')"><span>📊</span>RELATÓRIOS</button>
+    <button class="home-pro-atalho" onclick="abrir('espacoEntregador')"><span>👤</span>ESPAÇO DO ENTREGADOR</button>
     <button class="home-pro-atalho" onclick="abrir('mapa')"><span>🗺️</span>MAPA DE ENTREGAS</button>
     <button class="home-pro-atalho" onclick="abrir('personalizar')"><span>⚙️</span>PERSONALIZAR</button>
     <button class="home-pro-atalho" onclick="abrir('assinatura')"><span>💳</span>ASSINATURA</button>
@@ -1192,6 +1348,83 @@ body > footer {
 
 </section>
 
+
+
+<section id="espacoEntregador" class="hidden">
+ <button class="secondary" onclick="voltarTela()">← Voltar</button>
+
+ <div class="perfil-pro">
+  <header class="perfil-pro-topo">
+   <small>ROTA FÁCIL PRO</small>
+   <h1>👤 ESPAÇO DO ENTREGADOR</h1>
+   <p>Sua identidade profissional</p>
+  </header>
+
+  <div class="perfil-pro-identidade">
+   <div class="perfil-pro-avatar" id="perfilAvatar">👤</div>
+   <h2 id="perfilNomeExibicao">Meu perfil profissional</h2>
+   <p id="perfilApresentacaoExibicao">Apresente-se aos seus clientes e parceiros.</p>
+  </div>
+
+  <div class="perfil-pro-resumo">
+   <div><strong id="perfilTotalEntregas">0</strong><span>Pacotes</span></div>
+   <div><strong id="perfilEntregasConcluidas">0</strong><span>Entregues</span></div>
+   <div><strong id="perfilEntregasPendentes">0</strong><span>Pendentes</span></div>
+  </div>
+
+  <div class="perfil-pro-card">
+   <h3>📋 MEUS DADOS PROFISSIONAIS</h3>
+
+   <label>Nome completo</label>
+   <input id="perfilNome" type="text" placeholder="Seu nome completo">
+
+   <label>Apresentação profissional</label>
+   <textarea id="perfilApresentacao" rows="3"
+    placeholder="Conte um pouco sobre sua experiência com entregas"></textarea>
+
+   <label>Telefone</label>
+   <input id="perfilTelefone" type="tel" placeholder="Seu telefone">
+
+   <label>E-mail da conta</label>
+   <input id="perfilEmail" type="email" readonly>
+
+   <h3>🚚 MEU VEÍCULO</h3>
+
+   <label>Tipo de veículo</label>
+   <select id="perfilVeiculo">
+    <option value="">Selecione</option>
+    <option value="Moto">Moto</option>
+    <option value="Carro">Carro</option>
+    <option value="Bicicleta">Bicicleta</option>
+    <option value="Van">Van</option>
+    <option value="Utilitário">Utilitário</option>
+    <option value="Outro">Outro</option>
+   </select>
+
+   <label>Modelo ou identificação</label>
+   <input id="perfilVeiculoIdentificacao" type="text"
+    placeholder="Ex.: Honda CG 160">
+
+   <button type="button" onclick="salvarPerfilEntregador()">
+    💾 SALVAR MEU PERFIL
+   </button>
+   <p id="perfilMensagem" aria-live="polite"></p>
+  </div>
+
+  <div class="perfil-pro-card">
+   <h3>🏆 MINHAS CONQUISTAS</h3>
+   <div id="perfilConquistas">Carregando conquistas...</div>
+  </div>
+
+  <div class="perfil-pro-card">
+   <h3>📊 MEU DESEMPENHO</h3>
+   <div class="perfil-pro-indicadores">
+    <div><span>Taxa de conclusão</span><strong id="perfilTaxaConclusao">0%</strong></div>
+    <div><span>Entregas não concluídas</span><strong id="perfilNaoEntregues">0</strong></div>
+   </div>
+  </div>
+ </div>
+</section>
 
 <section id="cadastro" class="hidden">
 <button class="secondary" onclick="voltarTela()">← Voltar</button>
@@ -2426,6 +2659,7 @@ function mostrarTela(tela){
 
  if(destino){
   destino.classList.remove("hidden");
+  if(tela==="espacoEntregador") carregarPerfilEntregador();
 
   if(tela==="assinatura"){
    atualizarContadorTeste();
@@ -4337,6 +4571,126 @@ async function salvarNovaSenha(){
   mensagem.textContent=traduzirErroAuth(erro);
  }
 }
+
+
+// ===== ESPACO DO ENTREGADOR =====
+
+function chavePerfilEntregador(userId){
+ return "rotaPerfilProfissional_"+userId;
+}
+
+async function usuarioPerfilEntregador(){
+ const {data,error}=await window.rotaSupabase.auth.getUser();
+ if(error) throw error;
+ const user=data && data.user;
+ if(!user || user.id!==window.rotaUsuarioAtualId){
+  throw new Error("Não foi possível identificar a conta ativa.");
+ }
+ return user;
+}
+
+async function carregarPerfilEntregador(){
+ const mensagem=document.getElementById("perfilMensagem");
+
+ try{
+  const user=await usuarioPerfilEntregador();
+  const salvo=localStorage.getItem(chavePerfilEntregador(user.id));
+  const perfil=salvo?JSON.parse(salvo):{};
+  const nomeConta=(user.user_metadata && user.user_metadata.full_name)||"";
+
+  document.getElementById("perfilNome").value=perfil.nome||nomeConta;
+  document.getElementById("perfilApresentacao").value=perfil.apresentacao||"";
+  document.getElementById("perfilTelefone").value=perfil.telefone||user.phone||"";
+  document.getElementById("perfilEmail").value=user.email||"";
+  document.getElementById("perfilVeiculo").value=perfil.veiculo||"";
+  document.getElementById("perfilVeiculoIdentificacao").value=perfil.veiculoIdentificacao||"";
+
+  document.getElementById("perfilNomeExibicao").textContent=
+   perfil.nome||nomeConta||"Meu perfil profissional";
+
+  document.getElementById("perfilApresentacaoExibicao").textContent=
+   perfil.apresentacao||"Apresente-se aos seus clientes e parceiros.";
+
+  const dados=await todas();
+  const total=dados.length;
+  const entregues=dados.filter(d=>d.status==="entregue").length;
+  const pendentes=dados.filter(d=>!d.status||d.status==="pendente").length;
+  const naoEntregues=dados.filter(d=>d.status==="nao_entregue").length;
+  const taxa=total?Math.round(entregues/total*100):0;
+
+  document.getElementById("perfilTotalEntregas").textContent=total;
+  document.getElementById("perfilEntregasConcluidas").textContent=entregues;
+  document.getElementById("perfilEntregasPendentes").textContent=pendentes;
+  document.getElementById("perfilNaoEntregues").textContent=naoEntregues;
+  document.getElementById("perfilTaxaConclusao").textContent=taxa+"%";
+
+  const conquistas=document.getElementById("perfilConquistas");
+  conquistas.replaceChildren();
+
+  const metas=[
+   [1,"🥇 Primeira entrega concluída"],
+   [10,"🏅 10 entregas concluídas"],
+   [50,"⭐ 50 entregas concluídas"],
+   [100,"🏆 100 entregas concluídas"],
+   [500,"🚀 500 entregas concluídas"]
+  ];
+
+  const alcancadas=metas.filter(meta=>entregues>=meta[0]);
+
+  if(!alcancadas.length){
+   const item=document.createElement("p");
+   item.textContent="🎯 Sua primeira conquista espera por você!";
+   conquistas.appendChild(item);
+  }else{
+   alcancadas.forEach(meta=>{
+    const item=document.createElement("p");
+    item.textContent=meta[1];
+    conquistas.appendChild(item);
+   });
+  }
+
+  if(mensagem) mensagem.textContent="";
+ }catch(erro){
+  console.error("Erro ao carregar perfil:",erro);
+  if(mensagem) mensagem.textContent="Não foi possível carregar o perfil. Entre novamente na sua conta.";
+ }
+}
+
+async function salvarPerfilEntregador(){
+ const mensagem=document.getElementById("perfilMensagem");
+
+ try{
+  const user=await usuarioPerfilEntregador();
+
+  const perfil={
+   nome:document.getElementById("perfilNome").value.trim(),
+   apresentacao:document.getElementById("perfilApresentacao").value.trim(),
+   telefone:document.getElementById("perfilTelefone").value.trim(),
+   veiculo:document.getElementById("perfilVeiculo").value,
+   veiculoIdentificacao:document.getElementById("perfilVeiculoIdentificacao").value.trim()
+  };
+
+  localStorage.setItem(
+   chavePerfilEntregador(user.id),
+   JSON.stringify(perfil)
+  );
+
+  document.getElementById("perfilNomeExibicao").textContent=
+   perfil.nome||"Meu perfil profissional";
+
+  document.getElementById("perfilApresentacaoExibicao").textContent=
+   perfil.apresentacao||"Apresente-se aos seus clientes e parceiros.";
+
+  mensagem.textContent="Perfil salvo neste aparelho com sucesso!";
+  mensagem.style.color="#087b57";
+ }catch(erro){
+  console.error("Erro ao salvar perfil:",erro);
+  mensagem.textContent="Não foi possível salvar. Verifique sua conta e o espaço disponível no aparelho.";
+  mensagem.style.color="#b42318";
+ }
+}
+
+// ===== FIM DO ESPACO DO ENTREGADOR =====
 
 // ===== FIM DA AUTENTICACAO =====
 
