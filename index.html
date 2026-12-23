@@ -541,6 +541,126 @@ main>section:not(#home) button.secondary{
  .home-pro-indicador{padding:11px}
 }
 
+
+/* ===== MODELOS DE PAINEL ROTA FACIL PRO ===== */
+
+/* 1 - PREMIUM */
+body.painel-premium .home-pro-indicador{
+ border-radius:18px;
+ border-bottom:4px solid #ffc928;
+}
+
+/* 2 - COMPACTO */
+body.painel-compacto .home-pro-indicador{
+ padding:9px;
+ border-radius:9px;
+ gap:3px;
+}
+body.painel-compacto .home-pro-indicador strong{
+ font-size:20px;
+}
+body.painel-compacto .home-pro-atalho{
+ min-height:70px;
+ padding:8px;
+}
+
+/* 3 - BLOCOS */
+body.painel-blocos .home-pro-indicadores{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;
+}
+body.painel-blocos .home-pro-indicador{
+ min-height:115px;
+ justify-content:center;
+ border-radius:8px;
+}
+
+/* 4 - EXECUTIVO */
+body.painel-executivo .home-pro-indicador{
+ border-left:5px solid #183b63;
+ border-radius:7px;
+}
+body.painel-executivo .home-pro-hero{
+ border-radius:8px;
+}
+
+/* 5 - GLASS */
+body.painel-glass .home-pro-indicador,
+body.painel-glass .home-pro-atalho{
+ background:#eaf2fa;
+ border:1px solid #b9cce0;
+ border-radius:22px;
+ box-shadow:0 8px 24px #102b5020;
+}
+
+/* 6 - MINIMALISTA */
+body.painel-minimalista .home-pro-indicador{
+ box-shadow:none;
+ border:1px solid #dce3eb;
+ border-radius:8px;
+}
+body.painel-minimalista .home-pro-hero{
+ box-shadow:none;
+ border-radius:10px;
+}
+
+/* 7 - MODERNO */
+body.painel-moderno .home-pro-indicador,
+body.painel-moderno .home-pro-atalho,
+body.painel-moderno .home-pro-rota{
+ border-radius:25px;
+ box-shadow:0 8px 20px #102b5018;
+}
+
+/* 8 - LOGISTICA */
+body.painel-logistica .home-pro-indicador{
+ border-left:5px solid #168b80;
+ border-radius:10px;
+}
+body.painel-logistica .home-pro-atalho{
+ border-bottom-color:#168b80;
+}
+
+/* 9 - BLACK GOLD */
+body.painel-blackgold{
+ background:#111111;
+}
+body.painel-blackgold .home-pro-indicador,
+body.painel-blackgold .home-pro-atalho{
+ background:#202020;
+ border:1px solid #80651d;
+ color:#ffffff;
+}
+body.painel-blackgold .home-pro-indicador strong{
+ color:#ffc928;
+}
+
+/* 10 - GRADIENTE */
+body.painel-gradiente .home-pro-hero,
+body.painel-gradiente .home-pro-financeiro{
+ background:linear-gradient(135deg,#102b50,#654b91,#176b83);
+}
+body.painel-gradiente .home-pro-indicador{
+ background:linear-gradient(145deg,#ffffff,#e8eff9);
+ border:0;
+ border-radius:20px;
+}
+
+/* TIPOGRAFIA */
+body.fonte-pequena .home-pro-indicador,
+body.fonte-pequena .home-pro-atalho{font-size:11px}
+body.fonte-grande .home-pro-indicador,
+body.fonte-grande .home-pro-atalho{font-size:16px}
+body.fonte-grande .home-pro-indicador strong{font-size:31px}
+
+/* CARTOES */
+body.cartoes-quadrados .home-pro-indicador,
+body.cartoes-quadrados .home-pro-atalho{border-radius:5px}
+body.cartoes-arredondados .home-pro-indicador,
+body.cartoes-arredondados .home-pro-atalho{border-radius:25px}
+
+/* ===== FIM DOS MODELOS ===== */
+
 /* ===== DESIGN PROFISSIONAL DAS TELAS INTERNAS ===== */
 main>section:not(#home):not(#bairros){
  background:#f3f6fb;
@@ -1896,7 +2016,6 @@ function mudarSlideLogin(d){
   <div class="home-pro-painel-abas">
     <button type="button" onclick="irPainelHome(0)">💰 FINANCEIRO</button>
     <button type="button" onclick="irPainelHome(1)">🚚 ROTA</button>
-    <button type="button" onclick="irPainelHome(2)">🗺️ MAPA</button>
   </div>
 
   <div id="homePainelDeslizante" class="home-pro-painel-slides">
@@ -1937,16 +2056,6 @@ function mudarSlideLogin(d){
   </div>
     </div>
 
-    <div class="home-pro-painel-slide">
-      <h3 class="home-pro-titulo">MAPA DE ENTREGAS</h3>
-
-  <div class="home-pro-mapa">
-    <div id="mapaEntregas" style="width:100%;height:320px;border-radius:14px"></div>
-    <h3>🏘️ Concentração por bairro</h3>
-    <div id="mapaBairros">Carregando bairros...</div>
-  </div>
-    </div>
-
   </div>
 
   <p class="home-pro-painel-dica">← Deslize para os lados para acessar os painéis →</p>
@@ -1960,8 +2069,6 @@ function mudarSlideLogin(d){
     <button class="home-pro-atalho" onclick="abrir('lista')"><span>👥</span>CLIENTES SALVOS</button>
     <button class="home-pro-atalho" onclick="abrir('relatorio')"><span>📊</span>RELATÓRIOS</button>
 
-    <button class="home-pro-atalho" onclick="abrir('mapa')"><span>🗺️</span>MAPA DE ENTREGAS</button>
-    <button class="home-pro-atalho" onclick="abrir('personalizar')"><span>⚙️</span>PERSONALIZAR</button>
     <button class="home-pro-atalho" onclick="abrir('assinatura')"><span>💳</span>ASSINATURA</button>
     <button class="home-pro-atalho" onclick="abrir('como-usar')"><span>📚</span>COMO USAR</button>
     <button class="home-pro-atalho" onclick="abrir('ajuda')"><span>🆘</span>AJUDA E SUPORTE</button>
@@ -2295,6 +2402,36 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <input type="color" id="corApp" value="#101d35">
 <h3>Tema</h3>
 <select id="temaApp"><option value="claro">Modo claro</option><option value="escuro">Modo escuro</option></select>
+<h3>🎨 APARÊNCIA DO PAINEL</h3>
+
+<label>Modelo do painel</label>
+<select id="modeloPainel">
+ <option value="premium">Premium</option>
+ <option value="compacto">Compacto</option>
+ <option value="blocos">Blocos</option>
+ <option value="executivo">Executivo</option>
+ <option value="glass">Glass</option>
+ <option value="minimalista">Minimalista</option>
+ <option value="moderno">Moderno</option>
+ <option value="logistica">Logística</option>
+ <option value="blackgold">Black Gold</option>
+ <option value="gradiente">Gradiente</option>
+</select>
+
+<label>Tamanho das letras</label>
+<select id="fonteTamanho">
+ <option value="padrao">Padrão</option>
+ <option value="pequena">Pequena</option>
+ <option value="grande">Grande</option>
+</select>
+
+<label>Formato dos cartões</label>
+<select id="estiloCartoes">
+ <option value="padrao">Padrão</option>
+ <option value="quadrados">Quadrados</option>
+ <option value="arredondados">Arredondados</option>
+</select>
+
 <button onclick="salvarPersonalizacao()">💾 SALVAR PERSONALIZAÇÃO</button>
 </div>
 </section>
@@ -5339,25 +5476,48 @@ function chavePersonalizacao(chave){
 
 function aplicarPersonalizacao(){
  const id=window.rotaUsuarioAtualId;
- const padrao=!id || !window.rotaUsuarioEhAdmin;
- const nome=padrao&&!id?"🚚 ROTA FÁCIL":localStorage.getItem(chavePersonalizacao("rotaNomeApp"))||"🚚 ROTA FÁCIL";
- const subtitulo=padrao&&!id?"ENTREGAS INTELIGENTES":localStorage.getItem(chavePersonalizacao("rotaSubtituloApp"))||"ENTREGAS INTELIGENTES";
- const cor=padrao&&!id?"#101d35":localStorage.getItem(chavePersonalizacao("rotaCorApp"))||"#101d35";
- const tema=padrao&&!id?"claro":localStorage.getItem(chavePersonalizacao("rotaTemaApp"))||"claro";
- const logo=padrao&&!id?null:localStorage.getItem(chavePersonalizacao("rotaLogoApp"));
+ const padrao=!id;
+ const nome=padrao?"🚚 ROTA FÁCIL":localStorage.getItem(chavePersonalizacao("rotaNomeApp"))||"🚚 ROTA FÁCIL";
+ const subtitulo=padrao?"ENTREGAS INTELIGENTES":localStorage.getItem(chavePersonalizacao("rotaSubtituloApp"))||"ENTREGAS INTELIGENTES";
+ const cor=padrao?"#101d35":localStorage.getItem(chavePersonalizacao("rotaCorApp"))||"#101d35";
+ const tema=padrao?"claro":localStorage.getItem(chavePersonalizacao("rotaTemaApp"))||"claro";
+ const logo=padrao?null:localStorage.getItem(chavePersonalizacao("rotaLogoApp"));
+
  document.getElementById("tituloApp").textContent=nome;
  document.getElementById("descricaoApp").textContent=subtitulo;
  document.getElementById("cabecalhoApp").style.background=cor;
  document.querySelectorAll("button:not(.secondary):not(.menuitem)").forEach(b=>b.style.background=cor);
  document.body.classList.toggle("tema-escuro",tema==="escuro");
+
  const img=document.getElementById("logoCabecalho");
  img.removeAttribute("src");
  img.style.display="none";
  if(logo){img.src=logo;img.style.display="block";}
+
  document.getElementById("nomeApp").value=nome;
  document.getElementById("subtituloApp").value=subtitulo;
  document.getElementById("corApp").value=cor;
  document.getElementById("temaApp").value=tema;
+
+ const modelo=padrao?"premium":localStorage.getItem(chavePersonalizacao("rotaLayoutPainel"))||"premium";
+ const fonte=padrao?"padrao":localStorage.getItem(chavePersonalizacao("rotaFonteTamanho"))||"padrao";
+ const cartoes=padrao?"padrao":localStorage.getItem(chavePersonalizacao("rotaEstiloCartoes"))||"padrao";
+
+ const modelos=["premium","compacto","blocos","executivo","glass","minimalista","moderno","logistica","blackgold","gradiente"];
+ const fontes=["padrao","pequena","grande"];
+ const formatos=["padrao","quadrados","arredondados"];
+
+ modelos.forEach(v=>document.body.classList.remove("painel-"+v));
+ fontes.forEach(v=>document.body.classList.remove("fonte-"+v));
+ formatos.forEach(v=>document.body.classList.remove("cartoes-"+v));
+
+ document.body.classList.add("painel-"+(modelos.includes(modelo)?modelo:"premium"));
+ document.body.classList.add("fonte-"+(fontes.includes(fonte)?fonte:"padrao"));
+ document.body.classList.add("cartoes-"+(formatos.includes(cartoes)?cartoes:"padrao"));
+
+ document.getElementById("modeloPainel").value=modelo;
+ document.getElementById("fonteTamanho").value=fonte;
+ document.getElementById("estiloCartoes").value=cartoes;
 }
 
 function salvarPersonalizacao(){
@@ -5373,6 +5533,9 @@ function salvarPersonalizacao(){
  localStorage.setItem(chavePersonalizacao("rotaSubtituloApp"),subtitulo||"ENTREGAS INTELIGENTES");
  localStorage.setItem(chavePersonalizacao("rotaCorApp"),cor);
  localStorage.setItem(chavePersonalizacao("rotaTemaApp"),tema);
+ localStorage.setItem(chavePersonalizacao("rotaLayoutPainel"),document.getElementById("modeloPainel").value);
+ localStorage.setItem(chavePersonalizacao("rotaFonteTamanho"),document.getElementById("fonteTamanho").value);
+ localStorage.setItem(chavePersonalizacao("rotaEstiloCartoes"),document.getElementById("estiloCartoes").value);
  const arquivo=document.getElementById("logoApp").files[0];
  if(arquivo){
   const leitor=new FileReader();
