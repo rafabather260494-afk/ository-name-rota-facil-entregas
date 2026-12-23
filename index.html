@@ -546,8 +546,36 @@ main>section:not(#home) button.secondary{
 
 /* 1 - PREMIUM */
 body.painel-premium .home-pro-indicador{
+ background:#ffc928 !important;
+ color:#102b50 !important;
+ border:1px solid #e5b51d;
+ border-bottom:4px solid #102b50;
  border-radius:18px;
- border-bottom:4px solid #ffc928;
+ box-shadow:0 5px 14px #102b5020;
+}
+body.painel-premium .home-pro-indicador strong,
+body.painel-premium .home-pro-indicador small{
+ color:#102b50 !important;
+}
+
+.home-pro-rota-iniciar{
+ display:block;
+ width:100%;
+ padding:15px;
+ margin:12px 0 16px;
+ border:0;
+ border-radius:15px;
+ background:#ffc928 !important;
+ color:#102b50 !important;
+ font-weight:800;
+ font-size:15px;
+ box-shadow:0 5px 14px #102b5020;
+}
+.home-pro-rota-iniciar small{
+ display:block;
+ margin-top:5px;
+ color:#102b50 !important;
+ font-weight:500;
 }
 
 /* 2 - COMPACTO */
@@ -2067,6 +2095,11 @@ function mudarSlideLogin(d){
 
     <div class="home-pro-painel-slide">
       <h3 class="home-pro-titulo">ROTA INTELIGENTE</h3>
+
+      <button type="button" class="home-pro-rota-iniciar" onclick="irParaProximaEntrega()">
+        🚚 INICIAR ROTA INTELIGENTE
+        <small>Encontrar a próxima entrega usando o GPS</small>
+      </button>
 
   <div class="home-pro-rota">
     <h3>⏱️ Previsão da rota</h3>
