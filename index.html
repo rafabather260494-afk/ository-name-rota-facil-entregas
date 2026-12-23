@@ -3730,58 +3730,153 @@ document.getElementById("listaBairros").innerHTML=
 atualizarRelatorio(dados);
 }
 
+
+let relatorioDados=[];
+let relatorioPeriodoAtual="todos";
+
 function atualizarRelatorio(dados){
-
- const total=dados.length;
-
- const entregues=dados.filter(d=>d.status==="entregue").length;
-
- const naoEntregues=dados.filter(d=>d.status==="nao_entregue").length;
-
- const pendentes=total-entregues-naoEntregues;
-
- const dias={};
-
- dados.forEach(d=>{
-  const dia=new Date(d.data).toLocaleDateString("pt-BR");
-
-  if(!dias[dia]){
-   dias[dia]={total:0,entregues:0,pendentes:0,naoEntregues:0};
-  }
-
-  dias[dia].total++;
-
-  if(d.status==="entregue"){
-   dias[dia].entregues++;
-  }else if(d.status==="nao_entregue"){
-   dias[dia].naoEntregues++;
-  }else{
-   dias[dia].pendentes++;
-  }
- });
-
- document.getElementById("relatorioLista").innerHTML=`
-  <h3>Resumo geral</h3>
-  <p>📦 Total: ${total}</p>
-  <p>🟢 Entregues: ${entregues}</p>
-  <p>🟠 Pendentes: ${pendentes}</p>
-  <p>🔴 Não entregues: ${naoEntregues}</p>
-
-  <h3>Relatório por dia</h3>
-
-  ${Object.entries(dias).map(([dia,r])=>`
-   <div class="record">
-    <strong>${dia}</strong>
-    <p>Total: ${r.total}</p>
-    <p>🟢 Entregues: ${r.entregues}</p>
-    <p>🟠 Pendentes: ${r.pendentes}</p>
-    <p>🔴 Não entregues: ${r.naoEntregues}</p>
-   </div>
-  `).join("")||"Nenhuma encomenda registrada."}
- `;
+ relatorioDados=Array.isArray(dados)?dados.slice():[];
+ montarRelatorio();
 }
 
+function filtrarRelatorio(periodo){
+ relatorioPeriodoAtual=periodo;
+ montarRelatorio();
+}
 
+function montarRelatorio(){
+ const agora=new Date();
+ let inicio=null;
+ const periodo=relatorioPeriodoAtual;
+
+ if(periodo==="hoje"){
+  inicio=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate());
+ }else if(periodo==="7dias"){
+  inicio=new Date(agora);
+  inicio.setDate(inicio.getDate()-6);
+  inicio.setHours(0,0,0,0);
+ }else if(periodo==="mes"){
+  inicio=new Date(agora.getFullYear(),agora.getMonth(),1);
+ }
+
+ const dados=relatorioDados.filter(d=>{
+  if(!inicio) return true;
+  const data=new Date(d.data);
+  return !isNaN(data.getTime()) && data>=inicio && data<=agora;
+ });
+
+ const total=dados.length;
+ const entregues=dados.filter(d=>d.status==="entregue").length;
+ const falhas=dados.filter(d=>d.status==="nao_entregue").length;
+ const pendentes=total-entregues-falhas;
+ const percentual=total?Math.round(entregues/total*100):0;
+
+ const moeda=v=>Number(v||0).toLocaleString("pt-BR",{
+  style:"currency",currency:"BRL"
+ });
+
+ const comissoes=dados.filter(d=>
+  d.status==="entregue" && d.comissaoRegistrada
+ );
+ const totalComissoes=comissoes.reduce(
+  (s,d)=>s+Number(d.valorComissao||0),0
+ );
+
+ const empresas={};
+ comissoes.forEach(d=>{
+  const nome=d.empresaComissaoNome||d.plataforma||"Sem identificação";
+  if(!empresas[nome]) empresas[nome]={pacotes:0,total:0};
+  empresas[nome].pacotes++;
+  empresas[nome].total+=Number(d.valorComissao||0);
+ });
+
+ const dias={};
+ dados.forEach(d=>{
+  const data=new Date(d.data);
+  const chave=isNaN(data.getTime())?"Data não informada":
+   data.toLocaleDateString("pt-BR");
+  if(!dias[chave]) dias[chave]={total:0,entregues:0,pendentes:0,falhas:0};
+  dias[chave].total++;
+  if(d.status==="entregue") dias[chave].entregues++;
+  else if(d.status==="nao_entregue") dias[chave].falhas++;
+  else dias[chave].pendentes++;
+ });
+
+ const empresasHTML=Object.entries(empresas)
+  .sort((a,b)=>b[1].total-a[1].total)
+  .map(([nome,r])=>`
+   <div class="record">
+    <strong>${seguro(nome)}</strong>
+    <p>📦 ${r.pacotes} pacote(s) entregue(s)</p>
+    <strong style="color:#16834a;">${moeda(r.total)}</strong>
+   </div>
+  `).join("");
+
+ const diasHTML=Object.entries(dias)
+  .sort((a,b)=>{
+   const converter=x=>{
+    const p=x.split("/");
+    return p.length===3?new Date(p[2],p[1]-1,p[0]):new Date(0);
+   };
+   return converter(b[0])-converter(a[0]);
+  })
+  .map(([dia,r])=>`
+   <div class="record">
+    <strong>${seguro(dia)}</strong>
+    <p>📦 Total: ${r.total}</p>
+    <p style="color:#16834a;">🟢 Entregues: ${r.entregues}</p>
+    <p style="color:#b7791f;">🟠 Pendentes: ${r.pendentes}</p>
+    <p style="color:#c0392b;">🔴 Não entregues: ${r.falhas}</p>
+   </div>
+  `).join("");
+
+ const area=document.getElementById("relatorioLista");
+ if(!area) return;
+
+ area.innerHTML=`
+  <div style="background:#102b4e;color:white;padding:18px;border-radius:16px;margin-bottom:16px;">
+   <h3 style="margin-top:0;">📊 CENTRAL DE RELATÓRIOS</h3>
+   <label for="filtroRelatorio">Período do relatório</label>
+   <select id="filtroRelatorio" onchange="filtrarRelatorio(this.value)"
+    style="width:100%;padding:12px;border-radius:9px;margin-top:8px;">
+    <option value="todos">Todo o período</option>
+    <option value="hoje">Hoje</option>
+    <option value="7dias">Últimos 7 dias</option>
+    <option value="mes">Este mês</option>
+   </select>
+  </div>
+
+  <h3>📦 Desempenho das entregas</h3>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+   <div class="card"><small>Total de pacotes</small><h2>${total}</h2></div>
+   <div class="card"><small>Entregues</small><h2 style="color:#16834a;">${entregues}</h2></div>
+   <div class="card"><small>Pendentes</small><h2 style="color:#b7791f;">${pendentes}</h2></div>
+   <div class="card"><small>Não entregues</small><h2 style="color:#c0392b;">${falhas}</h2></div>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+   <strong>Taxa de conclusão: ${percentual}%</strong>
+   <div style="height:12px;background:#e5eaf0;border-radius:20px;margin-top:10px;overflow:hidden;">
+    <div style="height:100%;width:${percentual}%;background:#16834a;"></div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:22px;">💰 Resultado financeiro</h3>
+  <div class="card">
+   <small>Comissões registradas</small>
+   <h2 style="color:#16834a;">${moeda(totalComissoes)}</h2>
+   <p>${comissoes.length} pacote(s) com comissão registrada</p>
+  </div>
+
+  <h3 style="margin-top:22px;">🚚 Por transportadora</h3>
+  ${empresasHTML||"<p>Nenhuma comissão registrada neste período.</p>"}
+
+  <h3 style="margin-top:22px;">📅 Entregas por dia</h3>
+  ${diasHTML||"<p>Nenhuma entrega registrada neste período.</p>"}
+ `;
+
+ document.getElementById("filtroRelatorio").value=periodo;
+}
 
 async function registrarLocal(id){
  if(!navigator.geolocation){
