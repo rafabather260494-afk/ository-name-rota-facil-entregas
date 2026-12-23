@@ -3191,6 +3191,7 @@ document.addEventListener("visibilitychange",function(){
 });
 
 window.addEventListener("popstate",function(event){
+ alert("O Android acionou o evento de voltar.");
  if(window.rotaArquivoEmSegundoPlano){
   window.rotaPopstateIgnorado=true;
   history.pushState({rotaFacilGuard:true},"");
