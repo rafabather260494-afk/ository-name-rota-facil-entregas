@@ -1345,62 +1345,228 @@ body > footer {
  .perfil-pro-resumo strong{font-size:20px}
 }
 
+
+/* ENTRADA PREMIUM ROTA FACIL PRO */
+#telaLogin{
+ display:none;
+ min-height:100vh;
+ box-sizing:border-box;
+ padding:28px 18px;
+ align-items:center;
+ justify-content:center;
+ background:
+ radial-gradient(ellipse at 80% 15%,rgba(17,116,190,.42),transparent 38%),
+ linear-gradient(135deg,#06152f,#102b50 58%,#071a37);
+ color:#fff;
+ font-family:Arial,Helvetica,sans-serif;
+}
+#telaLogin .rf-login-shell{
+ width:100%;
+ max-width:1050px;
+ min-height:620px;
+ display:grid;
+ grid-template-columns:1fr 420px;
+ overflow:hidden;
+ border:1px solid rgba(91,160,232,.35);
+ border-radius:28px;
+ background:#0a1c3d;
+ box-shadow:0 25px 80px #0008;
+}
+#telaLogin .rf-showcase{
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ padding:38px;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at 70% 45%,rgba(20,125,202,.35),transparent 42%),
+ linear-gradient(145deg,#102f5c,#06152f);
+}
+#telaLogin .rf-brand{display:flex;align-items:center;gap:13px}
+#telaLogin .rf-brand-icon{font-size:38px}
+#telaLogin .rf-brand strong{display:block;font-size:23px;letter-spacing:1px}
+#telaLogin .rf-brand strong b,
+#telaLogin .rf-mobile-brand b{color:#ffc928}
+#telaLogin .rf-brand small{display:block;color:#9db9dc!important;font-size:9px;letter-spacing:2px;margin-top:5px}
+#telaLogin .rf-slides{position:relative;min-height:330px;display:flex;align-items:center}
+#telaLogin .rf-slide{display:none;animation:rfEntrada .4s ease;max-width:440px}
+#telaLogin .rf-slide.active{display:block}
+@keyframes rfEntrada{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+#telaLogin .rf-slide-icon{display:block;font-size:65px;margin-bottom:20px}
+#telaLogin .rf-eyebrow{color:#ffc928;font-size:11px;font-weight:900;letter-spacing:3px}
+#telaLogin .rf-slide h2{color:#fff;font-size:clamp(34px,5vw,53px);line-height:1.08;margin:14px 0;font-weight:900}
+#telaLogin .rf-slide p{color:#c2d2e8;font-size:16px;line-height:1.7;max-width:370px}
+#telaLogin .rf-slide-tag{display:inline-block;margin-top:15px;padding:10px 15px;border:1px solid #426a9c;border-radius:30px;color:#ffda61;font-weight:700;font-size:13px}
+#telaLogin .rf-slide-controls{display:flex;align-items:center;gap:18px}
+#telaLogin .rf-slide-controls>button{width:38px;min-height:38px;padding:0;border-radius:50%;background:#193c69;color:#fff;font-size:25px}
+#telaLogin .rf-dots{display:flex;gap:8px}
+#telaLogin .rf-dots button{width:9px;min-height:9px;height:9px;padding:0;border-radius:20px;background:#607b9e}
+#telaLogin .rf-dots button.active{width:27px;background:#ffc928}
+#telaLogin .rf-showcase-footer{font-size:10px;letter-spacing:2px;color:#8faed4}
+#telaLogin .rf-login-panel{display:flex;flex-direction:column;justify-content:center;padding:38px 32px;background:#fff;color:#17243a}
+#telaLogin .rf-mobile-brand{display:none}
+#telaLogin .rf-welcome span{color:#b18400;font-size:10px;font-weight:900;letter-spacing:2px}
+#telaLogin .rf-welcome h2{color:#102b50;font-size:27px;margin:8px 0}
+#telaLogin .rf-welcome p{color:#718096;font-size:13px;margin:0 0 22px}
+#telaLogin .rf-login-panel label{color:#243c5c;margin:15px 0 7px}
+#telaLogin .rf-login-panel input{
+ width:100%;min-height:49px;box-sizing:border-box;padding:13px;
+ border:1px solid #d8e1ed;border-radius:11px;background:#f7f9fc;color:#17243a;
+}
+#telaLogin .rf-login-panel input::placeholder{color:#91a0b4}
+#telaLogin .rf-login-panel>div>input{min-width:0}
+#telaLogin #formLogin>div:has(>input),
+#telaLogin #formNovaSenha>div:has(>input){display:flex;gap:8px;align-items:center}
+#telaLogin #formLogin>div>button,
+#telaLogin #formNovaSenha>div>button{flex:0 0 48px;width:48px;min-width:48px;margin:0;background:#eaf0f8;color:#173b63;border:1px solid #d8e1ed}
+#telaLogin .rf-login-panel .rf-btn-primary,
+#telaLogin .rf-login-panel .rf-btn-outline{width:100%;min-height:52px;margin-top:19px;border-radius:11px;font-weight:900}
+#telaLogin .rf-login-panel .rf-btn-primary{background:linear-gradient(100deg,#ffd447,#ffbd08);color:#102b50;box-shadow:0 7px 16px #dba90035}
+#telaLogin .rf-login-panel .rf-btn-primary span{float:right;font-size:19px}
+#telaLogin .rf-login-panel .rf-btn-outline{background:#fff;color:#102b50;border:1.5px solid #d6a900}
+#telaLogin .rf-or{display:flex;align-items:center;gap:12px;margin-top:15px;color:#91a0b4;font-size:12px}
+#telaLogin .rf-or:before,#telaLogin .rf-or:after{content:"";height:1px;flex:1;background:#e1e7f0}
+#telaLogin .rf-login-panel .rf-forgot{display:block;width:100%;background:transparent;color:#1673b8;box-shadow:none;margin-top:9px}
+#telaLogin #mensagemAuth{color:#b42318!important;font-size:13px}
+#telaLogin .rf-trial{display:block;text-align:center;color:#64748b!important;margin-top:12px}
+#telaLogin .rf-security{text-align:center;color:#91a0b4;font-size:11px;margin-top:18px}
+@media(max-width:760px){
+ #telaLogin{padding:12px;align-items:flex-start}
+ #telaLogin .rf-login-shell{max-width:470px;min-height:0;grid-template-columns:1fr;border-radius:22px}
+ #telaLogin .rf-showcase{padding:22px 22px 17px;min-height:285px}
+ #telaLogin .rf-brand{display:none}
+ #telaLogin .rf-mobile-brand{display:block;text-align:center;color:#102b50;font-weight:900;font-size:20px;margin-bottom:20px}
+ #telaLogin .rf-slides{min-height:205px}
+ #telaLogin .rf-slide-icon{font-size:40px;margin-bottom:8px}
+ #telaLogin .rf-slide h2{font-size:31px;margin:7px 0}
+ #telaLogin .rf-slide p{font-size:13px;line-height:1.5;margin:7px 0}
+ #telaLogin .rf-slide-tag{margin-top:5px;padding:7px 11px}
+ #telaLogin .rf-showcase-footer{display:none}
+ #telaLogin .rf-login-panel{padding:25px 23px}
+}
+@media(max-width:360px){
+ #telaLogin .rf-showcase{min-height:265px}
+ #telaLogin .rf-slide h2{font-size:27px}
+ #telaLogin .rf-login-panel{padding:20px 16px}
+}
+/* FIM ENTRADA PREMIUM */
+
 </style>
 </head>
 
 
 <body>
 
-<section id="telaLogin" style="display:none;min-height:100vh;background:linear-gradient(135deg,#102b50,#167b91);padding:25px 18px;align-items:center;justify-content:center;">
-  <div style="background:white;padding:25px;border-radius:20px;width:100%;max-width:420px;margin:auto;">
-    <h1 style="text-align:center;color:#102b50;">🚚 ROTA FÁCIL PRO</h1>
-    <p style="text-align:center;color:#718096;">Acesse sua conta para continuar</p>
 
-    <div id="formLogin">
-      <h2>Entrar</h2>
-      <label>E-mail</label>
-      <input id="loginEmail" type="email" placeholder="Seu e-mail">
-      <label>Senha</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="loginSenha" type="password" placeholder="Sua senha" style="flex:1;min-width:0;">
-        <button type="button" onclick="alternarSenha('loginSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button>
-      </div>
-      <button type="button" onclick="entrarSupabase()">Entrar</button>
-      <button type="button" class="secondary" onclick="mostrarCadastroAuth()">Criar minha conta</button>
-      <button type="button" class="secondary" onclick="recuperarSenhaAuth()">Esqueci minha senha</button>
+<section id="telaLogin">
+ <div class="rf-login-shell">
+
+  <div class="rf-showcase">
+   <div class="rf-brand">
+    <span class="rf-brand-icon">🚚</span>
+    <div><strong>ROTA FÁCIL <b>PRO</b></strong><small>GESTÃO INTELIGENTE DE ENTREGAS</small></div>
+   </div>
+
+   <div class="rf-slides">
+    <article class="rf-slide active">
+     <span class="rf-slide-icon">🗺️</span>
+     <span class="rf-eyebrow">INTELIGÊNCIA NA ROTA</span>
+     <h2>Sua entrega.<br>Seu caminho.</h2>
+     <p>Organize seus destinos e tenha suas entregas sempre sob controle.</p>
+     <div class="rf-slide-tag">✓ Rotas inteligentes</div>
+    </article>
+    <article class="rf-slide">
+     <span class="rf-slide-icon">💰</span>
+     <span class="rf-eyebrow">CONTROLE TOTAL</span>
+     <h2>Seu trabalho<br>vale mais.</h2>
+     <p>Acompanhe pacotes, comissões e resultados em um só lugar.</p>
+     <div class="rf-slide-tag">✓ Controle de ganhos</div>
+    </article>
+    <article class="rf-slide">
+     <span class="rf-slide-icon">📦</span>
+     <span class="rf-eyebrow">TUDO ORGANIZADO</span>
+     <h2>Mais agilidade.<br>Menos esforço.</h2>
+     <p>Histórico de clientes, entregas e informações sempre acessíveis.</p>
+     <div class="rf-slide-tag">✓ Gestão simplificada</div>
+    </article>
+   </div>
+
+   <div class="rf-slide-controls">
+    <button type="button" onclick="mudarSlideLogin(-1)" aria-label="Slide anterior">‹</button>
+    <div class="rf-dots">
+     <button type="button" class="active" onclick="irSlideLogin(0)" aria-label="Slide 1"></button>
+     <button type="button" onclick="irSlideLogin(1)" aria-label="Slide 2"></button>
+     <button type="button" onclick="irSlideLogin(2)" aria-label="Slide 3"></button>
     </div>
-
-    <div id="formCadastro" style="display:none;">
-      <h2>Criar conta</h2>
-      <label>Nome completo</label>
-      <input id="cadastroNome" type="text" placeholder="Seu nome">
-      <label>E-mail</label>
-      <input id="cadastroEmail" type="email" placeholder="Seu e-mail">
-      <label>Senha</label>
-      <input id="cadastroSenha" type="password" placeholder="Mínimo de 6 caracteres">
-      <button type="button" onclick="cadastrarSupabase()">Criar conta grátis</button>
-      <button type="button" class="secondary" onclick="mostrarLoginAuth()">Voltar ao login</button>
-    </div>
-
-    <div id="formNovaSenha" style="display:none;">
-      <h2>Cadastrar nova senha</h2>
-      <label>Nova senha</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="novaSenha" type="password" placeholder="Mínimo de 6 caracteres" style="flex:1;min-width:0;">
-        <button type="button" onclick="alternarSenha('novaSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button>
-      </div>
-      <label>Confirmar nova senha</label>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input id="confirmarNovaSenha" type="password" placeholder="Digite novamente" style="flex:1;min-width:0;">
-        <button type="button" onclick="alternarSenha('confirmarNovaSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button>
-      </div>
-      <button type="button" onclick="salvarNovaSenha()">Salvar nova senha</button>
-    </div>
-
-    <p id="mensagemAuth" style="text-align:center;color:#b42318;"></p>
-    <small style="display:block;text-align:center;">7 dias grátis • Depois R$ 59,90/mês</small>
+    <button type="button" onclick="mudarSlideLogin(1)" aria-label="Próximo slide">›</button>
+   </div>
+   <div class="rf-showcase-footer">ENTREGAS MAIS SIMPLES. RESULTADOS MAIORES.</div>
   </div>
+
+  <div class="rf-login-panel">
+   <div class="rf-mobile-brand">🚚 ROTA FÁCIL <b>PRO</b></div>
+   <div id="formLogin">
+    <div class="rf-welcome">
+     <span>SEJA BEM-VINDO(A)</span>
+     <h2>Acesse sua conta</h2>
+     <p>Entre para continuar sua operação.</p>
+    </div>
+    <label>E-mail</label>
+    <input id="loginEmail" type="email" placeholder="Seu e-mail" autocomplete="username">
+    <label>Senha</label>
+    <div>
+     <input id="loginSenha" type="password" placeholder="Sua senha" autocomplete="current-password">
+     <button type="button" onclick="alternarSenha('loginSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button>
+    </div>
+    <button class="rf-btn-primary" type="button" onclick="entrarSupabase()">ENTRAR NA MINHA CONTA <span>→</span></button>
+    <div class="rf-or"><span>OU</span></div>
+    <button class="rf-btn-outline" type="button" onclick="mostrarCadastroAuth()">CRIAR MINHA CONTA</button>
+    <button class="rf-forgot" type="button" onclick="recuperarSenhaAuth()">Esqueci minha senha</button>
+   </div>
+
+   <div id="formCadastro" style="display:none;">
+    <div class="rf-welcome"><span>COMECE AGORA</span><h2>Criar sua conta</h2><p>Prepare sua operação para ir mais longe.</p></div>
+    <label>Nome completo</label>
+    <input id="cadastroNome" type="text" placeholder="Seu nome">
+    <label>E-mail</label>
+    <input id="cadastroEmail" type="email" placeholder="Seu e-mail">
+    <label>Senha</label>
+    <input id="cadastroSenha" type="password" placeholder="Mínimo de 6 caracteres">
+    <button class="rf-btn-primary" type="button" onclick="cadastrarSupabase()">CRIAR CONTA GRÁTIS <span>→</span></button>
+    <button class="rf-btn-outline" type="button" onclick="mostrarLoginAuth()">VOLTAR AO LOGIN</button>
+   </div>
+
+   <div id="formNovaSenha" style="display:none;">
+    <div class="rf-welcome"><span>SEGURANÇA DA CONTA</span><h2>Nova senha</h2><p>Cadastre uma nova senha para acessar sua conta.</p></div>
+    <label>Nova senha</label>
+    <div><input id="novaSenha" type="password" placeholder="Mínimo de 6 caracteres"><button type="button" onclick="alternarSenha('novaSenha',this)" aria-label="Mostrar senha">👁</button></div>
+    <label>Confirmar nova senha</label>
+    <div><input id="confirmarNovaSenha" type="password" placeholder="Digite novamente"><button type="button" onclick="alternarSenha('confirmarNovaSenha',this)" aria-label="Mostrar senha">👁</button></div>
+    <button class="rf-btn-primary" type="button" onclick="salvarNovaSenha()">SALVAR NOVA SENHA</button>
+   </div>
+
+   <p id="mensagemAuth" style="text-align:center;"></p>
+   <small class="rf-trial">7 dias grátis • 1º mês R$ 19,90 • depois R$ 59,90/mês</small>
+   <div class="rf-security">🔒 Acesso seguro à sua operação</div>
+  </div>
+ </div>
 </section>
+<script>
+let rfSlideAtual = 0;
+function irSlideLogin(n){
+ const slides=document.querySelectorAll("#telaLogin .rf-slide");
+ const dots=document.querySelectorAll("#telaLogin .rf-dots button");
+ if(!slides.length) return;
+ rfSlideAtual=(n+slides.length)%slides.length;
+ slides.forEach((el,i)=>el.classList.toggle("active",i===rfSlideAtual));
+ dots.forEach((el,i)=>el.classList.toggle("active",i===rfSlideAtual));
+}
+function mudarSlideLogin(d){
+ irSlideLogin(rfSlideAtual+d);
+}
+</script>
+
 
 
 <header id="cabecalhoApp">
