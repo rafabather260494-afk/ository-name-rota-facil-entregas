@@ -1481,95 +1481,111 @@ body > footer {
 /* FIM ENTRADA PREMIUM */
 
 
-/* TUTORIAL 3D MODERNO */
+/* TUTORIAL PREMIUM ROTA FACIL PRO */
 #rotaTutorialOverlay{
  position:fixed;inset:0;z-index:99999;display:none;
- align-items:center;justify-content:center;padding:12px;
- background:radial-gradient(circle at top,#28618c,#102c4b 55%,#07182c);
+ align-items:center;justify-content:center;padding:14px;
+ background:radial-gradient(ellipse at 50% 0%,#244d78 0%,#091a30 58%,#030b16 100%);
+ backdrop-filter:blur(12px);
 }
 #rotaTutorialCard{
- position:relative;width:100%;max-width:540px;max-height:95vh;
- overflow:auto;background:linear-gradient(145deg,#173f67,#0b2340);
- color:white;border:1px solid #ffffff30;border-radius:28px;
- padding:23px;box-shadow:0 25px 70px #0009;
- perspective:1000px;touch-action:pan-y;
+ position:relative;width:100%;max-width:490px;max-height:94vh;
+ overflow-y:auto;overflow-x:hidden;padding:25px 24px 20px;
+ color:#fff!important;
+ background:linear-gradient(155deg,#142f50 0%,#091a30 65%,#071426 100%);
+ border:1px solid #d9b75b66;border-radius:26px;
+ box-shadow:0 30px 90px #000b,0 0 35px #3d83bb22,inset 0 1px 0 #ffffff20;
+ touch-action:pan-y;
+}
+#rotaTutorialCard:before{
+ content:"";position:absolute;top:0;left:12%;right:12%;height:2px;
+ background:linear-gradient(90deg,transparent,#f4d47c,transparent);
 }
 #rotaTutorialCard .rt-topo{
- color:#f7d45d;font-size:11px;font-weight:900;
- letter-spacing:1.7px;text-align:center;
+ color:#fff!important;text-align:center;font-size:11px;
+ font-weight:900;letter-spacing:2px;padding:4px 0 12px;
 }
 #rotaTutorialCard .rt-progresso{
- height:6px;background:#ffffff25;border-radius:20px;
- overflow:hidden;margin:16px 0 10px;
+ height:5px;background:#ffffff20;border-radius:20px;
+ overflow:hidden;margin:12px 0 13px;
 }
 #rotaTutorialCard .rt-progresso span{
- display:block;height:100%;background:linear-gradient(90deg,#f5c943,#fff0a6);
- transition:width .35s;
+ display:block;height:100%;
+ background:linear-gradient(90deg,#b88b35,#ffe6a0);
+ box-shadow:0 0 12px #e9c66b88;transition:width .4s ease;
 }
 #rotaTutorialCard .rt-pontos{
- display:flex;gap:7px;justify-content:center;margin:12px 0 18px;
+ display:flex;gap:7px;justify-content:center;margin:12px 0 20px;
 }
 #rotaTutorialCard .rt-pontos span{
- width:7px;height:7px;border-radius:10px;background:#ffffff45;
- transition:all .25s;
+ width:6px;height:6px;border-radius:20px;background:#ffffff40;
+ transition:all .3s;
 }
 #rotaTutorialCard .rt-pontos span.ativa{
- width:24px;background:#f5c943;box-shadow:0 0 12px #f5c94388;
+ width:23px;background:#f1ce78;box-shadow:0 0 10px #f1ce7880;
 }
 #rotaTutorialCard .rt-etapa{
- display:none;position:relative;min-height:290px;text-align:center;padding:8px 5px;
+ display:none;position:relative;min-height:300px;
+ text-align:center;padding:8px 5px;
 }
 #rotaTutorialCard .rt-etapa.ativa{
- display:block;animation:rtEntrada3D .4s ease both;
+ display:block;animation:rtEntradaPremium .45s ease both;
 }
-@keyframes rtEntrada3D{
- from{opacity:0;transform:translateX(25px) rotateY(-7deg) scale(.97)}
- to{opacity:1;transform:translateX(0) rotateY(0) scale(1)}
+@keyframes rtEntradaPremium{
+ from{opacity:0;transform:translateY(15px) scale(.98)}
+ to{opacity:1;transform:translateY(0) scale(1)}
 }
 #rotaTutorialCard .rt-icone{
  display:flex;align-items:center;justify-content:center;
- width:140px;height:140px;margin:15px auto 24px;
- border-radius:38px;font-size:76px;
- background:linear-gradient(145deg,#fff0a0,#f5c943 48%,#d99718);
- box-shadow:0 16px 0 #98650f,0 24px 32px #0006,
- inset 0 5px 8px #fff9,inset 0 -8px 12px #9b641b66;
- transform:perspective(500px) rotateX(7deg) rotateY(-7deg);
- text-shadow:0 5px 2px #86570b55;
+ width:150px;height:150px;margin:12px auto 25px;
+ border-radius:42px;font-size:76px;
+ background:radial-gradient(circle at 30% 20%,#fff4ca 0%,#e8c46c 35%,#9d712d 100%);
+ border:1px solid #ffe7a5;
+ box-shadow:0 18px 35px #0007,0 0 32px #e6bd6540,
+ inset 0 3px 8px #ffffffa8,inset 0 -10px 18px #60411666;
+ transform:perspective(700px) rotateX(5deg);
+ text-shadow:0 5px 8px #49300c66;
 }
 #rotaTutorialCard h2{
- color:#fff;font-size:25px;line-height:1.2;margin:12px 0;
- font-weight:900;text-shadow:0 2px 8px #0003;
+ color:#fff!important;font-size:25px;line-height:1.22;
+ margin:12px 0 17px;font-weight:900;letter-spacing:-.4px;
 }
-#rotaTutorialCard p{color:#dce9f7;line-height:1.6;font-size:15px}
-#rotaTutorialCard p strong{color:#ffe17a}
+#rotaTutorialCard p{
+ color:#fff!important;line-height:1.7;font-size:15px;
+ font-weight:400;margin:10px 0;
+}
+#rotaTutorialCard p strong{color:#ffe19a!important}
 #rotaTutorialCard .rt-contador{
- color:#c5d7e9;font-size:12px;font-weight:800;text-align:center;
+ color:#fff!important;font-size:12px;font-weight:800;
+ text-align:center;letter-spacing:.5px;
 }
-#rotaTutorialCard .rt-acoes{display:flex;gap:10px;margin-top:18px}
+#rotaTutorialCard .rt-acoes{display:flex;gap:12px;margin-top:19px}
 #rotaTutorialCard .rt-acoes button{
- flex:1;min-height:49px;border:0;border-radius:15px;
- font-weight:900;padding:11px;cursor:pointer;
+ flex:1;min-height:50px;border-radius:13px;
+ font-weight:900;padding:12px;border:1px solid transparent;
+ cursor:pointer;
 }
 #rotaTutorialCard .rt-voltar{
- background:#ffffff18;color:white;border:1px solid #ffffff35;
+ background:#ffffff12;color:#fff!important;
+ border-color:#ffffff45!important;
 }
 #rotaTutorialCard .rt-voltar:disabled{opacity:.35}
 #rotaTutorialCard .rt-avancar{
- background:linear-gradient(135deg,#ffe77d,#f2bd27);
- color:#142f4d;box-shadow:0 5px 0 #a97812;
+ color:#172a40!important;
+ background:linear-gradient(135deg,#fff0bb,#e5bd62 55%,#bd8d39);
+ box-shadow:0 5px 16px #0005,inset 0 1px 0 #fff;
 }
 #rotaTutorialCard .rt-pular{
- display:block;margin:15px auto 0;background:transparent;
- color:#c9d9e8;border:0;padding:9px;font-weight:700;
+ display:block;margin:14px auto 0;background:transparent;
+ color:#fff!important;border:0;padding:10px;font-weight:700;
 }
 @media(max-width:480px){
- #rotaTutorialCard{padding:19px 16px;border-radius:24px}
- #rotaTutorialCard .rt-icone{width:125px;height:125px;font-size:68px}
+ #rotaTutorialOverlay{padding:10px}
+ #rotaTutorialCard{padding:21px 17px 17px;border-radius:23px}
+ #rotaTutorialCard .rt-icone{width:132px;height:132px;font-size:67px}
  #rotaTutorialCard h2{font-size:22px}
  #rotaTutorialCard p{font-size:14px}
 }
-
-
 </style>
 </head>
 
