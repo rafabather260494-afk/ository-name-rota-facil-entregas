@@ -956,14 +956,12 @@ button.secondary {
 }
 
 #cadastro .card > button,
-#personalizar .card > button,
 #ganhos .card > button,
 #relatorio > button {
   margin-top: 13px;
 }
 
 #cadastro .card > button:last-child,
-#personalizar .card > button:last-child {
   width: 100%;
   min-height: 54px;
   background: var(--rota-amarelo);
@@ -1193,12 +1191,6 @@ button.secondary {
 #historicoGanhos {
   overflow-x: auto;
   line-height: 1.7;
-}
-
-/* PERSONALIZACAO */
-
-#personalizar .card h3 {
-  margin-top: 20px;
 }
 
 /* ASSINATURA */
@@ -2134,7 +2126,6 @@ function mudarSlideLogin(d){
     <button class="home-pro-atalho" onclick="abrir('bairros')"><span>📦</span>ENTREGAS</button>
     <button class="home-pro-atalho" onclick="abrir('lista')"><span>👥</span>CLIENTES SALVOS</button>
     <button class="home-pro-atalho" onclick="abrir('relatorio')"><span>📊</span>RELATÓRIOS</button>
-    <button class="home-pro-atalho" onclick="abrir('personalizar')"><span>🎨</span>CONFIGURAÇÕES DO APLICATIVO</button>
     <button class="home-pro-atalho" onclick="abrir('assinatura')"><span>💳</span>ASSINATURA</button>
     <button class="home-pro-atalho" onclick="abrir('como-usar')"><span>📚</span>COMO USAR</button>
     <button class="home-pro-atalho" onclick="abrir('ajuda')"><span>🆘</span>AJUDA E SUPORTE</button>
@@ -2453,101 +2444,6 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
   <div id="historicoGanhos">Nenhuma comissão registrada.</div>
  </div>
 </section>
-<section id="personalizar" class="hidden">
-<button class="secondary" onclick="voltarTela()">← Voltar</button>
-<div style="background:linear-gradient(135deg,#102b50,#176b83);color:white;padding:20px;border-radius:16px;margin-bottom:16px">
-<small>ROTA FÁCIL PRO</small>
-<h2 style="color:white;margin:8px 0">⚙️ CONFIGURAÇÕES DO APLICATIVO</h2>
-<p style="color:white;margin:0">Personalize a aparência do seu aplicativo.</p>
-</div>
-<div class="card">
-<div style="background:#eef3fa;padding:15px;border-radius:12px;margin-bottom:16px">
-<h3 style="color:#102b50">🏷️ IDENTIDADE DO APLICATIVO</h3>
-<p>Nome, subtítulo e logotipo.</p>
-</div>
-<label>Nome do aplicativo</label>
-<input id="nomeApp" placeholder="ROTA FÁCIL">
-<label>Subtítulo</label>
-<input id="subtituloApp" placeholder="ENTREGAS INTELIGENTES">
-<h3>Logotipo</h3>
-<input type="file" id="logoApp" accept="image/*">
-<img id="previewLogo" class="photo hidden">
-</div>
-<div style="background:#eef3fa;padding:15px;border-radius:12px;margin:16px 0">
-<h3 style="color:#102b50">🎨 TEMAS E CORES</h3>
-<p>Escolha as cores e o modo de exibição.</p>
-<h3>Cor principal</h3>
-<label>Paleta de cores pronta</label>
-<select id="paletaApp" onchange="selecionarPaletaApp()">
- <option value="">Escolher uma paleta</option>
- <option value="#102b50">Azul profissional</option>
- <option value="#171717">Preto elegante</option>
- <option value="#263238">Grafite</option>
- <option value="#176b83">Azul oceano</option>
- <option value="#356859">Verde profissional</option>
- <option value="#654b91">Roxo moderno</option>
- <option value="#8b3038">Vermelho</option>
- <option value="#8a6418">Dourado</option>
-</select>
-<input type="color" id="corApp" value="#101d35" onchange="atualizarPreviaPersonalizacao()">
-<h3>Tema</h3>
-<select id="temaApp" onchange="atualizarPreviaPersonalizacao()"><option value="claro">Modo claro</option><option value="escuro">Modo escuro</option></select>
-</div>
-<div style="background:#eef3fa;padding:15px;border-radius:12px;margin:16px 0">
-<h3 style="color:#102b50">📊 MODELOS DE PAINEL</h3>
-<p>Escolha o formato visual da tela inicial.</p>
-
-<label>Modelo do painel</label>
-<select id="modeloPainel" onchange="atualizarPreviaPersonalizacao()">
- <option value="premium">Premium</option>
- <option value="compacto">Compacto</option>
- <option value="blocos">Blocos</option>
- <option value="executivo">Executivo</option>
- <option value="glass">Glass</option>
- <option value="minimalista">Minimalista</option>
- <option value="moderno">Moderno</option>
- <option value="logistica">Logística</option>
- <option value="blackgold">Black Gold</option>
- <option value="gradiente">Gradiente</option>
-</select>
-</div>
-<div style="background:#eef3fa;padding:15px;border-radius:12px;margin:16px 0">
-<h3 style="color:#102b50">🔤 LETRAS E CARTÕES</h3>
-<p>Ajuste o tamanho das letras e o formato dos cartões.</p>
-<label>Tamanho das letras</label>
-<select id="fonteTamanho" onchange="atualizarPreviaPersonalizacao()">
- <option value="padrao">Padrão</option>
- <option value="pequena">Pequena</option>
- <option value="grande">Grande</option>
-</select>
-
-<label>Formato dos cartões</label>
-<select id="estiloCartoes" onchange="atualizarPreviaPersonalizacao()">
- <option value="padrao">Padrão</option>
- <option value="quadrados">Quadrados</option>
- <option value="arredondados">Arredondados</option>
-</select>
-</div>
-
-<div class="card" style="margin-top:18px">
-<h3>👁️ PRÉ-VISUALIZAÇÃO</h3>
-<p>Veja uma demonstração das suas escolhas antes de salvar.</p>
-<div id="previaPersonalizacao" style="padding:16px;border-radius:16px;background:#102b50;color:white">
-<strong id="previaModelo">PAINEL PREMIUM</strong>
-<div id="previaCartao" style="margin-top:12px;padding:18px;border-radius:14px;background:#ffffff;color:#102b50">
-<small>DESEMPENHO DE ENTREGAS</small>
-<h2 style="margin:8px 0;color:#102b50">🚚 ROTA FÁCIL PRO</h2>
-<strong style="font-size:24px;color:#102b50">24 entregas</strong>
-<p style="color:#102b50">Painel de demonstração</p>
-</div>
-</div>
-</div>
-<button onclick="salvarPersonalizacao()">💾 SALVAR CONFIGURAÇÕES</button>
-<button type="button" class="secondary" onclick="restaurarPersonalizacaoPadrao()">↩️ RESTAURAR PADRÃO</button>
-
-</div>
-</section>
-
 <section id="assinatura" class="hidden">
 <button class="secondary" onclick="voltarTela()">← Voltar</button>
 <h2>💳 MINHA ASSINATURA</h2>
@@ -5580,40 +5476,8 @@ function fecharLeitorRastreio(){
   area.style.display = "none";
  }
 }
-function chavePersonalizacao(chave){
- const id=window.rotaUsuarioAtualId;
- if(!id || window.rotaUsuarioEhAdmin) return chave;
- return chave+"_"+id;
-}
-
-function aplicarPersonalizacao(){
- const id=window.rotaUsuarioAtualId;
- const padrao=!id;
- const nome=padrao?"🚚 ROTA FÁCIL":localStorage.getItem(chavePersonalizacao("rotaNomeApp"))||"🚚 ROTA FÁCIL";
- const subtitulo=padrao?"ENTREGAS INTELIGENTES":localStorage.getItem(chavePersonalizacao("rotaSubtituloApp"))||"ENTREGAS INTELIGENTES";
- const cor=padrao?"#101d35":localStorage.getItem(chavePersonalizacao("rotaCorApp"))||"#101d35";
- const tema=padrao?"claro":localStorage.getItem(chavePersonalizacao("rotaTemaApp"))||"claro";
- const logo=padrao?null:localStorage.getItem(chavePersonalizacao("rotaLogoApp"));
-
- document.getElementById("tituloApp").textContent=nome;
- document.getElementById("descricaoApp").textContent=subtitulo;
- document.getElementById("cabecalhoApp").style.background=cor;
- document.querySelectorAll("button:not(.secondary):not(.menuitem)").forEach(b=>b.style.background=cor);
- document.body.classList.toggle("tema-escuro",tema==="escuro");
-
- const img=document.getElementById("logoCabecalho");
- img.removeAttribute("src");
- img.style.display="none";
- if(logo){img.src=logo;img.style.display="block";}
-
- document.getElementById("nomeApp").value=nome;
- document.getElementById("subtituloApp").value=subtitulo;
- document.getElementById("corApp").value=cor;
- document.getElementById("temaApp").value=tema;
-
- const modelo=padrao?"premium":localStorage.getItem(chavePersonalizacao("rotaLayoutPainel"))||"premium";
- const fonte=padrao?"padrao":localStorage.getItem(chavePersonalizacao("rotaFonteTamanho"))||"padrao";
- const cartoes=padrao?"padrao":localStorage.getItem(chavePersonalizacao("rotaEstiloCartoes"))||"padrao";
+function aplicarVisualPadrao(){
+ document.body.classList.remove("tema-escuro");
 
  const modelos=["premium","compacto","blocos","executivo","glass","minimalista","moderno","logistica","blackgold","gradiente"];
  const fontes=["padrao","pequena","grande"];
@@ -5623,114 +5487,28 @@ function aplicarPersonalizacao(){
  fontes.forEach(v=>document.body.classList.remove("fonte-"+v));
  formatos.forEach(v=>document.body.classList.remove("cartoes-"+v));
 
- document.body.classList.add("painel-"+(modelos.includes(modelo)?modelo:"premium"));
- document.body.classList.add("fonte-"+(fontes.includes(fonte)?fonte:"padrao"));
- document.body.classList.add("cartoes-"+(formatos.includes(cartoes)?cartoes:"padrao"));
+ document.body.classList.add("painel-premium","fonte-padrao","cartoes-padrao");
 
- document.getElementById("modeloPainel").value=modelo;
- document.getElementById("fonteTamanho").value=fonte;
- document.getElementById("estiloCartoes").value=cartoes;
- atualizarPreviaPersonalizacao();
-}
+ const titulo=document.getElementById("tituloApp");
+ const descricao=document.getElementById("descricaoApp");
+ const cabecalho=document.getElementById("cabecalhoApp");
+ const logo=document.getElementById("logoCabecalho");
 
+ if(titulo) titulo.textContent="🚚 ROTA FÁCIL";
+ if(descricao) descricao.textContent="ENTREGAS INTELIGENTES";
+ if(cabecalho) cabecalho.style.background="#101d35";
 
+ document.querySelectorAll("button:not(.secondary):not(.menuitem)").forEach(b=>{
+  b.style.background="#101d35";
+ });
 
-function selecionarPaletaApp(){
- const paleta=document.getElementById("paletaApp").value;
- if(!paleta) return;
- document.getElementById("corApp").value=paleta;
- atualizarPreviaPersonalizacao();
-}
-
-function restaurarPersonalizacaoPadrao(){
- if(!window.rotaUsuarioAtualId){
-  alert("Entre na sua conta para restaurar as configurações.");
-  return;
+ if(logo){
+  logo.removeAttribute("src");
+  logo.style.display="none";
  }
- if(!confirm("Restaurar o visual original do aplicativo? Seus clientes e entregas serão preservados.")) return;
-
- [
-  "rotaNomeApp","rotaSubtituloApp","rotaCorApp","rotaTemaApp",
-  "rotaLogoApp","rotaLayoutPainel","rotaFonteTamanho","rotaEstiloCartoes"
- ].forEach(chave=>localStorage.removeItem(chavePersonalizacao(chave)));
-
- const arquivo=document.getElementById("logoApp");
- if(arquivo) arquivo.value="";
-
- aplicarPersonalizacao();
- alert("Configurações visuais restauradas!");
 }
 
-function atualizarPreviaPersonalizacao(){
- const area=document.getElementById("previaPersonalizacao");
- if(!area) return;
-
- const modelo=document.getElementById("modeloPainel").value;
- const cor=document.getElementById("corApp").value;
- const tema=document.getElementById("temaApp").value;
- const fonte=document.getElementById("fonteTamanho").value;
- const formato=document.getElementById("estiloCartoes").value;
-
- const nomes={
-  premium:"PREMIUM",compacto:"COMPACTO",blocos:"BLOCOS",
-  executivo:"EXECUTIVO",glass:"GLASS",minimalista:"MINIMALISTA",
-  moderno:"MODERNO",logistica:"LOGÍSTICA",
-  blackgold:"BLACK GOLD",gradiente:"GRADIENTE"
- };
-
- area.style.background=tema==="escuro"?"#111827":cor;
- area.style.color="#ffffff";
-
- document.getElementById("previaModelo").textContent="PAINEL "+(nomes[modelo]||"PREMIUM");
-
- const cartao=document.getElementById("previaCartao");
- cartao.style.background=tema==="escuro"?"#263449":"#ffffff";
- cartao.style.color=tema==="escuro"?"#ffffff":"#102b50";
- cartao.style.borderRadius=formato==="quadrados"?"5px":formato==="arredondados"?"25px":"14px";
- cartao.style.fontSize=fonte==="pequena"?"12px":fonte==="grande"?"18px":"15px";
-
- cartao.querySelector("h2").style.color=cartao.style.color;
- cartao.querySelector("strong").style.color=cartao.style.color;
- cartao.querySelector("p").style.color=cartao.style.color;
-}
-
-function salvarPersonalizacao(){
- if(!window.rotaUsuarioAtualId){
-  alert("Entre na sua conta para salvar a personalização.");
-  return;
- }
- const nome=document.getElementById("nomeApp").value.trim();
- const subtitulo=document.getElementById("subtituloApp").value.trim();
- const cor=document.getElementById("corApp").value;
- const tema=document.getElementById("temaApp").value;
- localStorage.setItem(chavePersonalizacao("rotaNomeApp"),nome||"🚚 ROTA FÁCIL");
- localStorage.setItem(chavePersonalizacao("rotaSubtituloApp"),subtitulo||"ENTREGAS INTELIGENTES");
- localStorage.setItem(chavePersonalizacao("rotaCorApp"),cor);
- localStorage.setItem(chavePersonalizacao("rotaTemaApp"),tema);
- localStorage.setItem(chavePersonalizacao("rotaLayoutPainel"),document.getElementById("modeloPainel").value);
- localStorage.setItem(chavePersonalizacao("rotaFonteTamanho"),document.getElementById("fonteTamanho").value);
- localStorage.setItem(chavePersonalizacao("rotaEstiloCartoes"),document.getElementById("estiloCartoes").value);
- const arquivo=document.getElementById("logoApp").files[0];
- if(arquivo){
-  const leitor=new FileReader();
-  leitor.onload=function(){
-   const imagem=new Image();
-   imagem.onload=function(){
-    const canvas=document.createElement("canvas");canvas.width=250;canvas.height=250;
-    const ctx=canvas.getContext("2d");
-    const escala=Math.min(250/imagem.width,250/imagem.height);
-    const largura=imagem.width*escala;const altura=imagem.height*escala;
-    ctx.drawImage(imagem,(250-largura)/2,(250-altura)/2,largura,altura);
-    localStorage.setItem(chavePersonalizacao("rotaLogoApp"),canvas.toDataURL("image/jpeg",0.75));
-    finalizarPersonalizacao();
-   };
-   imagem.src=leitor.result;
-  };
-  leitor.readAsDataURL(arquivo);
- }else{finalizarPersonalizacao();}
-}
-function finalizarPersonalizacao(){aplicarPersonalizacao();alert("Personalização salva com sucesso!");}
-document.addEventListener("DOMContentLoaded",aplicarPersonalizacao);
+document.addEventListener("DOMContentLoaded",aplicarVisualPadrao);
 document.addEventListener("DOMContentLoaded",()=>iniciarAutenticacao());
 
 
@@ -5837,7 +5615,7 @@ async function iniciarAutenticacao(){
    window.rotaAssinaturaBloqueada=false;
    window.rotaUsuarioAtualId=null;
    window.rotaUsuarioEhAdmin=false;
-   aplicarPersonalizacao();
+   aplicarVisualPadrao();
    mostrarTelaLoginAuth();
   }else if(evento==="SIGNED_IN" && session && !window.rotaEmRecuperacao){
    verificarAcessoConta(session.user);
@@ -5921,7 +5699,7 @@ async function verificarAcessoConta(user){
 
  window.rotaAssinaturaBloqueada=true;
  await prepararDadosConta(user.id,false);
- aplicarPersonalizacao();
+ aplicarVisualPadrao();
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
@@ -6054,7 +5832,7 @@ async function liberarPainelAuth(userId,isAdmin){
  }
  await prepararDadosConta(userId,isAdmin);
  await restaurarFotoPerfilCabecalho();
- aplicarPersonalizacao();
+ aplicarVisualPadrao();
  document.getElementById("telaLogin").style.display="none";
  document.getElementById("cabecalhoApp").style.display="";
  document.querySelector("main").style.display="";
@@ -6099,7 +5877,7 @@ async function sairDaConta(){
 
  window.rotaUsuarioAtualId=null;
  window.rotaUsuarioEhAdmin=false;
- aplicarPersonalizacao();
+ aplicarVisualPadrao();
  mostrarTelaLoginAuth();
  document.getElementById("formLogin").style.display="block";
  document.getElementById("formCadastro").style.display="none";
