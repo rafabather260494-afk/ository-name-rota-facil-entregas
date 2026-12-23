@@ -3041,19 +3041,13 @@ let ignorarPopstateAndroid=false;
 history.replaceState({rotaFacilBase:true},"");
 history.pushState({rotaFacilGuard:true},"");
 
+// A navegação interna usa somente a pilha do próprio aplicativo.
 function adicionarHistoricoAndroid(tipo,chave){
- history.pushState({
-  rotaFacilApp:true,
-  tipo:tipo,
-  chave:chave||null
- },"");
+ // Mantido por compatibilidade com os pontos antigos de chamada.
 }
 
 function sincronizarVoltaManual(){
- if(history.state && history.state.rotaFacilApp){
-  ignorarPopstateAndroid=true;
-  history.back();
- }
+ // Não altera o histórico do Android ao usar a seta interna.
 }
 
 function salvarNavegacaoAtual(){
@@ -3203,25 +3197,26 @@ document.addEventListener("visibilitychange",function(){
 });
 
 window.addEventListener("popstate",function(event){
- // Protege o aplicativo antes de processar a volta do Android.
- history.pushState({rotaFacilGuard:true},"");
-
  if(window.rotaArquivoEmSegundoPlano){
   window.rotaPopstateIgnorado=true;
+  history.pushState({rotaFacilGuard:true},"");
   return;
  }
 
  if(window.rotaIgnorarProximoPopstate){
   window.rotaIgnorarProximoPopstate=false;
+  history.pushState({rotaFacilGuard:true},"");
   return;
  }
 
  if(ignorarPopstateAndroid){
   ignorarPopstateAndroid=false;
+  history.pushState({rotaFacilGuard:true},"");
   return;
  }
 
  voltarGlobal();
+ history.pushState({rotaFacilGuard:true},"");
 });
 
 function fotoPreview(input,preview){
@@ -4956,9 +4951,6 @@ function restaurarEstadoDepoisDaAutenticacao(){
   telaAtual=estado.tela;
   pilhaTelas=Array.isArray(estado.pilha)?estado.pilha:[];
   mostrarTela(telaAtual);
-
-  history.replaceState({rotaFacilBase:true},"");
-  history.pushState({rotaFacilGuard:true},"");
 
   window.rotaEstadoRestaurado=true;
   sessionStorage.removeItem("rotaEstadoCamera");
