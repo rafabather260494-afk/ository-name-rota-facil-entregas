@@ -5527,7 +5527,7 @@ async function cadastrarSupabase(){
   password:senha,
   options:{
    data:{full_name:nome},
-   emailRedirectTo:window.location.href
+   emailRedirectTo:'https://rota-facil-pro.pages.dev/'
   }
  });
 
@@ -5553,7 +5553,7 @@ async function recuperarSenhaAuth(){
  mensagem.textContent="Enviando solicitação...";
 
  const {error}=await window.rotaSupabase.auth.resetPasswordForEmail(email,{
-  redirectTo:window.location.href
+  redirectTo:'https://rota-facil-pro.pages.dev/'
  });
 
  mensagem.textContent=error
