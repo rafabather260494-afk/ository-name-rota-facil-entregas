@@ -1417,8 +1417,10 @@ body > footer {
 #telaLogin .rf-login-panel input::placeholder{color:#91a0b4}
 #telaLogin .rf-login-panel>div>input{min-width:0}
 #telaLogin #formLogin>div:has(>input),
+#telaLogin #formCadastro>div:has(>input),
 #telaLogin #formNovaSenha>div:has(>input){display:flex;gap:8px;align-items:center}
 #telaLogin #formLogin>div>button,
+#telaLogin #formCadastro>div>button,
 #telaLogin #formNovaSenha>div>button{flex:0 0 48px;width:48px;min-width:48px;margin:0;background:#eaf0f8;color:#173b63;border:1px solid #d8e1ed}
 #telaLogin .rf-login-panel .rf-btn-primary,
 #telaLogin .rf-login-panel .rf-btn-outline{width:100%;min-height:52px;margin-top:19px;border-radius:11px;font-weight:900}
@@ -1477,6 +1479,38 @@ body > footer {
 #telaLogin .rf-login-panel>div>button:not(.rf-btn-primary):not(.rf-btn-outline):not(.rf-forgot) {background:#eaf0f8!important;color:#173b63!important}
 
 /* FIM ENTRADA PREMIUM */
+
+
+/* TUTORIAL DE BOAS-VINDAS ROTA FACIL PRO */
+#rotaTutorialOverlay{
+ position:fixed;inset:0;z-index:99999;
+ display:none;align-items:center;justify-content:center;
+ padding:16px;background:rgba(5,17,35,.88);
+}
+#rotaTutorialCard{
+ width:100%;max-width:540px;max-height:92vh;overflow:auto;
+ background:#fff;color:#18304e;border-radius:22px;
+ padding:25px;box-shadow:0 20px 70px #0008;
+}
+#rotaTutorialCard .rt-etapa{display:none}
+#rotaTutorialCard .rt-etapa.ativa{display:block}
+#rotaTutorialCard .rt-topo{color:#174875;font-size:12px;font-weight:900;letter-spacing:1.5px}
+#rotaTutorialCard h2{color:#12345a;font-size:25px;margin:14px 0}
+#rotaTutorialCard p{color:#52647a;line-height:1.65}
+#rotaTutorialCard .rt-icone{font-size:48px;margin:18px 0}
+#rotaTutorialCard .rt-progresso{height:7px;background:#e5ebf2;border-radius:10px;overflow:hidden;margin:18px 0}
+#rotaTutorialCard .rt-progresso span{display:block;height:100%;width:12.5%;background:#f2c532;transition:width .2s}
+#rotaTutorialCard .rt-acoes{display:flex;gap:9px;margin-top:22px}
+#rotaTutorialCard .rt-acoes button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:800;padding:10px}
+#rotaTutorialCard .rt-voltar{background:#e9eef5;color:#183b60}
+#rotaTutorialCard .rt-avancar{background:#f2c532;color:#102d50}
+#rotaTutorialCard .rt-pular{background:transparent;color:#64748b;border:0;margin-top:12px;padding:9px}
+#rotaTutorialCard .rt-contador{font-size:12px;color:#718096;font-weight:700}
+@media(max-width:480px){
+ #rotaTutorialOverlay{padding:10px}
+ #rotaTutorialCard{padding:21px;border-radius:18px}
+ #rotaTutorialCard h2{font-size:22px}
+}
 
 </style>
 </head>
@@ -1558,7 +1592,7 @@ body > footer {
     <label>E-mail</label>
     <input id="cadastroEmail" type="email" placeholder="Seu e-mail">
     <label>Senha</label>
-    <input id="cadastroSenha" type="password" placeholder="Mínimo de 6 caracteres">
+    <div><input id="cadastroSenha" type="password" placeholder="Mínimo de 6 caracteres" autocomplete="new-password"><button type="button" onclick="alternarSenha('cadastroSenha',this)" aria-label="Mostrar senha" title="Mostrar senha">👁</button></div>
     <button class="rf-btn-primary" type="button" onclick="cadastrarSupabase()">CRIAR CONTA GRÁTIS <span>→</span></button>
     <button id="btnReenviarConfirmacao" class="rf-btn-outline" type="button" onclick="reenviarConfirmacaoEmail()" style="display:none;">REENVIAR E-MAIL DE CONFIRMAÇÃO</button>
     <button class="rf-btn-outline" type="button" onclick="mostrarLoginAuth()">VOLTAR AO LOGIN</button>
@@ -2194,6 +2228,77 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </section>
 
 </main>
+
+<div id="rotaTutorialOverlay" role="dialog" aria-modal="true" aria-label="Tutorial de boas-vindas">
+ <div id="rotaTutorialCard">
+  <div class="rt-topo">ROTA FÁCIL PRO • GUIA DE INÍCIO</div>
+  <div class="rt-progresso"><span id="rotaTutorialBarra"></span></div>
+
+  <section class="rt-etapa ativa">
+   <div class="rt-icone">🚚</div>
+   <h2>Bem-vindo ao ROTA FÁCIL PRO!</h2>
+   <p>Seu novo parceiro para organizar entregas, encontrar clientes, acompanhar resultados e trabalhar com mais agilidade.</p>
+   <p>Em poucos passos, você vai conhecer as principais ferramentas do aplicativo.</p>
+  </section>
+
+  <section class="rt-etapa">
+   <div class="rt-icone">👥</div>
+   <h2>Seus clientes ficam salvos</h2>
+   <p>Cadastre o cliente com telefone e endereço. Nas próximas entregas, você pode digitar o telefone ou selecionar o nome para recuperar os dados já cadastrados.</p>
+   <p>Assim, você evita preencher tudo novamente.</p>
+  </section>
+
+  <section class="rt-etapa">
+   <div class="rt-icone">📷</div>
+   <h2>Leitura inteligente de etiquetas</h2>
+   <p>Use a leitura da etiqueta para reconhecer o texto. Se o aplicativo identificar um cliente já cadastrado, poderá preencher os dados conhecidos, inclusive endereço e GPS salvos.</p>
+   <p>Confira sempre as informações antes de salvar a encomenda.</p>
+  </section>
+
+  <section class="rt-etapa">
+   <div class="rt-icone">🏘️</div>
+   <h2>Entregas organizadas por bairro</h2>
+   <p>Na pasta Entregas, os pacotes ficam agrupados por bairro. Abra um bairro para consultar os clientes e as entregas daquela região.</p>
+   <p>Isso ajuda a visualizar melhor o trabalho e localizar cada parada.</p>
+  </section>
+
+  <section class="rt-etapa">
+   <div class="rt-icone">📍</div>
+   <h2>Confira a ficha da entrega</h2>
+   <p>Antes de abrir a navegação, o aplicativo apresenta a ficha da entrega com os dados disponíveis do cliente e do endereço.</p>
+   <p>Confira o destino e use a navegação para chegar ao local.</p>
+  </section>
+
+  <section class="rt-etapa">
+   <div class="rt-icone">🧭</div>
+   <h2>Encontre a próxima entrega</h2>
+   <p>Toque em INICIAR ROTA INTELIGENTE. Com o GPS ativo, o aplicativo compara as entregas pendentes que possuem localização salva e sugere a mais próxima.</p>
+   <p>Depois de concluir uma entrega, você pode iniciar novamente para encontrar a próxima parada.</p>
+  </section>
+
+  <section class="rt-etapa">
+   <div class="rt-icone">💰</div>
+   <h2>Acompanhe seus ganhos e resultados</h2>
+   <p>No Controle de Ganhos, cadastre transportadoras e configure a comissão por pacote. As entregas concluídas podem registrar os valores correspondentes.</p>
+   <p>Na Central de Relatórios, consulte os dados das suas entregas.</p>
+  </section>
+
+  <section class="rt-etapa">
+   <div class="rt-icone">🏆</div>
+   <h2>Agora é com você!</h2>
+   <p>Você está pronto para começar. Organize seus clientes, acompanhe suas entregas e aproveite as ferramentas do ROTA FÁCIL PRO.</p>
+   <p><strong>Mais organização, mais agilidade e mais controle na sua rotina. Boas entregas!</strong></p>
+  </section>
+
+  <div class="rt-contador" id="rotaTutorialContador">Etapa 1 de 8</div>
+  <div class="rt-acoes">
+   <button type="button" class="rt-voltar" id="rotaTutorialVoltar" onclick="voltarTutorialRota()">Voltar</button>
+   <button type="button" class="rt-avancar" id="rotaTutorialAvancar" onclick="avancarTutorialRota()">Próximo</button>
+  </div>
+  <button type="button" class="rt-pular" onclick="pularTutorialRota()">Pular tutorial</button>
+ </div>
+</div>
+
 
 <footer>ROTA FÁCIL – ENTREGAS © 2026</footer>
 
@@ -5420,6 +5525,8 @@ async function liberarPainelAuth(userId,isAdmin){
  if(typeof window.rotaSincronizar==="function"){
   window.rotaSincronizar();
  }
+
+ await iniciarTutorialSeNecessario(userId,isAdmin);
 }
 
 function mostrarCadastroAuth(){
@@ -5849,6 +5956,128 @@ async function salvarPerfilEntregador(){
 }
 
 // ===== FIM DO ESPACO DO ENTREGADOR =====
+
+
+// ===== TUTORIAL DE BOAS-VINDAS =====
+
+let rotaTutorialEtapaAtual = 1;
+window.rotaTutorialCarregando = false;
+window.rotaTutorialEmExibicao = false;
+
+function atualizarTelaTutorial(){
+ const etapas=document.querySelectorAll("#rotaTutorialCard .rt-etapa");
+ etapas.forEach((etapa,i)=>{
+  etapa.classList.toggle("ativa",i===rotaTutorialEtapaAtual-1);
+ });
+
+ const contador=document.getElementById("rotaTutorialContador");
+ const barra=document.getElementById("rotaTutorialBarra");
+ const voltar=document.getElementById("rotaTutorialVoltar");
+ const avancar=document.getElementById("rotaTutorialAvancar");
+
+ if(contador) contador.textContent="Etapa "+rotaTutorialEtapaAtual+" de 8";
+ if(barra) barra.style.width=(rotaTutorialEtapaAtual/8*100)+"%";
+ if(voltar) voltar.disabled=rotaTutorialEtapaAtual===1;
+ if(avancar) avancar.textContent=rotaTutorialEtapaAtual===8?"Concluir":"Próximo";
+}
+
+async function salvarEtapaTutorial(etapa,concluido=false){
+ try{
+  const userId=window.rotaUsuarioAtualId;
+  if(!userId || !window.rotaSupabase) return false;
+
+  const {error}=await window.rotaSupabase
+   .from("user_onboarding")
+   .update({
+    etapa:etapa,
+    concluido:concluido,
+    atualizado_em:new Date().toISOString()
+   })
+   .eq("user_id",userId);
+
+  if(error) throw error;
+  return true;
+ }catch(erro){
+  console.error("Erro ao salvar progresso do tutorial:",erro);
+  return false;
+ }
+}
+
+async function iniciarTutorialSeNecessario(userId,isAdmin){
+ if(isAdmin || window.rotaUsuarioEhAdmin ||
+    window.rotaTutorialCarregando || window.rotaTutorialEmExibicao) return;
+
+ if(!userId || !window.rotaSupabase) return;
+
+ window.rotaTutorialCarregando=true;
+
+ try{
+  const {data,error}=await window.rotaSupabase
+   .from("user_onboarding")
+   .select("etapa,concluido")
+   .eq("user_id",userId)
+   .maybeSingle();
+
+  if(error) throw error;
+
+  // Contas antigas, sem registro de onboarding, não recebem o tutorial.
+  if(!data || data.concluido) return;
+
+  rotaTutorialEtapaAtual=Math.min(8,Math.max(1,Number(data.etapa)||1));
+  atualizarTelaTutorial();
+
+  const overlay=document.getElementById("rotaTutorialOverlay");
+  if(overlay){
+   overlay.style.display="flex";
+   window.rotaTutorialEmExibicao=true;
+  }
+ }catch(erro){
+  console.error("Erro ao carregar tutorial:",erro);
+ }finally{
+  window.rotaTutorialCarregando=false;
+ }
+}
+
+async function avancarTutorialRota(){
+ if(rotaTutorialEtapaAtual<8){
+  rotaTutorialEtapaAtual++;
+  atualizarTelaTutorial();
+  await salvarEtapaTutorial(rotaTutorialEtapaAtual,false);
+  return;
+ }
+
+ const salvo=await salvarEtapaTutorial(8,true);
+ if(!salvo){
+  alert("Não foi possível salvar a conclusão. Verifique sua conexão e tente novamente.");
+  return;
+ }
+
+ fecharTutorialRota();
+}
+
+async function voltarTutorialRota(){
+ if(rotaTutorialEtapaAtual<=1) return;
+ rotaTutorialEtapaAtual--;
+ atualizarTelaTutorial();
+ await salvarEtapaTutorial(rotaTutorialEtapaAtual,false);
+}
+
+async function pularTutorialRota(){
+ const salvo=await salvarEtapaTutorial(rotaTutorialEtapaAtual,true);
+ if(!salvo){
+  alert("Não foi possível salvar. Verifique sua conexão e tente novamente.");
+  return;
+ }
+ fecharTutorialRota();
+}
+
+function fecharTutorialRota(){
+ const overlay=document.getElementById("rotaTutorialOverlay");
+ if(overlay) overlay.style.display="none";
+ window.rotaTutorialEmExibicao=false;
+}
+
+// ===== FIM DO TUTORIAL DE BOAS-VINDAS =====
 
 // ===== FIM DA AUTENTICACAO =====
 
