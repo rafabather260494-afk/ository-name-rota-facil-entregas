@@ -1560,6 +1560,7 @@ body > footer {
     <label>Senha</label>
     <input id="cadastroSenha" type="password" placeholder="Mínimo de 6 caracteres">
     <button class="rf-btn-primary" type="button" onclick="cadastrarSupabase()">CRIAR CONTA GRÁTIS <span>→</span></button>
+    <button id="btnReenviarConfirmacao" class="rf-btn-outline" type="button" onclick="reenviarConfirmacaoEmail()" style="display:none;">REENVIAR E-MAIL DE CONFIRMAÇÃO</button>
     <button class="rf-btn-outline" type="button" onclick="mostrarLoginAuth()">VOLTAR AO LOGIN</button>
    </div>
 
@@ -5539,6 +5540,41 @@ async function cadastrarSupabase(){
  mensagem.textContent=data.session
   ?"Conta criada! Aguarde a verificação."
   :"Conta criada! Confira seu e-mail para confirmar o cadastro.";
+
+ document.getElementById("btnReenviarConfirmacao").style.display=
+  data.session?"none":"block";
+}
+
+async function reenviarConfirmacaoEmail(){
+ const email=document.getElementById("cadastroEmail").value.trim();
+ const mensagem=document.getElementById("mensagemAuth");
+ const botao=document.getElementById("btnReenviarConfirmacao");
+
+ if(!email){
+  mensagem.textContent="Digite o e-mail usado no cadastro.";
+  return;
+ }
+
+ botao.disabled=true;
+ mensagem.textContent="Enviando novo e-mail de confirmação...";
+
+ try{
+  const {error}=await window.rotaSupabase.auth.resend({
+   type:"signup",
+   email:email,
+   options:{
+    emailRedirectTo:"https://rota-facil-pro.pages.dev/"
+   }
+  });
+
+  mensagem.textContent=error
+   ?traduzirErroAuth(error)
+   :"Solicitação enviada! Confira sua caixa de entrada e a pasta de spam.";
+ }catch(erro){
+  mensagem.textContent=traduzirErroAuth(erro);
+ }finally{
+  botao.disabled=false;
+ }
 }
 
 async function recuperarSenhaAuth(){
