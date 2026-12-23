@@ -3191,16 +3191,16 @@ document.addEventListener("visibilitychange",function(){
 });
 
 window.addEventListener("popstate",function(event){
- alert("O Android acionou o evento de voltar.");
+ // Protege o aplicativo antes de processar a volta do Android.
+ history.pushState({rotaFacilGuard:true},"");
+
  if(window.rotaArquivoEmSegundoPlano){
   window.rotaPopstateIgnorado=true;
-  history.pushState({rotaFacilGuard:true},"");
   return;
  }
 
  if(window.rotaIgnorarProximoPopstate){
   window.rotaIgnorarProximoPopstate=false;
-  history.pushState({rotaFacilGuard:true},"");
   return;
  }
 
@@ -3210,9 +3210,6 @@ window.addEventListener("popstate",function(event){
  }
 
  voltarGlobal();
-
- // Mantém o botão Voltar dentro do aplicativo após cada navegação.
- history.pushState({rotaFacilGuard:true},"");
 });
 
 function fotoPreview(input,preview){
