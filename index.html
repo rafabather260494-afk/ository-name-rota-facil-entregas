@@ -3056,6 +3056,15 @@ function sincronizarVoltaManual(){
  }
 }
 
+function salvarNavegacaoAtual(){
+ try{
+  sessionStorage.setItem("rotaNavegacao",JSON.stringify({
+   tela:telaAtual,
+   pilha:pilhaTelas
+  }));
+ }catch(e){}
+}
+
 function voltarGlobal(){
  const ficha=document.getElementById("fichaEntrega");
  if(ficha && ficha.style.display==="block"){
@@ -3094,6 +3103,7 @@ function voltarGlobal(){
  }
 
  mostrarTela(telaAtual);
+ salvarNavegacaoAtual();
 }
 
 function irParaInicio(){
@@ -3106,6 +3116,7 @@ function irParaInicio(){
  pilhaTelas=[];
  telaAtual="home";
  mostrarTela("home");
+ salvarNavegacaoAtual();
 }
 
 function voltarTela(){
@@ -3127,7 +3138,8 @@ function abrir(tela){
 
  pilhaTelas.push(telaAtual);
  telaAtual=tela;
- adicionarHistoricoAndroid("tela",tela);
+
+ salvarNavegacaoAtual();
  mostrarTela(tela);
 }
 
@@ -4918,10 +4930,15 @@ function restaurarEstadoDepoisDaAutenticacao(){
  if(window.rotaEstadoRestaurado) return true;
 
  try{
-  const salvo=sessionStorage.getItem("rotaEstadoCamera");
-  if(!salvo) return false;
+  const salvoCamera=sessionStorage.getItem("rotaEstadoCamera");
+  const salvoNav=sessionStorage.getItem("rotaNavegacao");
 
-  const estado=JSON.parse(salvo);
+  if(!salvoCamera && !salvoNav) return false;
+
+  const estadoCamera=salvoCamera ? JSON.parse(salvoCamera) : {};
+  const estadoNav=salvoNav ? JSON.parse(salvoNav) : {};
+  const estado={...estadoCamera,...estadoNav};
+
   if(!estado || !estado.tela ||
      !document.getElementById(estado.tela) ||
      estado.tela==="telaLogin") return false;
@@ -4940,13 +4957,12 @@ function restaurarEstadoDepoisDaAutenticacao(){
   pilhaTelas=Array.isArray(estado.pilha)?estado.pilha:[];
   mostrarTela(telaAtual);
 
-  // Reconstrói a navegação após atualizar a página.
   history.replaceState({rotaFacilBase:true},"");
   history.pushState({rotaFacilGuard:true},"");
-  adicionarHistoricoAndroid("tela",telaAtual);
 
   window.rotaEstadoRestaurado=true;
   sessionStorage.removeItem("rotaEstadoCamera");
+  sessionStorage.removeItem("rotaNavegacao");
   return true;
  }catch(erro){
   console.error("Erro ao restaurar a tela:",erro);
