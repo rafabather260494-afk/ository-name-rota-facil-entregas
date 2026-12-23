@@ -1481,36 +1481,94 @@ body > footer {
 /* FIM ENTRADA PREMIUM */
 
 
-/* TUTORIAL DE BOAS-VINDAS ROTA FACIL PRO */
+/* TUTORIAL 3D MODERNO */
 #rotaTutorialOverlay{
- position:fixed;inset:0;z-index:99999;
- display:none;align-items:center;justify-content:center;
- padding:16px;background:rgba(5,17,35,.88);
+ position:fixed;inset:0;z-index:99999;display:none;
+ align-items:center;justify-content:center;padding:12px;
+ background:radial-gradient(circle at top,#28618c,#102c4b 55%,#07182c);
 }
 #rotaTutorialCard{
- width:100%;max-width:540px;max-height:92vh;overflow:auto;
- background:#fff;color:#18304e;border-radius:22px;
- padding:25px;box-shadow:0 20px 70px #0008;
+ position:relative;width:100%;max-width:540px;max-height:95vh;
+ overflow:auto;background:linear-gradient(145deg,#173f67,#0b2340);
+ color:white;border:1px solid #ffffff30;border-radius:28px;
+ padding:23px;box-shadow:0 25px 70px #0009;
+ perspective:1000px;touch-action:pan-y;
 }
-#rotaTutorialCard .rt-etapa{display:none}
-#rotaTutorialCard .rt-etapa.ativa{display:block}
-#rotaTutorialCard .rt-topo{color:#174875;font-size:12px;font-weight:900;letter-spacing:1.5px}
-#rotaTutorialCard h2{color:#12345a;font-size:25px;margin:14px 0}
-#rotaTutorialCard p{color:#52647a;line-height:1.65}
-#rotaTutorialCard .rt-icone{font-size:48px;margin:18px 0}
-#rotaTutorialCard .rt-progresso{height:7px;background:#e5ebf2;border-radius:10px;overflow:hidden;margin:18px 0}
-#rotaTutorialCard .rt-progresso span{display:block;height:100%;width:12.5%;background:#f2c532;transition:width .2s}
-#rotaTutorialCard .rt-acoes{display:flex;gap:9px;margin-top:22px}
-#rotaTutorialCard .rt-acoes button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:800;padding:10px}
-#rotaTutorialCard .rt-voltar{background:#e9eef5;color:#183b60}
-#rotaTutorialCard .rt-avancar{background:#f2c532;color:#102d50}
-#rotaTutorialCard .rt-pular{background:transparent;color:#64748b;border:0;margin-top:12px;padding:9px}
-#rotaTutorialCard .rt-contador{font-size:12px;color:#718096;font-weight:700}
+#rotaTutorialCard .rt-topo{
+ color:#f7d45d;font-size:11px;font-weight:900;
+ letter-spacing:1.7px;text-align:center;
+}
+#rotaTutorialCard .rt-progresso{
+ height:6px;background:#ffffff25;border-radius:20px;
+ overflow:hidden;margin:16px 0 10px;
+}
+#rotaTutorialCard .rt-progresso span{
+ display:block;height:100%;background:linear-gradient(90deg,#f5c943,#fff0a6);
+ transition:width .35s;
+}
+#rotaTutorialCard .rt-pontos{
+ display:flex;gap:7px;justify-content:center;margin:12px 0 18px;
+}
+#rotaTutorialCard .rt-pontos span{
+ width:7px;height:7px;border-radius:10px;background:#ffffff45;
+ transition:all .25s;
+}
+#rotaTutorialCard .rt-pontos span.ativa{
+ width:24px;background:#f5c943;box-shadow:0 0 12px #f5c94388;
+}
+#rotaTutorialCard .rt-etapa{
+ display:none;position:relative;min-height:290px;text-align:center;padding:8px 5px;
+}
+#rotaTutorialCard .rt-etapa.ativa{
+ display:block;animation:rtEntrada3D .4s ease both;
+}
+@keyframes rtEntrada3D{
+ from{opacity:0;transform:translateX(25px) rotateY(-7deg) scale(.97)}
+ to{opacity:1;transform:translateX(0) rotateY(0) scale(1)}
+}
+#rotaTutorialCard .rt-icone{
+ display:flex;align-items:center;justify-content:center;
+ width:140px;height:140px;margin:15px auto 24px;
+ border-radius:38px;font-size:76px;
+ background:linear-gradient(145deg,#fff0a0,#f5c943 48%,#d99718);
+ box-shadow:0 16px 0 #98650f,0 24px 32px #0006,
+ inset 0 5px 8px #fff9,inset 0 -8px 12px #9b641b66;
+ transform:perspective(500px) rotateX(7deg) rotateY(-7deg);
+ text-shadow:0 5px 2px #86570b55;
+}
+#rotaTutorialCard h2{
+ color:#fff;font-size:25px;line-height:1.2;margin:12px 0;
+ font-weight:900;text-shadow:0 2px 8px #0003;
+}
+#rotaTutorialCard p{color:#dce9f7;line-height:1.6;font-size:15px}
+#rotaTutorialCard p strong{color:#ffe17a}
+#rotaTutorialCard .rt-contador{
+ color:#c5d7e9;font-size:12px;font-weight:800;text-align:center;
+}
+#rotaTutorialCard .rt-acoes{display:flex;gap:10px;margin-top:18px}
+#rotaTutorialCard .rt-acoes button{
+ flex:1;min-height:49px;border:0;border-radius:15px;
+ font-weight:900;padding:11px;cursor:pointer;
+}
+#rotaTutorialCard .rt-voltar{
+ background:#ffffff18;color:white;border:1px solid #ffffff35;
+}
+#rotaTutorialCard .rt-voltar:disabled{opacity:.35}
+#rotaTutorialCard .rt-avancar{
+ background:linear-gradient(135deg,#ffe77d,#f2bd27);
+ color:#142f4d;box-shadow:0 5px 0 #a97812;
+}
+#rotaTutorialCard .rt-pular{
+ display:block;margin:15px auto 0;background:transparent;
+ color:#c9d9e8;border:0;padding:9px;font-weight:700;
+}
 @media(max-width:480px){
- #rotaTutorialOverlay{padding:10px}
- #rotaTutorialCard{padding:21px;border-radius:18px}
+ #rotaTutorialCard{padding:19px 16px;border-radius:24px}
+ #rotaTutorialCard .rt-icone{width:125px;height:125px;font-size:68px}
  #rotaTutorialCard h2{font-size:22px}
+ #rotaTutorialCard p{font-size:14px}
 }
+
 
 </style>
 </head>
@@ -2233,6 +2291,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
  <div id="rotaTutorialCard">
   <div class="rt-topo">ROTA FÁCIL PRO • GUIA DE INÍCIO</div>
   <div class="rt-progresso"><span id="rotaTutorialBarra"></span></div>
+  <div class="rt-pontos" id="rotaTutorialPontos"><span class="ativa"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
   <section class="rt-etapa ativa">
    <div class="rt-icone">🚚</div>
@@ -5977,6 +6036,8 @@ function atualizarTelaTutorial(){
 
  if(contador) contador.textContent="Etapa "+rotaTutorialEtapaAtual+" de 8";
  if(barra) barra.style.width=(rotaTutorialEtapaAtual/8*100)+"%";
+ const pontos=document.querySelectorAll("#rotaTutorialPontos span");
+ pontos.forEach((ponto,i)=>ponto.classList.toggle("ativa",i===rotaTutorialEtapaAtual-1));
  if(voltar) voltar.disabled=rotaTutorialEtapaAtual===1;
  if(avancar) avancar.textContent=rotaTutorialEtapaAtual===8?"Concluir":"Próximo";
 }
@@ -6001,6 +6062,30 @@ async function salvarEtapaTutorial(etapa,concluido=false){
   console.error("Erro ao salvar progresso do tutorial:",erro);
   return false;
  }
+}
+
+function configurarGestosTutorial(){
+ const card=document.getElementById("rotaTutorialCard");
+ if(!card || card.dataset.gestosTutorial==="1") return;
+ card.dataset.gestosTutorial="1";
+ let inicioX=0,inicioY=0,ignorar=false;
+
+ card.addEventListener("touchstart",function(e){
+  ignorar=!!(e.target.closest && e.target.closest("button"));
+  if(ignorar || !e.touches.length) return;
+  inicioX=e.touches[0].clientX;
+  inicioY=e.touches[0].clientY;
+ },{passive:true});
+
+ card.addEventListener("touchend",function(e){
+  if(ignorar || !e.changedTouches.length) return;
+  const dx=e.changedTouches[0].clientX-inicioX;
+  const dy=e.changedTouches[0].clientY-inicioY;
+  if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.25){
+   if(dx<0) avancarTutorialRota();
+   else voltarTutorialRota();
+  }
+ },{passive:true});
 }
 
 async function iniciarTutorialSeNecessario(userId,isAdmin){
@@ -6029,6 +6114,7 @@ async function iniciarTutorialSeNecessario(userId,isAdmin){
   const overlay=document.getElementById("rotaTutorialOverlay");
   if(overlay){
    overlay.style.display="flex";
+   configurarGestosTutorial();
    window.rotaTutorialEmExibicao=true;
   }
  }catch(erro){
