@@ -867,6 +867,160 @@ button.secondary {
   border-radius: 16px;
 }
 
+
+/* CENTRAL DE RELATORIOS - VISUAL PROFISSIONAL */
+#relatorioLista {
+  color: #17243a;
+}
+
+#relatorioLista h3 {
+  color: #102b50;
+  font-size: 17px;
+  font-weight: 900;
+  margin: 22px 2px 12px;
+}
+
+.relatorio-cabecalho {
+  background: linear-gradient(135deg,#102b50,#176080);
+  color: #fff;
+  padding: 21px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  border-bottom: 5px solid #f5c542;
+  box-shadow: 0 8px 22px rgba(16,43,80,.18);
+}
+
+.relatorio-cabecalho h3 {
+  color: #fff !important;
+  font-size: 20px !important;
+  margin: 0 0 15px !important;
+}
+
+.relatorio-cabecalho label {
+  color: #fff;
+}
+
+.relatorio-cabecalho select {
+  background: #fff;
+  color: #102b50;
+  font-weight: 700;
+}
+
+.relatorio-indicadores {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 11px;
+}
+
+.relatorio-indicadores .card {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 16px !important;
+  border-top: 4px solid #f5c542 !important;
+}
+
+.relatorio-indicadores .card small,
+.relatorio-financeiro small {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.relatorio-indicadores .card h2 {
+  color: #102b50;
+  font-size: 27px;
+  margin: 7px 0 0;
+}
+
+.relatorio-progresso {
+  margin-top: 13px !important;
+}
+
+.relatorio-financeiro {
+  border-left: 5px solid #f5c542 !important;
+  background: linear-gradient(135deg,#fff,#f5f8fc) !important;
+}
+
+.relatorio-financeiro h2 {
+  font-size: 27px;
+  margin: 8px 0;
+}
+
+#relatorioLista .record {
+  background: #fff;
+  border: 1px solid #e1e7f0;
+  border-left: 4px solid #176080;
+  border-radius: 13px;
+  padding: 15px;
+  margin: 10px 0;
+  box-shadow: 0 4px 13px rgba(16,43,80,.06);
+  break-inside: avoid;
+}
+
+#relatorioLista .record p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+@media(max-width:380px) {
+  .relatorio-indicadores .card {
+    padding: 12px !important;
+  }
+  .relatorio-indicadores .card h2 {
+    font-size: 23px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  #relatorio,
+  #relatorio * {
+    visibility: visible !important;
+  }
+
+  #relatorio {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+
+  #relatorio > button,
+  #relatorioLista button {
+    display: none !important;
+  }
+
+  #relatorioLista .card,
+  #relatorioLista .record {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  #relatorioLista {
+    overflow: visible !important;
+  }
+
+  .relatorio-cabecalho,
+  .relatorio-financeiro,
+  .relatorio-indicadores .card {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* FIM DO VISUAL DA CENTRAL DE RELATORIOS */
+
 /* CONTROLE DE GANHOS */
 
 #ganhos .card {
@@ -3834,7 +3988,7 @@ function montarRelatorio(){
  if(!area) return;
 
  area.innerHTML=`
-  <div style="background:#102b4e;color:white;padding:18px;border-radius:16px;margin-bottom:16px;">
+  <div class="relatorio-cabecalho">
    <h3 style="margin-top:0;">📊 CENTRAL DE RELATÓRIOS</h3>
    <label for="filtroRelatorio">Período do relatório</label>
    <select id="filtroRelatorio" onchange="filtrarRelatorio(this.value)"
@@ -3847,14 +4001,14 @@ function montarRelatorio(){
   </div>
 
   <h3>📦 Desempenho das entregas</h3>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+  <div class="relatorio-indicadores">
    <div class="card"><small>Total de pacotes</small><h2>${total}</h2></div>
    <div class="card"><small>Entregues</small><h2 style="color:#16834a;">${entregues}</h2></div>
    <div class="card"><small>Pendentes</small><h2 style="color:#b7791f;">${pendentes}</h2></div>
    <div class="card"><small>Não entregues</small><h2 style="color:#c0392b;">${falhas}</h2></div>
   </div>
 
-  <div class="card" style="margin-top:12px;">
+  <div class="card relatorio-progresso">
    <strong>Taxa de conclusão: ${percentual}%</strong>
    <div style="height:12px;background:#e5eaf0;border-radius:20px;margin-top:10px;overflow:hidden;">
     <div style="height:100%;width:${percentual}%;background:#16834a;"></div>
@@ -3862,7 +4016,7 @@ function montarRelatorio(){
   </div>
 
   <h3 style="margin-top:22px;">💰 Resultado financeiro</h3>
-  <div class="card">
+  <div class="card relatorio-financeiro">
    <small>Comissões registradas</small>
    <h2 style="color:#16834a;">${moeda(totalComissoes)}</h2>
    <p>${comissoes.length} pacote(s) com comissão registrada</p>
