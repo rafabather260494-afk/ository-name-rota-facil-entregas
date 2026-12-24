@@ -6709,7 +6709,10 @@ function mostrarFormularioCartao(){
     onFormMounted:error=>{
      if(error){
       console.error("Erro ao montar cartão:",error);
-      status.textContent="Erro ao carregar os campos do cartão.";
+      status.textContent="Erro ao carregar os campos seguros do cartão.";
+     }else{
+      console.log("CardForm montado.");
+      status.textContent="Campos seguros carregados. Verificando validação...";
      }
     },
 
@@ -6791,6 +6794,21 @@ function mostrarFormularioCartao(){
   status.textContent="Não foi possível abrir o formulário do cartão.";
  }
 }
+// Diagnóstico independente do envio nativo do formulário
+const formularioDiagnostico=document.getElementById("form-checkout");
+if(formularioDiagnostico){
+ formularioDiagnostico.addEventListener("submit",evento=>{
+  console.log("DIAGNÓSTICO HTML: evento submit nativo detectado.", {
+   defaultPrevented:evento.defaultPrevented,
+   formulario:evento.target.id
+  });
+  const statusDiagnostico=document.getElementById("statusAssinatura");
+  if(statusDiagnostico){
+   statusDiagnostico.textContent="O navegador detectou o envio. Verificando a integração segura...";
+  }
+ },true);
+}
+
 </script>
 <script>
 if ("serviceWorker" in navigator) {
