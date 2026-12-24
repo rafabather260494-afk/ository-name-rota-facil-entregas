@@ -2628,7 +2628,13 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 
 <div class="card">
 <h3>📋 Situação da assinatura</h3>
-<p>O status do seu plano, os dias restantes do teste, o histórico de pagamentos e a próxima cobrança serão exibidos aqui após a integração com o Mercado Pago.</p>
+<div id="statusAssinatura" role="status" aria-live="polite"
+ style="display:block;margin:14px 0;padding:16px;border-radius:12px;background:#eef2f7;color:#102b50;font-size:14px;font-weight:700;text-align:center;border:1px solid #cbd5e1;">
+ Consultando sua assinatura...
+</div>
+<p style="font-size:13px;color:#64748b;text-align:center;">
+ As informações abaixo refletem os dados registrados na sua conta.
+</p>
 <div id="contadorTeste" style="display:none;background:#eaf5ee;border:1px solid #a5d6b5;border-radius:14px;padding:18px;margin:15px 0;text-align:center;color:#155c32;">
 <strong style="font-size:13px;">🎁 SEU PERÍODO GRATUITO</strong>
 <div id="diasRestantesTeste" style="font-size:28px;font-weight:900;margin:8px 0;">Calculando...</div>
@@ -2667,11 +2673,6 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
    style="background:#087f5b;color:white;padding:15px;border:0;border-radius:10px;font-weight:bold;">
    CONFIRMAR ASSINATURA
   </button>
-
-  <p id="statusAssinatura" role="status" aria-live="polite"
-   style="display:block;margin:4px 0;padding:13px;border-radius:10px;background:#eef2f7;color:#102b50;font-size:13px;font-weight:700;text-align:center;">
-   Escolha sua assinatura para continuar.
-  </p>
 
   <progress value="0" class="progress-bar" style="width:100%;"></progress>
  </form>
@@ -3962,15 +3963,18 @@ async function atualizarMapaEntregas(){
  setTimeout(()=>window.mapaRota.invalidateSize(),300);
 }
 async function atualizarContadorTeste(){
+ const aviso=document.getElementById("statusAssinatura");
  const caixa=document.getElementById("contadorTeste");
  const diasTexto=document.getElementById("diasRestantesTeste");
  const mensagem=document.getElementById("mensagemContadorTeste");
 
- if(!caixa || !window.rotaSupabase) return;
+ if(!window.rotaSupabase){
+  if(aviso) aviso.textContent="Não foi possível conectar ao serviço de assinaturas.";
+  return;
+ }
 
- caixa.style.display="block";
- diasTexto.textContent="Consultando...";
- mensagem.textContent="Verificando seu período gratuito.";
+ if(aviso) aviso.textContent="Consultando sua assinatura...";
+ if(caixa) caixa.style.display="none";
 
  try{
   const {data:sessao,error:erroSessao}=await window.rotaSupabase.auth.getSession();
@@ -3978,41 +3982,99 @@ async function atualizarContadorTeste(){
 
   const user=sessao?.session?.user;
   if(!user){
-   caixa.style.display="none";
+   if(aviso) aviso.textContent="Entre na sua conta para consultar sua assinatura.";
    return;
   }
 
   const {data:assinatura,error}=await window.rotaSupabase
    .from("subscriptions")
-   .select("status,trial_ends_at")
+   .select("status,trial_ends_at,current_period_end")
    .eq("user_id",user.id)
-   .single();
+   .maybeSingle();
 
   if(error) throw error;
 
-  if(assinatura.status==="trialing" && assinatura.trial_ends_at){
-   const fim=new Date(assinatura.trial_ends_at).getTime();
-   const restante=fim-Date.now();
-   const dias=Math.max(0,Math.ceil(restante/86400000));
-
-   if(restante>0){
-    diasTexto.textContent=dias===1 ? "1 dia restante" : dias+" dias restantes";
-    mensagem.textContent="Seu teste grátis de 7 dias termina em "+
-     new Date(fim).toLocaleDateString("pt-BR")+".";
-   }else{
-    diasTexto.textContent="Período encerrado";
-    mensagem.textContent="Seu período grátis terminou. Consulte as opções de assinatura.";
-   }
-  }else if(assinatura.status==="active"){
-   diasTexto.textContent="Plano ativo";
-   mensagem.textContent="Sua assinatura está ativa.";
-  }else{
-   caixa.style.display="none";
+  if(!assinatura){
+   if(aviso) aviso.textContent="Nenhuma assinatura foi localizada para esta conta. Você pode iniciar sua contratação abaixo.";
+   return;
   }
+
+  const status=String(assinatura.status||"").toLowerCase();
+  const agora=Date.now();
+  const fimTeste=assinatura.trial_ends_at
+   ? new Date(assinatura.trial_ends_at).getTime() : 0;
+  const fimPago=assinatura.current_period_end
+   ? new Date(assinatura.current_period_end).getTime() : 0;
+
+  const dataTeste=fimTeste
+   ? new Date(fimTeste).toLocaleDateString("pt-BR") : "";
+  const dataPeriodo=fimPago
+   ? new Date(fimPago).toLocaleDateString("pt-BR") : "";
+
+  let texto="Status registrado: "+(assinatura.status||"não informado")+".";
+
+  if(status==="trialing"){
+   if(fimTeste>agora){
+    const dias=Math.max(0,Math.ceil((fimTeste-agora)/86400000));
+    texto="🎁 Período gratuito ativo. Seu teste termina em "+dataTeste+".";
+    if(caixa && diasTexto && mensagem){
+     caixa.style.display="block";
+     diasTexto.textContent=dias===1 ? "1 dia restante" : dias+" dias restantes";
+     mensagem.textContent="Seu teste grátis termina em "+dataTeste+".";
+    }
+   }else{
+    texto="Seu período gratuito terminou. Consulte as opções de assinatura.";
+    if(caixa && diasTexto && mensagem){
+     caixa.style.display="block";
+     diasTexto.textContent="Período encerrado";
+     mensagem.textContent="Seu teste grátis terminou.";
+    }
+   }
+  }else if(status==="active"){
+   texto="✅ Assinatura ativa.";
+   if(dataPeriodo) texto+=" Período atual registrado até "+dataPeriodo+".";
+   if(caixa && diasTexto && mensagem){
+    caixa.style.display="block";
+    diasTexto.textContent="Plano ativo";
+    mensagem.textContent=dataPeriodo
+     ? "Período atual registrado até "+dataPeriodo+"."
+     : "Sua conta registra uma assinatura ativa.";
+   }
+  }else if(status==="pending"){
+   texto="⏳ Cadastro recebido. Aguardando confirmação do Mercado Pago. O pagamento ainda não está confirmado.";
+  }else if(status==="cancelled" || status==="canceled"){
+   texto="Assinatura cancelada.";
+   if(fimPago>agora && dataPeriodo){
+    texto+=" Seu período de acesso está registrado até "+dataPeriodo+".";
+   }
+  }else if(status==="paused"){
+   texto="Assinatura pausada.";
+   if(fimPago>agora && dataPeriodo){
+    texto+=" Período atual registrado até "+dataPeriodo+".";
+   }
+  }else if(status==="past_due"){
+   texto="Pagamento pendente. Verifique sua situação no Mercado Pago.";
+  }else if(status==="unpaid"){
+   texto="Pagamento não confirmado. Verifique sua situação no Mercado Pago.";
+  }else if(status){
+   texto="Situação registrada: "+status+". Consulte o Mercado Pago para mais informações.";
+  }
+
+  if(aviso){
+   aviso.textContent=texto;
+   aviso.style.background=status==="active" ? "#e8f7ed" :
+    status==="pending" ? "#fff7e6" : "#eef2f7";
+   aviso.style.color=status==="active" ? "#176b37" : "#102b50";
+   aviso.style.border="1px solid "+(status==="active" ? "#a5d6b5" : "#cbd5e1");
+  }
+
  }catch(erro){
-  console.error("Erro ao consultar período grátis:",erro);
-  diasTexto.textContent="Não foi possível consultar";
-  mensagem.textContent="Verifique sua conexão e tente novamente.";
+  console.error("Erro ao consultar assinatura:",erro);
+  if(aviso){
+   aviso.textContent="Não foi possível consultar sua assinatura agora. Tente novamente mais tarde.";
+   aviso.style.background="#fff0f0";
+   aviso.style.color="#a12626";
+  }
  }
 }
 
@@ -6980,16 +7042,15 @@ function mostrarFormularioCartao(){
       rotaEnvioEmAndamento=false;
       rotaMensagemErroPendente="";
 
-      const mensagemAssinatura=data.immediate_test
-       ? "Assinatura de teste cadastrada. Primeira cobrança: R$ 19,90. Próximas mensalidades: R$ 59,90."
-       : "Assinatura cadastrada! Teste grátis até "+
-         new Date(data.trial_ends_at).toLocaleDateString("pt-BR")+
-         ". Primeira cobrança: R$ 19,90. Próximas mensalidades: R$ 59,90.";
-
-      exibirResultadoAssinatura("sucesso",mensagemAssinatura);
+      exibirResultadoAssinatura(
+       "info",
+       "Solicitação recebida pelo servidor. Consultando a situação registrada da assinatura. Isso ainda não representa confirmação de pagamento."
+      );
 
       const formulario=document.getElementById("formularioCartao");
       if(formulario) formulario.style.display="none";
+
+      await atualizarContadorTeste();
 
      }catch(erro){
       console.error("Erro na contratação:",erro);
