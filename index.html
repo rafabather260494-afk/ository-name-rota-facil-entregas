@@ -1229,6 +1229,36 @@ button.secondary {
   border-radius: 13px;
 }
 
+#statusAssinatura{
+ display:block;
+ width:100%;
+ box-sizing:border-box;
+ margin:12px 0 4px;
+ padding:15px;
+ border-radius:12px;
+ text-align:center;
+ font-size:14px;
+ font-weight:800;
+ line-height:1.5;
+}
+
+@keyframes rotaGirar{
+ from{transform:rotate(0deg);}
+ to{transform:rotate(360deg);}
+}
+
+.rota-spinner{
+ display:inline-block;
+ width:17px;
+ height:17px;
+ margin-right:9px;
+ vertical-align:middle;
+ border:3px solid #174a8340;
+ border-top-color:#174a83;
+ border-radius:50%;
+ animation:rotaGirar .75s linear infinite;
+}
+
 #form-checkout__submit {
   background: var(--rota-amarelo) !important;
   color: var(--rota-azul) !important;
@@ -6625,15 +6655,23 @@ function exibirResultadoAssinatura(tipo, mensagem){
  const estilos={
   info:["#e8f1ff","#174a83","ℹ️"],
   sucesso:["#e8f7ed","#176b37","✅"],
-  erro:["#fff0f0","#a12626","⚠️"]
+  erro:["#fff0f0","#a12626","⚠️"],
+  processando:["#e8f1ff","#174a83",""]
  };
  const estilo=estilos[tipo] || estilos.info;
 
  aviso.style.display="block";
  aviso.style.background=estilo[0];
  aviso.style.color=estilo[1];
- aviso.style.border="1px solid "+estilo[1]+"33";
- aviso.textContent=estilo[2]+" "+mensagem;
+ aviso.style.border="1px solid "+estilo[1]+"55";
+ aviso.setAttribute("aria-busy",tipo==="processando" ? "true" : "false");
+
+ if(tipo==="processando"){
+  aviso.innerHTML='<span class="rota-spinner" aria-hidden="true"></span>'+
+   '<span>'+mensagem+'</span>';
+ }else{
+  aviso.textContent=estilo[2]+" "+mensagem;
+ }
 }
 
 function mensagemErroAssinatura(erro){
@@ -6692,8 +6730,10 @@ function enviarAssinaturaRota(){
 }
 
 function marcarCliqueAssinatura(){
- const status=document.getElementById("statusAssinatura");
- if(status) exibirResultadoAssinatura("info","Clique recebido. Verificando o envio seguro do Mercado Pago...");
+ exibirResultadoAssinatura(
+  "processando",
+  "Processando envio seguro... Aguarde a resposta do Mercado Pago."
+ );
 }
 
 function mostrarFormularioCartao(){
@@ -6779,8 +6819,10 @@ function mostrarFormularioCartao(){
     onSubmit:async event=>{
      event.preventDefault();
 
-     const statusTeste=document.getElementById("statusAssinatura");
-     if(statusTeste) exibirResultadoAssinatura("info","Mercado Pago recebeu o envio! Diagnóstico concluído. Nenhuma cobrança foi realizada.");
+     exibirResultadoAssinatura(
+      "info",
+      "Mercado Pago recebeu o envio! Diagnóstico concluído. Nenhuma cobrança foi realizada."
+     );
      console.log("DIAGNÓSTICO: callback onSubmit do CardForm acionado.");
      return;
 
