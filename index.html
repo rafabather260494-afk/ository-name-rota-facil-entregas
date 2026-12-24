@@ -2604,7 +2604,6 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <div id="diasRestantesTeste" style="font-size:28px;font-weight:900;margin:8px 0;">Calculando...</div>
 <p id="mensagemContadorTeste" style="margin:0;font-size:13px;">Consulte seu prazo de teste.</p>
 </div>
-<p id="statusAssinatura">Escolha sua assinatura para continuar.</p>
 <div id="formularioCartao" style="display:none;margin-top:18px;">
  <h3>🔒 Dados do cartão</h3>
  <p>Preencha os dados para cadastrar sua assinatura.</p>
@@ -2638,6 +2637,11 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
    style="background:#087f5b;color:white;padding:15px;border:0;border-radius:10px;font-weight:bold;">
    CONFIRMAR ASSINATURA
   </button>
+
+  <p id="statusAssinatura" role="status" aria-live="polite"
+   style="display:block;margin:4px 0;padding:13px;border-radius:10px;background:#eef2f7;color:#102b50;font-size:13px;font-weight:700;text-align:center;">
+   Escolha sua assinatura para continuar.
+  </p>
 
   <progress value="0" class="progress-bar" style="width:100%;"></progress>
  </form>
@@ -6614,6 +6618,62 @@ function fecharTutorialRota(){
 <script>
 let rotaCardForm = null;
 
+function exibirResultadoAssinatura(tipo, mensagem){
+ const aviso=document.getElementById("statusAssinatura");
+ if(!aviso) return;
+
+ const estilos={
+  info:["#e8f1ff","#174a83","ℹ️"],
+  sucesso:["#e8f7ed","#176b37","✅"],
+  erro:["#fff0f0","#a12626","⚠️"]
+ };
+ const estilo=estilos[tipo] || estilos.info;
+
+ aviso.style.display="block";
+ aviso.style.background=estilo[0];
+ aviso.style.color=estilo[1];
+ aviso.style.border="1px solid "+estilo[1]+"33";
+ aviso.textContent=estilo[2]+" "+mensagem;
+}
+
+function mensagemErroAssinatura(erro){
+ const dados=erro?.mpDetalhes || {};
+ const causas=Array.isArray(dados.cause) ? dados.cause : [];
+ const codigos=causas.map(item=>String(item?.code || ""));
+ const detalhe=[
+  erro?.message,
+  dados.error,
+  dados.message,
+  dados.code,
+  ...codigos,
+  ...causas.map(item=>item?.description)
+ ].filter(Boolean).join(" ").toLowerCase();
+
+ if(/insufficient_funds|saldo insuficiente|funds_insufficient/.test(detalhe)){
+  return "O retorno informou saldo insuficiente. Confira o limite ou saldo com o banco emissor.";
+ }
+ if(/expired_card|card_expired|cartão vencido|cartao vencido|cc_rejected_bad_filled_date/.test(detalhe)){
+  return "A validade do cartão foi recusada. Confira a data de vencimento.";
+ }
+ if(/cc_rejected_bad_filled_security_code|invalid_security_code|security_code_invalid/.test(detalhe)){
+  return "O código de segurança não foi aceito. Confira o CVV.";
+ }
+ if(/cc_rejected_bad_filled_card_number|invalid_card_number/.test(detalhe)){
+  return "O número do cartão não foi aceito. Confira os dados digitados.";
+ }
+ if(/cc_rejected|card rejected|cartão recusado|cartao recusado/.test(detalhe)){
+  return "O cartão não foi aprovado. Consulte o banco emissor ou tente outro cartão.";
+ }
+ if(/invalid|invalido|inválido|incorrect|incorreto|identification/.test(detalhe)){
+  return "Há dados inválidos no cadastro. Confira os dados informados.";
+ }
+ if(/network|fetch|connection|conexão|conexao|timeout|failed to fetch/.test(detalhe)){
+  return "Falha de conexão com o serviço. Verifique sua internet e tente novamente.";
+ }
+
+ return "Não foi possível confirmar a assinatura. Confira os dados e tente novamente.";
+}
+
 function enviarAssinaturaRota(){
  const status=document.getElementById("statusAssinatura");
 
@@ -6623,7 +6683,7 @@ function enviarAssinaturaRota(){
  }
 
  try{
-  if(status) status.textContent="Enviando formulário seguro...";
+  if(status) exibirResultadoAssinatura("info","Enviando formulário seguro...");
   rotaCardForm.submit();
  }catch(erro){
   console.error("Erro ao enviar CardForm:",erro);
@@ -6633,7 +6693,7 @@ function enviarAssinaturaRota(){
 
 function marcarCliqueAssinatura(){
  const status=document.getElementById("statusAssinatura");
- if(status) status.textContent="CLIQUE RECEBIDO! Verificando o envio seguro do Mercado Pago...";
+ if(status) exibirResultadoAssinatura("info","Clique recebido. Verificando o envio seguro do Mercado Pago...");
 }
 
 function mostrarFormularioCartao(){
@@ -6720,7 +6780,7 @@ function mostrarFormularioCartao(){
      event.preventDefault();
 
      const statusTeste=document.getElementById("statusAssinatura");
-     if(statusTeste) statusTeste.textContent="MERCADO PAGO RECEBEU O ENVIO! Diagnóstico concluído. Nenhuma cobrança foi realizada.";
+     if(statusTeste) exibirResultadoAssinatura("info","Mercado Pago recebeu o envio! Diagnóstico concluído. Nenhuma cobrança foi realizada.");
      console.log("DIAGNÓSTICO: callback onSubmit do CardForm acionado.");
      return;
 
@@ -6747,32 +6807,52 @@ function mostrarFormularioCartao(){
       );
 
       if(error){
-       let detalhe=error.message || "Erro ao comunicar com o servidor.";
+       let detalhesMP={
+        message:error.message || "Erro ao comunicar com o servidor."
+       };
+
        try{
         if(error.context){
-         const resposta=await error.context.json();
-         detalhe=resposta.error || resposta.message || detalhe;
+         detalhesMP=await error.context.json();
         }
        }catch(leituraErro){
-        console.warn("Não foi possível ler os detalhes da resposta.");
+        console.warn("Não foi possível interpretar a resposta do servidor:",leituraErro);
        }
-       throw new Error(detalhe);
-      }
-      if(!data?.success){
-       throw new Error(data?.error || "Não foi possível criar a assinatura.");
+
+       console.error("Detalhes técnicos da recusa/erro:",{
+        status:error.context?.status,
+        mensagem:error.message,
+        resposta:detalhesMP
+       });
+
+       const falha=new Error(
+        detalhesMP.message || detalhesMP.error ||
+        error.message || "Erro ao comunicar com o servidor."
+       );
+       falha.mpDetalhes=detalhesMP;
+       throw falha;
       }
 
-      status.textContent=
+      if(!data?.success){
+       console.error("Resposta de assinatura não aprovada:",data);
+       const falha=new Error(data?.message || data?.error || "Não foi possível criar a assinatura.");
+       falha.mpDetalhes=data || {};
+       throw falha;
+      }
+
+      exibirResultadoAssinatura(
+       "sucesso",
        "Cartão cadastrado! Sua assinatura foi programada. " +
        "Teste grátis até " +
        new Date(data.trial_ends_at).toLocaleDateString("pt-BR") +
-       ". Primeira cobrança: R$ 19,90.";
+       ". Primeira cobrança: R$ 19,90."
+      );
 
       document.getElementById("formularioCartao").style.display="none";
 
      }catch(erro){
       console.error("Erro na contratação:",erro);
-      status.textContent=erro.message || "Erro ao cadastrar cartão.";
+      exibirResultadoAssinatura("erro",mensagemErroAssinatura(erro));
       enviar.disabled=false;
       enviar.textContent="TENTAR NOVAMENTE";
      }
