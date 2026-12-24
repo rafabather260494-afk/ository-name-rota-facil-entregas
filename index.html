@@ -2614,74 +2614,106 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </section>
 <section id="assinatura" class="hidden">
 <button class="secondary" onclick="voltarTela()">← Voltar</button>
-<h2>💳 MINHA ASSINATURA</h2>
 
-<div class="card">
-<h3>ROTA FÁCIL PRO</h3>
-<p>Acesso completo às ferramentas de entregas.</p>
-<h2>7 dias grátis</h2>
-<p>Após o período grátis:</p>
-<h3>R$ 19,90 no primeiro mês pago</h3>
-<h3>R$ 59,90/mês a partir do segundo mês pago</h3>
-<p>Assinatura recorrente. Você pode cancelar quando quiser, interrompendo as próximas renovações. O acesso permanece até o fim do período já pago.</p>
+<div style="background:linear-gradient(135deg,#102b50,#174875);border-radius:20px;padding:24px 18px;margin:15px 0;color:#fff;box-shadow:0 8px 22px #102b5033;">
+ <div style="display:flex;align-items:center;gap:12px;margin-bottom:15px;">
+  <div style="width:48px;height:48px;border-radius:14px;background:#ffc928;display:flex;align-items:center;justify-content:center;font-size:25px;">💳</div>
+  <div>
+   <div style="font-size:12px;color:#ffc928;font-weight:800;letter-spacing:1.5px;">ÁREA DO CLIENTE</div>
+   <div style="font-size:23px;font-weight:900;">MINHA ASSINATURA</div>
+  </div>
+ </div>
+ <div style="font-size:14px;color:#fff;">Gerencie seu plano e acompanhe a situação da sua assinatura.</div>
 </div>
 
-<div class="card">
-<h3>📋 Situação da assinatura</h3>
 <div id="statusAssinatura" role="status" aria-live="polite"
- style="display:block;margin:14px 0;padding:16px;border-radius:12px;background:#eef2f7;color:#102b50;font-size:14px;font-weight:700;text-align:center;border:1px solid #cbd5e1;">
+ style="display:block;margin:14px 0;padding:16px;border-radius:14px;background:#eef2f7;color:#102b50;font-size:14px;font-weight:700;text-align:center;border:1px solid #cbd5e1;">
  Consultando sua assinatura...
 </div>
-<p style="font-size:13px;color:#64748b;text-align:center;">
- As informações abaixo refletem os dados registrados na sua conta.
-</p>
-<div id="contadorTeste" style="display:none;background:#eaf5ee;border:1px solid #a5d6b5;border-radius:14px;padding:18px;margin:15px 0;text-align:center;color:#155c32;">
-<strong style="font-size:13px;">🎁 SEU PERÍODO GRATUITO</strong>
-<div id="diasRestantesTeste" style="font-size:28px;font-weight:900;margin:8px 0;">Calculando...</div>
-<p id="mensagemContadorTeste" style="margin:0;font-size:13px;">Consulte seu prazo de teste.</p>
+
+<div id="painelAssinaturaAtual" style="display:none;">
+ <div style="background:linear-gradient(145deg,#102b50,#173e68);border:1px solid #315579;border-radius:18px;padding:22px;margin:15px 0;color:white;box-shadow:0 8px 22px #102b5022;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+   <span style="font-size:12px;color:#ffc928;font-weight:900;letter-spacing:1px;">SEU PLANO ATUAL</span>
+   <span id="etiquetaStatusPlano" style="background:#ffc928;color:#102b50;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:900;">ATIVO</span>
+  </div>
+  <h2 style="font-size:25px;margin:18px 0 5px;color:white;">ROTA FÁCIL PRO</h2>
+  <p style="margin:0;color:#e5edf7;font-size:14px;">Acesso às ferramentas inteligentes de entregas.</p>
+  <div style="height:1px;background:#ffffff33;margin:20px 0;"></div>
+  <div style="font-size:12px;color:#cbd8e8;">VALOR DO PLANO</div>
+  <div id="valorPlanoAtual" style="font-size:27px;font-weight:900;color:#ffc928;margin:5px 0;">R$ 59,90/mês</div>
+  <div id="validadePlanoAtual" style="font-size:13px;color:#e5edf7;margin-top:12px;"></div>
+  <div id="proximaCobrancaPlano" style="font-size:13px;color:#e5edf7;margin-top:7px;"></div>
+ </div>
+ <p style="font-size:12px;color:#64748b;text-align:center;">As informações são exibidas conforme os dados confirmados e registrados na sua conta.</p>
 </div>
-<div id="formularioCartao" style="display:none;margin-top:18px;">
+
+<div id="painelTesteGratis" style="display:none;">
+ <div style="background:linear-gradient(145deg,#102b50,#174875);border-radius:18px;padding:22px;margin:15px 0;color:white;text-align:center;">
+  <div style="font-size:13px;color:#ffc928;font-weight:900;letter-spacing:1px;">🎁 PERÍODO GRATUITO</div>
+  <div id="diasRestantesTeste" style="font-size:34px;font-weight:900;margin:12px 0;color:white;">Calculando...</div>
+  <p id="mensagemContadorTeste" style="font-size:13px;color:#e5edf7;margin:0;">Consulte seu prazo de teste.</p>
+ </div>
+
+ <div style="background:#fff;border:1px solid #dce3ec;border-radius:16px;padding:20px;margin:15px 0;color:#102b50;">
+  <h3 style="margin-top:0;">ROTA FÁCIL PRO</h3>
+  <p>Acesso completo às ferramentas de entregas.</p>
+  <div style="background:#f3f6fa;border-radius:12px;padding:15px;margin:12px 0;">
+   <div style="font-size:13px;color:#64748b;">PRIMEIRO MÊS PAGO</div>
+   <div style="font-size:25px;font-weight:900;color:#102b50;">R$ 19,90</div>
+  </div>
+  <div style="background:#f3f6fa;border-radius:12px;padding:15px;margin:12px 0;">
+   <div style="font-size:13px;color:#64748b;">A PARTIR DO SEGUNDO MÊS</div>
+   <div style="font-size:25px;font-weight:900;color:#102b50;">R$ 59,90<span style="font-size:13px;">/mês</span></div>
+  </div>
+  <p style="font-size:12px;color:#64748b;">Assinatura recorrente. Você pode cancelar quando quiser. O acesso permanece até o fim do período já pago.</p>
+ </div>
+</div>
+
+<div id="painelRenovarAssinatura" style="display:none;background:#fff;border:1px solid #f0d7a1;border-radius:18px;padding:22px;margin:15px 0;color:#102b50;">
+ <div style="font-size:35px;text-align:center;">🔄</div>
+ <h3 style="text-align:center;margin:10px 0;">Sua assinatura precisa ser renovada</h3>
+ <p style="text-align:center;font-size:14px;color:#526174;">Regularize sua assinatura para voltar a utilizar todos os recursos do ROTA FÁCIL PRO.</p>
+ <div style="background:#f3f6fa;border-radius:12px;padding:15px;margin:15px 0;">
+  <div style="font-size:13px;color:#64748b;">VALOR DA RENOVAÇÃO</div>
+  <strong style="font-size:16px;">Consulte as condições exibidas na contratação.</strong>
+ </div>
+</div>
+
+<div id="areaContratacao" style="display:none;">
+ <button id="botaoContratarAssinatura" type="button" onclick="mostrarFormularioCartao()"
+  style="width:100%;padding:17px;background:#ffc928;color:#102b50;border:0;border-radius:13px;font-weight:900;font-size:16px;box-shadow:0 5px 14px #102b5022;">
+  💳 CONTRATAR ASSINATURA
+ </button>
+ <p style="font-size:12px;color:#64748b;text-align:center;">Pagamento processado com segurança pelo Mercado Pago.</p>
+</div>
+
+<div id="formularioCartao" style="display:none;margin-top:18px;background:#fff;border:1px solid #dce3ec;border-radius:16px;padding:18px;color:#102b50;">
  <h3>🔒 Dados do cartão</h3>
  <p>Preencha os dados para cadastrar sua assinatura.</p>
-
  <form id="form-checkout" novalidate style="display:flex;flex-direction:column;gap:12px;">
   <label>Número do cartão</label>
   <div id="form-checkout__cardNumber" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
-
   <label>Validade</label>
   <div id="form-checkout__expirationDate" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
-
   <label>CVV</label>
   <div id="form-checkout__securityCode" style="height:42px;border:1px solid #999;border-radius:8px;padding:10px;"></div>
-
   <label>Nome do titular</label>
   <input id="form-checkout__cardholderName" placeholder="Nome impresso no cartão" required>
-
   <label>Banco emissor</label>
   <select id="form-checkout__issuer"></select>
-
   <select id="form-checkout__installments"></select>
-
   <label>Documento</label>
   <select id="form-checkout__identificationType"></select>
   <input id="form-checkout__identificationNumber" placeholder="CPF" required>
-
   <label>E-mail do comprador</label>
   <input type="email" id="form-checkout__cardholderEmail" required>
-
   <button type="submit" onclick="marcarCliqueAssinatura()" id="form-checkout__submit"
    style="background:#087f5b;color:white;padding:15px;border:0;border-radius:10px;font-weight:bold;">
    CONFIRMAR ASSINATURA
   </button>
-
   <progress value="0" class="progress-bar" style="width:100%;"></progress>
  </form>
-</div>
-<button id="botaoContratarAssinatura" type="button" onclick="mostrarFormularioCartao()"
- style="width:100%;padding:16px;background:#087f5b;color:white;border:0;border-radius:12px;font-weight:bold;font-size:16px;">
- 💳 CONTRATAR ASSINATURA
-</button>
-<p style="font-size:12px;">Preencha os dados do cartão no formulário seguro para ativar sua assinatura.</p>
 </div>
 </section>
 
@@ -3964,9 +3996,26 @@ async function atualizarMapaEntregas(){
 }
 async function atualizarContadorTeste(){
  const aviso=document.getElementById("statusAssinatura");
- const caixa=document.getElementById("contadorTeste");
+ const painelAtual=document.getElementById("painelAssinaturaAtual");
+ const painelTeste=document.getElementById("painelTesteGratis");
+ const painelRenovar=document.getElementById("painelRenovarAssinatura");
+ const areaContratacao=document.getElementById("areaContratacao");
+ const formulario=document.getElementById("formularioCartao");
+ const etiqueta=document.getElementById("etiquetaStatusPlano");
+ const valor=document.getElementById("valorPlanoAtual");
+ const validade=document.getElementById("validadePlanoAtual");
+ const proxima=document.getElementById("proximaCobrancaPlano");
  const diasTexto=document.getElementById("diasRestantesTeste");
  const mensagem=document.getElementById("mensagemContadorTeste");
+
+ const esconder=(el)=>{if(el) el.style.display="none";};
+ const mostrar=(el,display="block")=>{if(el) el.style.display=display;};
+
+ esconder(painelAtual);
+ esconder(painelTeste);
+ esconder(painelRenovar);
+ esconder(areaContratacao);
+ esconder(formulario);
 
  if(!window.rotaSupabase){
   if(aviso) aviso.textContent="Não foi possível conectar ao serviço de assinaturas.";
@@ -3974,7 +4023,6 @@ async function atualizarContadorTeste(){
  }
 
  if(aviso) aviso.textContent="Consultando sua assinatura...";
- if(caixa) caixa.style.display="none";
 
  try{
   const {data:sessao,error:erroSessao}=await window.rotaSupabase.auth.getSession();
@@ -3995,77 +4043,80 @@ async function atualizarContadorTeste(){
   if(error) throw error;
 
   if(!assinatura){
-   if(aviso) aviso.textContent="Nenhuma assinatura foi localizada para esta conta. Você pode iniciar sua contratação abaixo.";
+   if(aviso) aviso.textContent="Nenhuma assinatura encontrada. Você pode iniciar sua contratação.";
+   mostrar(painelRenovar);
+   mostrar(areaContratacao);
+   const botao=document.getElementById("botaoContratarAssinatura");
+   if(botao) botao.textContent="💳 CONTRATAR ASSINATURA";
    return;
   }
 
   const status=String(assinatura.status||"").toLowerCase();
   const agora=Date.now();
-  const fimTeste=assinatura.trial_ends_at
-   ? new Date(assinatura.trial_ends_at).getTime() : 0;
-  const fimPago=assinatura.current_period_end
-   ? new Date(assinatura.current_period_end).getTime() : 0;
+  const fimTeste=assinatura.trial_ends_at ? new Date(assinatura.trial_ends_at).getTime() : 0;
+  const fimPago=assinatura.current_period_end ? new Date(assinatura.current_period_end).getTime() : 0;
+  const dataTeste=fimTeste ? new Date(fimTeste).toLocaleDateString("pt-BR") : "";
+  const dataPeriodo=fimPago ? new Date(fimPago).toLocaleDateString("pt-BR") : "";
+  const periodoPagoValido=fimPago>agora;
 
-  const dataTeste=fimTeste
-   ? new Date(fimTeste).toLocaleDateString("pt-BR") : "";
-  const dataPeriodo=fimPago
-   ? new Date(fimPago).toLocaleDateString("pt-BR") : "";
-
-  let texto="Status registrado: "+(assinatura.status||"não informado")+".";
-
-  if(status==="trialing"){
-   if(fimTeste>agora){
-    const dias=Math.max(0,Math.ceil((fimTeste-agora)/86400000));
-    texto="🎁 Período gratuito ativo. Seu teste termina em "+dataTeste+".";
-    if(caixa && diasTexto && mensagem){
-     caixa.style.display="block";
-     diasTexto.textContent=dias===1 ? "1 dia restante" : dias+" dias restantes";
-     mensagem.textContent="Seu teste grátis termina em "+dataTeste+".";
-    }
-   }else{
-    texto="Seu período gratuito terminou. Consulte as opções de assinatura.";
-    if(caixa && diasTexto && mensagem){
-     caixa.style.display="block";
-     diasTexto.textContent="Período encerrado";
-     mensagem.textContent="Seu teste grátis terminou.";
-    }
-   }
-  }else if(status==="active"){
-   texto="✅ Assinatura ativa.";
-   if(dataPeriodo) texto+=" Período atual registrado até "+dataPeriodo+".";
-   if(caixa && diasTexto && mensagem){
-    caixa.style.display="block";
-    diasTexto.textContent="Plano ativo";
-    mensagem.textContent=dataPeriodo
-     ? "Período atual registrado até "+dataPeriodo+"."
-     : "Sua conta registra uma assinatura ativa.";
-   }
-  }else if(status==="pending"){
-   texto="⏳ Cadastro recebido. Aguardando confirmação do Mercado Pago. O pagamento ainda não está confirmado.";
-  }else if(status==="cancelled" || status==="canceled"){
-   texto="Assinatura cancelada.";
-   if(fimPago>agora && dataPeriodo){
-    texto+=" Seu período de acesso está registrado até "+dataPeriodo+".";
-   }
-  }else if(status==="paused"){
-   texto="Assinatura pausada.";
-   if(fimPago>agora && dataPeriodo){
-    texto+=" Período atual registrado até "+dataPeriodo+".";
-   }
-  }else if(status==="past_due"){
-   texto="Pagamento pendente. Verifique sua situação no Mercado Pago.";
-  }else if(status==="unpaid"){
-   texto="Pagamento não confirmado. Verifique sua situação no Mercado Pago.";
-  }else if(status){
-   texto="Situação registrada: "+status+". Consulte o Mercado Pago para mais informações.";
+  if(status==="trialing" && fimTeste>agora){
+   const dias=Math.max(1,Math.ceil((fimTeste-agora)/86400000));
+   mostrar(painelTeste);
+   mostrar(areaContratacao);
+   if(diasTexto) diasTexto.textContent=dias===1 ? "1 dia restante" : dias+" dias restantes";
+   if(mensagem) mensagem.textContent="Seu teste grátis termina em "+dataTeste+".";
+   if(aviso) aviso.textContent="🎁 Seu período gratuito está ativo.";
+   const botao=document.getElementById("botaoContratarAssinatura");
+   if(botao) botao.textContent="💳 CONTRATAR ASSINATURA";
+   return;
   }
 
-  if(aviso){
-   aviso.textContent=texto;
-   aviso.style.background=status==="active" ? "#e8f7ed" :
-    status==="pending" ? "#fff7e6" : "#eef2f7";
-   aviso.style.color=status==="active" ? "#176b37" : "#102b50";
-   aviso.style.border="1px solid "+(status==="active" ? "#a5d6b5" : "#cbd5e1");
+  if(status==="active" && periodoPagoValido){
+   mostrar(painelAtual);
+   if(etiqueta) etiqueta.textContent="✓ ASSINATURA ATIVA";
+   if(valor) valor.textContent="Assinatura recorrente";
+   if(validade) validade.textContent="Período atual válido até "+dataPeriodo+".";
+   if(proxima) proxima.textContent="Fim do período atual: "+dataPeriodo+". Consulte o Mercado Pago para conferir a próxima cobrança.";
+   if(aviso) aviso.textContent="Sua assinatura está ativa. Aproveite o ROTA FÁCIL PRO!";
+   return;
+  }
+
+  if(status==="active" && !periodoPagoValido){
+   if(aviso) aviso.textContent="⏳ Assinatura registrada, mas a validade do período ainda não foi confirmada pelo servidor. Estamos aguardando a atualização.";
+   return;
+  }
+
+  if((status==="cancelled" || status==="canceled" || status==="paused") && periodoPagoValido){
+   mostrar(painelAtual);
+   if(etiqueta) etiqueta.textContent=status==="paused" ? "PAUSADA" : "CANCELAMENTO AGENDADO";
+   if(valor) valor.textContent="Plano ROTA FÁCIL PRO";
+   if(validade) validade.textContent="Seu acesso permanece disponível até "+dataPeriodo+".";
+   if(proxima) proxima.textContent="As próximas renovações não estão ativas.";
+   if(aviso) aviso.textContent="Seu acesso continua válido até o fim do período registrado.";
+   return;
+  }
+
+  if(status==="pending"){
+   if(aviso) aviso.textContent="⏳ Solicitação recebida. Aguardando confirmação do Mercado Pago. O pagamento ainda não está confirmado.";
+   return;
+  }
+
+  if(status==="past_due" || status==="unpaid" || status==="cancelled" ||
+     status==="canceled" || status==="paused" ||
+     (status==="trialing" && fimTeste<=agora) ||
+     (status==="active" && fimPago>0 && !periodoPagoValido)){
+   mostrar(painelRenovar);
+   mostrar(areaContratacao);
+   const botao=document.getElementById("botaoContratarAssinatura");
+   if(botao) botao.textContent="🔄 RENOVAR ASSINATURA";
+   if(aviso) aviso.textContent="Sua assinatura precisa ser regularizada para continuar.";
+   return;
+  }
+
+  if(aviso) aviso.textContent="Situação registrada: "+(status||"não informada")+". Aguardando confirmação ou atualização da assinatura.";
+  if(status===""){
+   mostrar(painelRenovar);
+   mostrar(areaContratacao);
   }
 
  }catch(erro){
