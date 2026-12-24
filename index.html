@@ -2634,7 +2634,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
   <label>E-mail do comprador</label>
   <input type="email" id="form-checkout__cardholderEmail" required>
 
-  <button type="submit" id="form-checkout__submit"
+  <button type="submit" onclick="marcarCliqueAssinatura()" id="form-checkout__submit"
    style="background:#087f5b;color:white;padding:15px;border:0;border-radius:10px;font-weight:bold;">
    CONFIRMAR ASSINATURA
   </button>
@@ -6631,6 +6631,11 @@ function enviarAssinaturaRota(){
  }
 }
 
+function marcarCliqueAssinatura(){
+ const status=document.getElementById("statusAssinatura");
+ if(status) status.textContent="CLIQUE RECEBIDO! Verificando o envio seguro do Mercado Pago...";
+}
+
 function mostrarFormularioCartao(){
  const area=document.getElementById("formularioCartao");
  const botao=document.getElementById("botaoContratarAssinatura");
@@ -6710,6 +6715,11 @@ function mostrarFormularioCartao(){
 
     onSubmit:async event=>{
      event.preventDefault();
+
+     const statusTeste=document.getElementById("statusAssinatura");
+     if(statusTeste) statusTeste.textContent="MERCADO PAGO RECEBEU O ENVIO! Diagnóstico concluído. Nenhuma cobrança foi realizada.";
+     console.log("DIAGNÓSTICO: callback onSubmit do CardForm acionado.");
+     return;
 
      const enviar=document.getElementById("form-checkout__submit");
 
