@@ -6730,9 +6730,14 @@ function enviarAssinaturaRota(){
 }
 
 function marcarCliqueAssinatura(){
+ const botao=document.getElementById("form-checkout__submit");
+ if(!botao || botao.disabled) return;
+
+ botao.innerHTML='<span style="display:inline-block;width:15px;height:15px;margin-right:9px;vertical-align:middle;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:rotaGirar .75s linear infinite;"></span>PROCESSANDO...';
+
  exibirResultadoAssinatura(
   "processando",
-  "Processando envio seguro... Aguarde a resposta do Mercado Pago."
+  "Enviando dados seguros. Aguarde..."
  );
 }
 
@@ -6819,11 +6824,17 @@ function mostrarFormularioCartao(){
     onSubmit:async event=>{
      event.preventDefault();
 
+     const botaoDiagnostico=document.getElementById("form-checkout__submit");
+     if(botaoDiagnostico){
+      botaoDiagnostico.disabled=true;
+      botaoDiagnostico.disabled=false;
+      botaoDiagnostico.textContent="CONFIRMAR ASSINATURA";
+     }
      exibirResultadoAssinatura(
       "info",
-      "Mercado Pago recebeu o envio! Diagnóstico concluído. Nenhuma cobrança foi realizada."
+      "Envio recebido pelo formulário. Teste visual concluído; nenhuma cobrança foi realizada."
      );
-     console.log("DIAGNÓSTICO: callback onSubmit do CardForm acionado.");
+     console.log("DIAGNÓSTICO: callback onSubmit acionado. Envio real permanece bloqueado.");
      return;
 
      const enviar=document.getElementById("form-checkout__submit");
@@ -6916,20 +6927,7 @@ function mostrarFormularioCartao(){
   status.textContent="Não foi possível abrir o formulário do cartão.";
  }
 }
-// Diagnóstico independente do envio nativo do formulário
-const formularioDiagnostico=document.getElementById("form-checkout");
-if(formularioDiagnostico){
- formularioDiagnostico.addEventListener("submit",evento=>{
-  console.log("DIAGNÓSTICO HTML: evento submit nativo detectado.", {
-   defaultPrevented:evento.defaultPrevented,
-   formulario:evento.target.id
-  });
-  const statusDiagnostico=document.getElementById("statusAssinatura");
-  if(statusDiagnostico){
-   statusDiagnostico.textContent="O navegador detectou o envio. Verificando a integração segura...";
-  }
- },true);
-}
+// Listener extra de diagnóstico removido.
 
 </script>
 <script>
