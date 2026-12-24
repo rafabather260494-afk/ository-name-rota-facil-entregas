@@ -6893,13 +6893,13 @@ function mostrarFormularioCartao(){
        throw falha;
       }
 
-      exibirResultadoAssinatura(
-       "sucesso",
-       "Cartão cadastrado! Sua assinatura foi programada. " +
-       "Teste grátis até " +
-       new Date(data.trial_ends_at).toLocaleDateString("pt-BR") +
-       ". Primeira cobrança: R$ 19,90."
-      );
+      const mensagemAssinatura = data.immediate_test
+       ? "Assinatura de teste cadastrada. Primeira cobrança: R$ 19,90. Próximas mensalidades: R$ 59,90."
+       : "Assinatura cadastrada! Teste grátis até " +
+         new Date(data.trial_ends_at).toLocaleDateString("pt-BR") +
+         ". Primeira cobrança: R$ 19,90. Próximas mensalidades: R$ 59,90.";
+
+      exibirResultadoAssinatura("sucesso", mensagemAssinatura);
 
       document.getElementById("formularioCartao").style.display="none";
 
