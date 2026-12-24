@@ -1997,6 +1997,26 @@ body.tema-escuro #home .home-pro-mapa * {
 #home .home-pro-rota-dados>div{background:#1b3c63 !important;}
 #home .home-pro-rota-dados small{color:#d4dfed !important;}
 #home .home-pro-rota-dados strong{color:#ffc928 !important;}
+
+/* CENTRAL VISUAL DO MAPA INTELIGENTE */
+#home .home-pro-mapa{background:#102b50!important;color:#fff!important;border-radius:19px;padding:16px;border-bottom:5px solid #ffc928}
+#home .home-pro-mapa h3{color:#ffc928!important;margin:18px 0 12px}
+#mapaEntregas{border:2px solid #294c73;overflow:hidden}
+.mapa-resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.mapa-resumo-item{background:#1b3c63;border-radius:12px;padding:11px 6px;text-align:center;min-width:0}
+.mapa-resumo-item strong{display:block;color:#ffc928;font-size:20px}
+.mapa-resumo-item small{display:block;color:#d4dfed;font-size:10px;margin-top:4px}
+.mapa-bairro-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mapa-bairro-card{display:flex;align-items:center;gap:9px;width:100%;padding:11px 9px;border:1px solid #ffffff20;border-left:5px solid var(--bairro-cor);border-radius:12px;background:#1b3c63;color:#fff;text-align:left;min-width:0}
+.mapa-bairro-card:active,.mapa-bairro-card.selecionado{background:#31577f;outline:2px solid var(--bairro-cor)}
+.mapa-bairro-cor{width:13px;height:13px;flex:0 0 13px;border-radius:50%;background:var(--bairro-cor)}
+.mapa-bairro-info{min-width:0;flex:1}
+.mapa-bairro-info strong{display:block;color:#fff;font-size:12px;overflow-wrap:anywhere}
+.mapa-bairro-info small{display:block;color:#d4dfed;font-size:10px;margin-top:4px}
+.mapa-bairro-total{color:#ffc928;font-weight:900;font-size:18px}
+.mapa-sem-dados{padding:14px;background:#1b3c63;color:#d4dfed;border-radius:12px;font-size:12px}
+@media(max-width:360px){.mapa-bairro-lista{grid-template-columns:1fr}.mapa-resumo-item strong{font-size:17px}}
+
 </style>
 </head>
 
@@ -2226,6 +2246,7 @@ function mudarSlideLogin(d){
       <h3 class="home-pro-titulo">MAPA DE ENTREGAS</h3>
       <div class="home-pro-mapa">
         <div id="mapaEntregas" style="width:100%;height:320px;border-radius:14px"></div>
+        <div id="mapaResumo" class="mapa-resumo"></div>
         <h3>🏘️ Concentração por bairro</h3>
         <div id="mapaBairros">Carregando bairros...</div>
       </div>
@@ -3770,96 +3791,142 @@ function salvarEmpresaEntrega(){
 }
 
 async function atualizarMapaEntregas(){
-
  const area=document.getElementById("mapaEntregas");
  const lista=document.getElementById("mapaBairros");
-
- if(!area || !lista) return;
+ const resumo=document.getElementById("mapaResumo");
+ if(!area||!lista)return;
 
  const dados=await carregarDadosPainel();
-
- const pendentes=dados.filter(d=>
-  !d.status || d.status==="pendente"
- );
-
+ const pendentes=dados.filter(d=>!d.status||d.status==="pendente");
  const bairros={};
-
  pendentes.forEach(d=>{
-  const nome=(d.bairro||"Sem bairro").trim();
+  const nome=(d.bairro||"Sem bairro").trim()||"Sem bairro";
   bairros[nome]=(bairros[nome]||0)+1;
  });
-
- lista.textContent="";
-
- const ranking=Object.entries(bairros)
-  .sort((a,b)=>b[1]-a[1]);
-
- if(ranking.length===0){
-  lista.textContent="Nenhuma entrega pendente.";
- }else{
-  ranking.forEach(([nome,quantidade])=>{
-   const item=document.createElement("p");
-   item.textContent="🏘️ "+nome+" — "+quantidade+" pacote(s)";
-   lista.appendChild(item);
+ const ranking=Object.entries(bairros).sort((a,b)=>b[1]-a[1]);
+ const cores=["#ff595e","#36c9a5","#4d96ff","#ff9f1c","#b084f5","#f15bb5","#00b4d8","#a3cb38","#e76f51","#7b8cde"];
+ const corBairro=nome=>{
+  let n=0;
+  for(let i=0;i<nome.length;i++)n=(n*31+nome.charCodeAt(i))>>>0;
+  return cores[n%cores.length];
+ };
+ const pontos=pendentes.filter(d=>
+  d.latitude!==null&&d.longitude!==null&&
+  String(d.latitude).trim()!==""&&String(d.longitude).trim()!==""&&
+  Number.isFinite(Number(d.latitude))&&Number.isFinite(Number(d.longitude))
+ );
+ if(resumo){
+  resumo.innerHTML="";
+  [[""+pendentes.length,"PENDENTES"],[""+ranking.length,"BAIRROS"],[""+pontos.length,"COM GPS"]].forEach(([n,t])=>{
+   const card=document.createElement("div");
+   card.className="mapa-resumo-item";
+   const valor=document.createElement("strong");
+   valor.textContent=n;
+   const legenda=document.createElement("small");
+   legenda.textContent=t;
+   card.append(valor,legenda);
+   resumo.appendChild(card);
   });
  }
-
- const pontos=pendentes.filter(d=>
-  Number.isFinite(Number(d.latitude)) &&
-  Number.isFinite(Number(d.longitude)) &&
-  d.latitude!==null &&
-  d.longitude!==null
- );
-
- if(typeof L==="undefined"){
-  area.textContent="Não foi possível carregar o mapa. Verifique a internet.";
-  return;
+ lista.className="mapa-bairro-lista";
+ lista.innerHTML="";
+ if(!ranking.length){
+  const vazio=document.createElement("div");
+  vazio.className="mapa-sem-dados";
+  vazio.textContent="Nenhuma entrega pendente no momento.";
+  lista.appendChild(vazio);
  }
-
- if(!window.mapaRota){
-  window.mapaRota=L.map("mapaEntregas").setView([-15.78,-47.93],4);
-
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-   attribution:"© OpenStreetMap"
-  }).addTo(window.mapaRota);
-
-  window.pontosMapa=L.layerGroup().addTo(window.mapaRota);
- }
-
- window.pontosMapa.clearLayers();
-
- pontos.forEach(d=>{
-  const marcador=L.circleMarker(
-   [Number(d.latitude),Number(d.longitude)],
-   {
-    radius:9,
-    color:"#ffffff",
-    weight:2,
-    fillColor:"#16a36a",
-    fillOpacity:0.9
+ ranking.forEach(([nome,quantidade])=>{
+  const cor=corBairro(nome);
+  const card=document.createElement("button");
+  card.type="button";
+  card.className="mapa-bairro-card";
+  card.style.setProperty("--bairro-cor",cor);
+  const bolinha=document.createElement("span");
+  bolinha.className="mapa-bairro-cor";
+  const info=document.createElement("span");
+  info.className="mapa-bairro-info";
+  const titulo=document.createElement("strong");
+  titulo.textContent=nome;
+  const detalhe=document.createElement("small");
+  detalhe.textContent="Entregas pendentes";
+  info.append(titulo,detalhe);
+  const total=document.createElement("span");
+  total.className="mapa-bairro-total";
+  total.textContent=quantidade;
+  card.append(bolinha,info,total);
+  card.addEventListener("click",()=>{
+   const atual=window.mapaBairroSelecionado===nome?null:nome;
+   window.mapaBairroSelecionado=atual;
+   document.querySelectorAll("#mapaBairros .mapa-bairro-card").forEach(c=>{
+    c.classList.toggle("selecionado",c.querySelector(".mapa-bairro-info strong")?.textContent===atual);
+   });
+   (window.marcadoresMapa||[]).forEach(m=>{
+    const ativo=!atual||m.bairro===atual;
+    m.layer.setStyle({opacity:ativo?1:.15,fillOpacity:ativo?.9:.08});
+   });
+   if(atual&&window.mapaRota){
+    const grupo=(window.marcadoresMapa||[]).filter(m=>m.bairro===atual);
+    if(grupo.length){
+     const limites=L.latLngBounds(grupo.map(m=>m.layer.getLatLng()));
+     window.mapaRota.fitBounds(limites,{padding:[30,30],maxZoom:16});
+    }
    }
-  );
-
-  const popup=document.createElement("div");
-  popup.textContent=(d.nome||"Cliente")+" — "+(d.bairro||"Sem bairro");
-
-  marcador.bindPopup(popup);
-  marcador.addTo(window.pontosMapa);
+  });
+  lista.appendChild(card);
  });
 
- if(pontos.length){
-  const limites=L.latLngBounds(
-   pontos.map(d=>[Number(d.latitude),Number(d.longitude)])
-  );
-  window.mapaRota.fitBounds(limites,{padding:[25,25]});
+ if(typeof L==="undefined"){
+  await new Promise(resolve=>{
+   const link=document.createElement("link");
+   link.rel="stylesheet";
+   link.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";
+   document.head.appendChild(link);
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+   script.onload=resolve;
+   script.onerror=resolve;
+   document.head.appendChild(script);
+  });
  }
-
- setTimeout(()=>{
-  window.mapaRota.invalidateSize();
- },300);
-
+ if(typeof L==="undefined"){
+  area.innerHTML="Mapa indisponível. Verifique a conexão com a internet e tente novamente.";
+  return;
+ }
+ if(!window.mapaRota){
+  window.mapaRota=L.map("mapaEntregas").setView([-15.78,-47.93],4);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+   attribution:"© OpenStreetMap",
+   maxZoom:19
+  }).addTo(window.mapaRota);
+ }
+ if(!window.pontosMapa)window.pontosMapa=L.layerGroup().addTo(window.mapaRota);
+ window.pontosMapa.clearLayers();
+ window.marcadoresMapa=[];
+ pontos.forEach(d=>{
+  const bairro=(d.bairro||"Sem bairro").trim()||"Sem bairro";
+  const cor=corBairro(bairro);
+  const marcador=L.circleMarker([Number(d.latitude),Number(d.longitude)],{
+   radius:10,color:"#ffffff",weight:2,fillColor:cor,fillOpacity:.9
+  });
+  const popup=document.createElement("div");
+  popup.textContent=(d.nome||"Cliente")+" — "+bairro;
+  marcador.bindPopup(popup);
+  marcador.addTo(window.pontosMapa);
+  window.marcadoresMapa.push({bairro,layer:marcador});
+ });
+ const selecionado=window.mapaBairroSelecionado||null;
+ window.marcadoresMapa.forEach(m=>{
+  const ativo=!selecionado||m.bairro===selecionado;
+  m.layer.setStyle({opacity:ativo?1:.15,fillOpacity:ativo?.9:.08});
+ });
+ if(pontos.length){
+  window.mapaRota.fitBounds(L.latLngBounds(pontos.map(d=>[Number(d.latitude),Number(d.longitude)])),{padding:[25,25]});
+ }else{
+  window.mapaRota.setView([-15.78,-47.93],4);
+ }
+ setTimeout(()=>window.mapaRota.invalidateSize(),300);
 }
-
 async function atualizarContadorTeste(){
  const caixa=document.getElementById("contadorTeste");
  const diasTexto=document.getElementById("diasRestantesTeste");
