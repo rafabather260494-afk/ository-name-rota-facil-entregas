@@ -6647,6 +6647,10 @@ function fecharTutorialRota(){
 <script src="https://sdk.mercadopago.com/js/v2"></script>
 <script>
 let rotaCardForm = null;
+let rotaMp = null;
+let rotaEnvioEmAndamento = false;
+let rotaReinicializacaoPendente = false;
+let rotaMensagemErroPendente = "";
 
 function exibirResultadoAssinatura(tipo, mensagem){
  const aviso=document.getElementById("statusAssinatura");
@@ -6687,6 +6691,9 @@ function mensagemErroAssinatura(erro){
   ...causas.map(item=>item?.description)
  ].filter(Boolean).join(" ").toLowerCase();
 
+ if(/card token was used/.test(detalhe)){
+  return "O Mercado Pago informou que o token anterior já foi utilizado.";
+ }
  if(/insufficient_funds|saldo insuficiente|funds_insufficient/.test(detalhe)){
   return "O retorno informou saldo insuficiente. Confira o limite ou saldo com o banco emissor.";
  }
@@ -6710,6 +6717,58 @@ function mensagemErroAssinatura(erro){
  }
 
  return "Não foi possível confirmar a assinatura. Confira os dados e tente novamente.";
+}
+
+function limparTokenAnteriorCardForm(){
+ const formulario=document.getElementById("form-checkout");
+ if(!formulario) return;
+
+ const tokenOculto=formulario.querySelector(
+  'input[name="MPHiddenInputToken"]'
+ );
+ if(tokenOculto) tokenOculto.remove();
+}
+
+function reiniciarCardFormAposFalha(mensagem){
+ rotaEnvioEmAndamento=false;
+ rotaMensagemErroPendente=
+  mensagem+" Os campos seguros do cartão serão reiniciados. Digite novamente os dados do cartão antes de tentar outra vez.";
+
+ const botao=document.getElementById("form-checkout__submit");
+ if(botao){
+  botao.disabled=true;
+  botao.textContent="RECARREGANDO FORMULÁRIO...";
+ }
+
+ const instancia=rotaCardForm;
+
+ if(instancia && typeof instancia.unmount==="function"){
+  rotaReinicializacaoPendente=true;
+
+  try{
+   instancia.unmount();
+  }catch(erro){
+   console.warn("Não foi possível desmontar o CardForm:",erro);
+   rotaReinicializacaoPendente=false;
+   rotaCardForm=null;
+   limparTokenAnteriorCardForm();
+   setTimeout(mostrarFormularioCartao,500);
+  }
+
+  setTimeout(()=>{
+   if(rotaReinicializacaoPendente){
+    rotaReinicializacaoPendente=false;
+    rotaCardForm=null;
+    limparTokenAnteriorCardForm();
+    mostrarFormularioCartao();
+   }
+  },1200);
+
+ }else{
+  rotaCardForm=null;
+  limparTokenAnteriorCardForm();
+  setTimeout(mostrarFormularioCartao,300);
+ }
 }
 
 function enviarAssinaturaRota(){
@@ -6758,17 +6817,19 @@ function mostrarFormularioCartao(){
  if(rotaCardForm) return;
 
  if(!window.MercadoPago){
-  status.textContent="SDK do Mercado Pago não carregou. Atualize a página.";
+  if(status) status.textContent="SDK do Mercado Pago não carregou. Atualize a página.";
   return;
  }
 
  try{
-  const mp=new window.MercadoPago(
-   "APP_USR-ba9a0b43-ef52-452d-9983-e76ab72ef858",
-   {locale:"pt-BR"}
-  );
+  if(!rotaMp){
+   rotaMp=new window.MercadoPago(
+    "APP_USR-ba9a0b43-ef52-452d-9983-e76ab72ef858",
+    {locale:"pt-BR"}
+   );
+  }
 
-  rotaCardForm=mp.cardForm({
+  rotaCardForm=rotaMp.cardForm({
    amount:"19.90",
    iframe:true,
    form:{
@@ -6814,15 +6875,41 @@ function mostrarFormularioCartao(){
     onFormMounted:error=>{
      if(error){
       console.error("Erro ao montar cartão:",error);
-      status.textContent="Erro ao carregar os campos seguros do cartão.";
+      if(status) status.textContent="Erro ao carregar os campos seguros do cartão.";
      }else{
       console.log("CardForm montado.");
-      status.textContent="Campos seguros carregados. Verificando validação...";
+      const botaoEnviar=document.getElementById("form-checkout__submit");
+
+      if(botaoEnviar){
+       botaoEnviar.disabled=false;
+       botaoEnviar.textContent="TENTAR NOVAMENTE";
+      }
+
+      if(rotaMensagemErroPendente){
+       exibirResultadoAssinatura("erro",rotaMensagemErroPendente);
+       rotaMensagemErroPendente="";
+      }else if(status){
+       status.textContent="Campos seguros carregados. Preencha os dados do cartão.";
+      }
+     }
+    },
+
+    onFormUnmounted:error=>{
+     if(error) console.warn("Aviso ao desmontar CardForm:",error);
+
+     if(rotaReinicializacaoPendente){
+      rotaReinicializacaoPendente=false;
+      rotaCardForm=null;
+      limparTokenAnteriorCardForm();
+      setTimeout(mostrarFormularioCartao,200);
      }
     },
 
     onSubmit:async event=>{
      event.preventDefault();
+
+     if(rotaEnvioEmAndamento) return;
+     rotaEnvioEmAndamento=true;
 
      const enviar=document.getElementById("form-checkout__submit");
 
@@ -6831,11 +6918,18 @@ function mostrarFormularioCartao(){
        throw new Error("Conexão com o servidor indisponível.");
       }
 
-      enviar.disabled=true;
-      // Preserva a animação PROCESSANDO... do botão.
-      status.textContent="Gerando token seguro e cadastrando assinatura...";
+      if(enviar){
+       enviar.disabled=true;
+       enviar.textContent="PROCESSANDO...";
+      }
 
-      const {token}=rotaCardForm.getCardFormData();
+      exibirResultadoAssinatura(
+       "processando",
+       "Gerando um novo token seguro e cadastrando assinatura..."
+      );
+
+      const dadosCartao=rotaCardForm.getCardFormData();
+      const token=String(dadosCartao?.token || "").trim();
 
       if(!token){
        throw new Error("Não foi possível gerar o token do cartão.");
@@ -6883,24 +6977,24 @@ function mostrarFormularioCartao(){
        throw falha;
       }
 
-      const mensagemAssinatura = data.immediate_test
+      rotaEnvioEmAndamento=false;
+      rotaMensagemErroPendente="";
+
+      const mensagemAssinatura=data.immediate_test
        ? "Assinatura de teste cadastrada. Primeira cobrança: R$ 19,90. Próximas mensalidades: R$ 59,90."
-       : "Assinatura cadastrada! Teste grátis até " +
-         new Date(data.trial_ends_at).toLocaleDateString("pt-BR") +
+       : "Assinatura cadastrada! Teste grátis até "+
+         new Date(data.trial_ends_at).toLocaleDateString("pt-BR")+
          ". Primeira cobrança: R$ 19,90. Próximas mensalidades: R$ 59,90.";
 
-      exibirResultadoAssinatura("sucesso", mensagemAssinatura);
+      exibirResultadoAssinatura("sucesso",mensagemAssinatura);
 
-      document.getElementById("formularioCartao").style.display="none";
+      const formulario=document.getElementById("formularioCartao");
+      if(formulario) formulario.style.display="none";
 
      }catch(erro){
       console.error("Erro na contratação:",erro);
-      exibirResultadoAssinatura("erro",mensagemErroAssinatura(erro));
-
-      if(enviar){
-       enviar.disabled=false;
-       enviar.textContent="TENTAR NOVAMENTE";
-      }
+      const mensagem=mensagemErroAssinatura(erro);
+      reiniciarCardFormAposFalha(mensagem);
      }
     },
 
@@ -6916,8 +7010,10 @@ function mostrarFormularioCartao(){
   });
 
  }catch(erro){
+  rotaCardForm=null;
+  rotaEnvioEmAndamento=false;
   console.error("Erro ao iniciar CardForm:",erro);
-  status.textContent="Não foi possível abrir o formulário do cartão.";
+  if(status) status.textContent="Não foi possível abrir o formulário do cartão.";
  }
 }
 // Listener extra de diagnóstico removido.
