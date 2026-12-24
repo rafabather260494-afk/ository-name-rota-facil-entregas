@@ -2663,7 +2663,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
   <label>E-mail do comprador</label>
   <input type="email" id="form-checkout__cardholderEmail" required>
 
-  <button type="submit" id="form-checkout__submit"
+  <button type="submit" onclick="marcarCliqueAssinatura()" id="form-checkout__submit"
    style="background:#087f5b;color:white;padding:15px;border:0;border-radius:10px;font-weight:bold;">
    CONFIRMAR ASSINATURA
   </button>
@@ -6824,19 +6824,6 @@ function mostrarFormularioCartao(){
     onSubmit:async event=>{
      event.preventDefault();
 
-     const botaoDiagnostico=document.getElementById("form-checkout__submit");
-     if(botaoDiagnostico){
-      botaoDiagnostico.disabled=true;
-      botaoDiagnostico.disabled=false;
-      botaoDiagnostico.textContent="CONFIRMAR ASSINATURA";
-     }
-     exibirResultadoAssinatura(
-      "info",
-      "Envio recebido pelo formulário. Teste visual concluído; nenhuma cobrança foi realizada."
-     );
-     console.log("DIAGNÓSTICO: callback onSubmit acionado. Envio real permanece bloqueado.");
-     return;
-
      const enviar=document.getElementById("form-checkout__submit");
 
      try{
@@ -6845,7 +6832,7 @@ function mostrarFormularioCartao(){
       }
 
       enviar.disabled=true;
-      enviar.textContent="Processando cartão...";
+      // Preserva a animação PROCESSANDO... do botão.
       status.textContent="Gerando token seguro e cadastrando assinatura...";
 
       const {token}=rotaCardForm.getCardFormData();
@@ -6888,7 +6875,10 @@ function mostrarFormularioCartao(){
 
       if(!data?.success){
        console.error("Resposta de assinatura não aprovada:",data);
-       const falha=new Error(data?.message || data?.error || "Não foi possível criar a assinatura.");
+       const falha=new Error(
+        data?.message || data?.error ||
+        "Não foi possível criar a assinatura."
+       );
        falha.mpDetalhes=data || {};
        throw falha;
       }
@@ -6906,8 +6896,11 @@ function mostrarFormularioCartao(){
      }catch(erro){
       console.error("Erro na contratação:",erro);
       exibirResultadoAssinatura("erro",mensagemErroAssinatura(erro));
-      enviar.disabled=false;
-      enviar.textContent="TENTAR NOVAMENTE";
+
+      if(enviar){
+       enviar.disabled=false;
+       enviar.textContent="TENTAR NOVAMENTE";
+      }
      }
     },
 
