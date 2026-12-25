@@ -961,7 +961,7 @@ button.secondary {
   margin-top: 13px;
 }
 
-#cadastro .card > button:last-child,
+#cadastro .card > button:last-child {
   width: 100%;
   min-height: 54px;
   background: var(--rota-amarelo);
@@ -998,6 +998,100 @@ button.secondary {
   color: var(--rota-azul);
   font-size: 13px;
   font-weight: 700;
+}
+
+
+/* CADASTRO PROFISSIONAL */
+#cadastro h2 {
+  color: var(--rota-azul);
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+#cadastro .cadastro-intro {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+
+#cadastro .card {
+  border: 1px solid #e0e7f0;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(16,43,80,.07);
+}
+
+#cadastro label {
+  display: block;
+  color: #173b60;
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 16px;
+  margin-bottom: 7px;
+}
+
+#cadastro input,
+#cadastro select,
+#cadastro textarea {
+  border: 1px solid #d5dfeb;
+  border-radius: 11px;
+  min-height: 45px;
+}
+
+#cadastro input:focus,
+#cadastro select:focus,
+#cadastro textarea:focus {
+  outline: none;
+  border-color: #315f91;
+  box-shadow: 0 0 0 3px rgba(49,95,145,.12);
+}
+
+/* CARTAO PROFISSIONAL DO CLIENTE */
+#cadastro .cartao-cliente-encontrado {
+ margin:12px 0 18px;
+ padding:16px;
+ background:#f3f7fc;
+ border:1px solid #cbd9e9;
+ border-left:5px solid #1b6b50;
+ border-radius:14px;
+ color:#173b60;
+}
+
+#cadastro .cliente-cartao-titulo {
+ display:block;
+ color:#176044;
+ font-size:12px;
+ font-weight:900;
+ margin-bottom:8px;
+}
+
+#cadastro .cliente-cartao-nome {
+ color:#102b50;
+ font-size:18px;
+ font-weight:900;
+ margin-bottom:10px;
+}
+
+#cadastro .cliente-cartao-linha {
+ font-size:13px;
+ line-height:1.55;
+ margin-top:6px;
+ overflow-wrap:anywhere;
+}
+
+#cadastro .cliente-cartao-status {
+ margin-top:10px;
+ font-size:13px;
+ font-weight:800;
+}
+
+#cadastro .cliente-cartao-foto {
+ display:block;
+ width:100%;
+ max-height:210px;
+ object-fit:cover;
+ border-radius:11px;
+ margin-top:9px;
 }
 
 /* CLIENTES E RELATORIOS */
@@ -2393,6 +2487,7 @@ function mudarSlideLogin(d){
 <section id="cadastro" class="hidden">
 <button class="secondary" onclick="voltarTela()">← Voltar</button>
 <h2>📦 Nova encomenda</h2>
+<p class="cadastro-intro">Organize os dados da entrega, identifique o cliente e registre a localização com praticidade.</p>
 
 <div class="card">
 <label>Transportadora</label>
@@ -2430,6 +2525,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 <input id="telefone" placeholder="Telefone do cliente"
  oninput="buscarClientesPorTelefone(this.value)" autocomplete="off">
 <div id="sugestoesTelefone" style="display:none;margin:8px 0;padding:8px;background:#eef3f9;border-radius:10px"></div>
+<div id="cartaoClienteEncontrado" class="cartao-cliente-encontrado" style="display:none"></div>
 
 <label>CEP</label>
 <input id="cep" placeholder="CEP">
@@ -3112,6 +3208,12 @@ async function buscarClientesPorTelefone(valor){
  area.innerHTML="";
  area.style.display="none";
 
+ const cartaoAnterior=document.getElementById("cartaoClienteEncontrado");
+ if(cartaoAnterior){
+  cartaoAnterior.textContent="";
+  cartaoAnterior.style.display="none";
+ }
+
  let busca=String(valor||"").replace(/\D/g,"");
  if(busca.startsWith("55") && busca.length>=12){
   busca=busca.slice(2);
@@ -3162,72 +3264,140 @@ async function buscarClientesPorTelefone(valor){
  }
 }
 
-function selecionarClientePorTelefone(indice){
- const cliente=(window.rotaClientesTelefoneEncontrados||[])[indice];
+async function preencherDadosClienteEncontrado(cliente){
  if(!cliente) return;
 
- document.getElementById("nome").value=cliente.nome||"";
- document.getElementById("telefone").value=cliente.telefone||"";
- document.getElementById("cep").value=cliente.cep||"";
- document.getElementById("rua").value=cliente.rua||"";
- document.getElementById("numero").value=cliente.numero||"";
- document.getElementById("bairro").value=cliente.bairro||"";
- document.getElementById("complemento").value=cliente.complemento||"";
- document.getElementById("cidade").value=cliente.cidade||"";
- document.getElementById("referencia").value=cliente.referencia||"";
+ const preencher=(id,valor)=>{
+  const campo=document.getElementById(id);
+  if(campo) campo.value=valor||"";
+ };
+
+ preencher("nome",cliente.nome);
+ preencher("telefone",cliente.telefone);
+ preencher("cep",cliente.cep);
+ preencher("rua",cliente.rua);
+ preencher("numero",cliente.numero);
+ preencher("bairro",cliente.bairro);
+ preencher("complemento",cliente.complemento);
+ preencher("referencia",cliente.referencia);
+
+ const estado=document.getElementById("estado");
+ if(estado){
+  estado.value=cliente.estado||"";
+  if(typeof carregarCidadesPorEstado==="function"){
+   await carregarCidadesPorEstado();
+  }
+ }
+
+ preencher("cidade",cliente.cidade);
+ if(typeof atualizarSugestoesBairros==="function"){
+  await atualizarSugestoesBairros();
+ }
 
  window.fotoCasaAtual=cliente.fotoCasa||"";
 
  const preview=document.getElementById("prevFachada");
  if(preview){
-  preview.src=cliente.fotoCasa||"";
-  preview.style.display=cliente.fotoCasa?"block":"none";
+  if(cliente.fotoCasa){
+   preview.src=cliente.fotoCasa;
+   preview.classList.remove("hidden");
+   preview.style.display="block";
+  }else{
+   preview.removeAttribute("src");
+   preview.classList.add("hidden");
+   preview.style.display="none";
+  }
  }
 
  latitudeEntrega=cliente.latitude||null;
  longitudeEntrega=cliente.longitude||null;
 
- const area=document.getElementById("sugestoesTelefone");
- if(area){
-  area.innerHTML="";
-  area.style.display="none";
+ const sugestoes=document.getElementById("sugestoesTelefone");
+ if(sugestoes){
+  sugestoes.textContent="";
+  sugestoes.style.display="none";
  }
 
- alert("Cliente encontrado! Dados preenchidos automaticamente.");
+ const cartao=document.getElementById("cartaoClienteEncontrado");
+ if(!cartao) return;
+
+ cartao.textContent="";
+ cartao.style.display="block";
+
+ const titulo=document.createElement("strong");
+ titulo.textContent="✓ CLIENTE IDENTIFICADO";
+ titulo.className="cliente-cartao-titulo";
+ cartao.appendChild(titulo);
+
+ const nome=document.createElement("div");
+ nome.className="cliente-cartao-nome";
+ nome.textContent=cliente.nome||"Cliente";
+ cartao.appendChild(nome);
+
+ const telefone=document.createElement("div");
+ telefone.className="cliente-cartao-linha";
+ telefone.textContent="Telefone: "+(cliente.telefone||"Não informado");
+ cartao.appendChild(telefone);
+
+ const endereco=[
+  cliente.rua,
+  cliente.numero,
+  cliente.complemento,
+  cliente.bairro,
+  cliente.cidade,
+  cliente.estado,
+  cliente.cep
+ ].filter(Boolean).join(", ");
+
+ const local=document.createElement("div");
+ local.className="cliente-cartao-linha";
+ local.textContent="Endereço: "+(endereco||"Não cadastrado");
+ cartao.appendChild(local);
+
+ if(cliente.referencia){
+  const referencia=document.createElement("div");
+  referencia.className="cliente-cartao-linha";
+  referencia.textContent="Referência: "+cliente.referencia;
+  cartao.appendChild(referencia);
+ }
+
+ const gps=document.createElement("div");
+ gps.className="cliente-cartao-status";
+ gps.textContent=cliente.latitude!=null && cliente.longitude!=null
+  ? "📍 Localização GPS cadastrada"
+  : "📍 Sem localização GPS cadastrada";
+ cartao.appendChild(gps);
+
+ if(cliente.fotoCasa){
+  const legenda=document.createElement("div");
+  legenda.className="cliente-cartao-linha";
+  legenda.textContent="Foto da fachada cadastrada:";
+  cartao.appendChild(legenda);
+
+  const foto=document.createElement("img");
+  foto.src=cliente.fotoCasa;
+  foto.alt="Foto da fachada do cliente";
+  foto.className="cliente-cartao-foto";
+  cartao.appendChild(foto);
+ }
+}
+
+async function selecionarClientePorTelefone(indice){
+ const cliente=(window.rotaClientesTelefoneEncontrados||[])[indice];
+ if(!cliente) return;
+ await preencherDadosClienteEncontrado(cliente);
 }
 
 async function selecionarClientePorNome(nomeDigitado){
- const dados = await todas();
- const nomeBusca = normalizarTexto(nomeDigitado);
+ const dados=await todas();
+ const nomeBusca=normalizarTexto(nomeDigitado);
 
- const cliente = dados.slice().reverse().find(c =>
-  normalizarTexto(c.nome) === nomeBusca
+ const cliente=dados.slice().reverse().find(c=>
+  normalizarTexto(c.nome)===nomeBusca
  );
 
  if(!cliente) return;
-
- document.getElementById("nome").value = cliente.nome || "";
- document.getElementById("telefone").value = cliente.telefone || "";
- document.getElementById("cep").value = cliente.cep || "";
- document.getElementById("rua").value = cliente.rua || "";
- document.getElementById("numero").value = cliente.numero || "";
- document.getElementById("bairro").value = cliente.bairro || "";
- document.getElementById("complemento").value = cliente.complemento || "";
- document.getElementById("cidade").value = cliente.cidade || "";
- document.getElementById("referencia").value = cliente.referencia || "";
-
- window.fotoCasaAtual = cliente.fotoCasa || "";
-
- const preview = document.getElementById("prevFachada");
- if(preview){
-  preview.src = cliente.fotoCasa || "";
-  preview.style.display = cliente.fotoCasa ? "block" : "none";
- }
-
- latitudeEntrega = cliente.latitude || null;
- longitudeEntrega = cliente.longitude || null;
-
- alert("Cliente encontrado! Dados preenchidos automaticamente.");
+ await preencherDadosClienteEncontrado(cliente);
 }
 
 function salvarRegistro(dados){
@@ -3715,7 +3885,7 @@ function carregarEmpresasNoCadastro(){
  const selecionada=select.value;
  const empresas=listarEmpresasEntrega();
 
- const empresaPorId=empresas.find(e=>e.id===selecionada);
+ const empresaPorId=empresas.find(e=>String(e.id)===String(selecionada));
  const empresaPorNome=empresas.find(e=>
   e.nome.trim().toLowerCase()===String(selecionada).trim().toLowerCase()
  );
@@ -4500,7 +4670,7 @@ async function salvar(){
    const plataformaSelecionada=document.getElementById("plataforma").value;
    const empresasCadastradas=listarEmpresasEntrega();
    const empresaSelecionada=empresasCadastradas.find(e=>
-    e.id===plataformaSelecionada || e.nome===plataformaSelecionada
+    String(e.id)===String(plataformaSelecionada) || String(e.nome).trim().toLowerCase()===String(plataformaSelecionada).trim().toLowerCase()
    );
 
    const dados = {
@@ -4559,6 +4729,20 @@ if(clienteEditando){
 }
 window.fotoCasaAtual = "";
 window.fotoCasaNova = false;
+
+const cartaoCliente=document.getElementById("cartaoClienteEncontrado");
+if(cartaoCliente){
+ cartaoCliente.textContent="";
+ cartaoCliente.style.display="none";
+}
+
+const sugestoesCliente=document.getElementById("sugestoesTelefone");
+if(sugestoesCliente){
+ sugestoesCliente.textContent="";
+ sugestoesCliente.style.display="none";
+}
+window.rotaClientesTelefoneEncontrados=[];
+
 if(estavaEditando){
  alert("Cliente atualizado com sucesso!");
 }else{
@@ -5148,50 +5332,29 @@ ${d.latitude && d.longitude ? `
 
 async function novaEncomendaCliente(id){
 
- const dados = await todas();
- const d = dados.find(item => item.id === id);
+ const dados=await todas();
+ const d=dados.find(item=>item.id===id);
 
  if(!d){
   alert("Cliente não encontrado.");
   return;
  }
 
- clienteEditando = null;
+ clienteEditando=null;
 
- document.getElementById("nome").value = d.nome || "";
- document.getElementById("telefone").value = d.telefone || "";
- document.getElementById("cep").value = d.cep || "";
- document.getElementById("rua").value = d.rua || "";
- document.getElementById("numero").value = d.numero || "";
- document.getElementById("bairro").value = d.bairro || "";
- document.getElementById("complemento").value = d.complemento || "";
- document.getElementById("cidade").value = d.cidade || "";
- document.getElementById("referencia").value = d.referencia || "";
-
- document.getElementById("produto").value = "";
- document.getElementById("codigoRastreio").value = "";
- document.getElementById("etiqueta").value = "";
-
+ document.getElementById("produto").value="";
+ document.getElementById("codigoRastreio").value="";
+ document.getElementById("etiqueta").value="";
  document.getElementById("prevEtiqueta").classList.add("hidden");
 
- window.fotoCasaAtual = d.fotoCasa || "";
+ await preencherDadosClienteEncontrado(d);
 
- const fachada = document.getElementById("prevFachada");
- if(d.fotoCasa){
-  fachada.src = d.fotoCasa;
-  fachada.classList.remove("hidden");
- }
-
- latitudeEntrega = d.latitude || null;
- longitudeEntrega = d.longitude || null;
-
- document.getElementById("detalhesCliente").style.display = "none";
+ document.getElementById("detalhesCliente").style.display="none";
  history.replaceState({rotaFacilGuard:true},"");
 
  abrir("cadastro");
-
- alert("Dados recuperados! Fotografe a nova etiqueta e informe o código de rastreamento.");
 }
+
 function seguro(v){
  return String(v||"").replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -5218,8 +5381,9 @@ async function editarCliente(id){
  document.getElementById("bairro").value=d.bairro||"";
  document.getElementById("complemento").value=d.complemento||"";
  document.getElementById("cidade").value=d.cidade||"";
- carregarCidadesPorEstado();
- atualizarSugestoesBairros();
+ await carregarCidadesPorEstado();
+ document.getElementById("cidade").value=d.cidade||"";
+ await atualizarSugestoesBairros();
  document.getElementById("produto").value=d.produto||"";
  document.getElementById("codigoRastreio").value=d.codigoRastreio||"";
  carregarEmpresasNoCadastro();
@@ -5227,7 +5391,7 @@ async function editarCliente(id){
  const selectEmpresa=document.getElementById("plataforma");
  const empresasEdicao=listarEmpresasEntrega();
  const empresaEdicao=empresasEdicao.find(e=>
-  e.id===d.empresaEntregaId
+  String(e.id)===String(d.empresaEntregaId)
  ) || empresasEdicao.find(e=>
   e.nome.trim().toLowerCase()===(d.plataforma||"").trim().toLowerCase()
  );
