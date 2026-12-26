@@ -2184,6 +2184,133 @@ body.tema-escuro #home .home-pro-mapa * {
 .mapa-sem-dados{padding:14px;background:#1b3c63;color:#d4dfed;border-radius:12px;font-size:12px}
 @media(max-width:360px){.mapa-bairro-lista{grid-template-columns:1fr}.mapa-resumo-item strong{font-size:17px}}
 
+
+/* FICHA PROFISSIONAL DO CLIENTE */
+#detalhesCliente{
+ width:100%;
+ scroll-margin-top:12px;
+}
+
+.ficha-cliente{
+ background:#f3f6fa;
+ color:#17243a;
+ border-radius:16px;
+ padding:14px;
+ margin:10px 0;
+}
+
+.ficha-cliente > h2{
+ color:#102b50;
+ margin:5px 0 16px;
+}
+
+.ficha-bloco{
+ background:#fff;
+ border:1px solid #dce4ef;
+ border-left:5px solid #ffc928;
+ border-radius:13px;
+ padding:13px;
+ margin-bottom:13px;
+ box-shadow:0 3px 10px rgba(16,43,80,.06);
+}
+
+.ficha-bloco h3{
+ color:#102b50;
+ margin:0 0 12px;
+}
+
+.ficha-bloco p{
+ color:#26364b;
+ margin:7px 0;
+ overflow-wrap:anywhere;
+}
+
+.ficha-foto{
+ width:100%;
+ max-width:400px;
+ border-radius:12px;
+ display:block;
+ margin:10px auto;
+}
+
+.ficha-historico-item{
+ background:#f5f7fa;
+ border:1px solid #dce4ef;
+ border-radius:11px;
+ padding:12px;
+ margin:10px 0;
+}
+
+.ficha-historico-item > strong{
+ color:#102b50;
+ font-size:16px;
+}
+
+.ficha-acoes{
+ display:flex;
+ gap:8px;
+ margin-top:10px;
+}
+
+.ficha-acoes button{
+ flex:1;
+ padding:11px 5px;
+}
+
+.ficha-acoes .ficha-excluir{
+ background:#b42318;
+ color:#fff;
+}
+
+.ficha-voltar{
+ width:100%;
+ background:#ffc928;
+ color:#102b50;
+ font-weight:bold;
+ padding:14px;
+}
+
+/* CONTRASTE DA TELA ENTREGAS */
+.entregas-pro h3{
+ color:#ffc928;
+}
+
+.entregas-pro .resumo-entregas div{
+ border:1px solid #49617a;
+ border-bottom:3px solid #ffc928;
+}
+
+.entregas-pro .resumo-entregas strong{
+ color:#ffc928;
+}
+
+.entregas-pro .botao-rota-pro{
+ background:#ffc928;
+ color:#102b50;
+ box-shadow:0 5px 14px rgba(255,201,40,.2);
+}
+
+.entregas-pro .botao-rota-pro small{
+ color:#102b50;
+}
+
+.entregas-pro .quantidade-bairro{
+ color:#ffc928;
+}
+
+.entregas-pro .cartao-bairro details summary{
+ color:#102b50;
+}
+
+.entregas-pro .cliente-entrega{
+ color:#17243a;
+}
+
+.entregas-pro .cliente-entrega p{
+ color:#26364b;
+}
+
+
 </style>
 </head>
 
@@ -5207,6 +5334,7 @@ document.getElementById("listaBairros").innerHTML=
        }</strong></p>
 
        <button onclick="verEndereco(${e.id})">👁️ Abrir detalhes</button>
+       <button onclick="excluirCliente(${e.id})" style="background:#b42318;color:white;">🗑️ Excluir encomenda</button>
        <p id="statusGpsCliente-${e.id}" style="font-size:13px;color:#52657a;">
         Localização do cliente: ainda não consultada.
        </p>
@@ -5627,7 +5755,7 @@ function fecharDetalhesCliente(){
 
 async function verEndereco(id){
  const dados=await todas();
- const d=dados.find(item=>item.id===id);
+ const d=dados.find(item=>Number(item.id)===Number(id));
 
  if(!d){
   alert("Cliente não encontrado.");
@@ -5641,45 +5769,89 @@ async function verEndereco(id){
   return;
  }
 
+ const chave=chaveUnicaCliente(d);
+
+ const historico=dados
+  .filter(item=>chaveUnicaCliente(item)===chave)
+  .sort((a,b)=>new Date(b.data||0)-new Date(a.data||0));
+
+ tela.dataset.chaveCliente=chave;
+
  tela.innerHTML=`
- <div class="record">
-  <h2>Detalhes do cliente</h2>
-  ${d.fotoCasa ? `
-<img src="${d.fotoCasa}" alt="Foto da fachada"
-style="width:100%;max-width:400px;border-radius:12px;margin:10px 0;">
-` : "<p>📷 Nenhuma foto da fachada cadastrada.</p>"}
-  ${d.etiqueta ? `
-<img src="${URL.createObjectURL(d.etiqueta)}"
-alt="Foto da etiqueta"
-style="width:100%;max-width:400px;border-radius:12px;margin:10px 0;">
-` : "<p>📦 Foto da etiqueta não cadastrada.</p>"}
+ <div class="ficha-cliente">
 
-<p><strong>Código de rastreamento:</strong>
-${seguro(d.codigoRastreio||"Não informado")}</p>
-  <h3>${seguro(d.nome)}</h3>
-  <p>Telefone: ${seguro(d.telefone||"Não informado")}</p>
-  ${d.telefone ? `
-<a href="https://wa.me/55${String(d.telefone).replace(/\D/g,'')}" target="_blank">
-<button>🟢 Conversar pelo WhatsApp</button>
-</a>` : ""}
-  <p>Rua: ${seguro(d.rua||"Não informada")}, ${seguro(d.numero||"")}</p>
-  <p>Complemento: ${seguro(d.complemento||"Não informado")}</p>
-  <p>Bairro: ${seguro(d.bairro||"Não informado")}</p>
-  <p>Cidade: ${seguro(d.cidade||"Não informada")}</p>
-  <p>CEP: ${seguro(d.cep||"Não informado")}</p>
-  <p>Latitude: ${d.latitude||"Não registrada"}</p>
-  <p>Longitude: ${d.longitude||"Não registrada"}</p>
-${d.latitude && d.longitude ? `
-<a href="https://www.google.com/maps?q=${d.latitude},${d.longitude}" target="_blank">
-<button>🗺️ Abrir localização no Google Maps</button>
-</a>` : "<p>Localização GPS ainda não registrada.</p>"}
-  <button onclick="navegar(${d.id})">🗺️ Abrir no mapa</button>
-  <button onclick="fecharDetalhesCliente()">Voltar</button>
+  <h2>👤 Ver dados do cliente</h2>
+
+  <div class="ficha-bloco">
+   <h3>📇 Contato</h3>
+   <h2>${seguro(d.nome||"Cliente sem nome")}</h2>
+   <p><strong>Telefone:</strong> ${seguro(d.telefone||"Não informado")}</p>
+
+   ${d.telefone ? `
+   <a href="https://wa.me/55${String(d.telefone).replace(/\D/g,'')}" target="_blank">
+    <button>🟢 Conversar pelo WhatsApp</button>
+   </a>` : ""}
+  </div>
+
+  <div class="ficha-bloco">
+   <h3>📍 Endereço</h3>
+   <p>${seguro(d.rua||"Rua não informada")}, ${seguro(d.numero||"S/N")}</p>
+   <p><strong>Complemento:</strong> ${seguro(d.complemento||"Não informado")}</p>
+   <p><strong>Bairro:</strong> ${seguro(d.bairro||"Não informado")}</p>
+   <p><strong>Cidade:</strong> ${seguro(d.cidade||"Não informada")}</p>
+   <p><strong>CEP:</strong> ${seguro(d.cep||"Não informado")}</p>
+
+   ${d.latitude && d.longitude ? `
+   <p><strong>GPS:</strong> ${seguro(d.latitude)}, ${seguro(d.longitude)}</p>
+   <a href="https://www.google.com/maps?q=${d.latitude},${d.longitude}" target="_blank">
+    <button>🗺️ Abrir localização no Google Maps</button>
+   </a>` : "<p>📍 Localização GPS ainda não registrada.</p>"}
+
+   <button onclick="navegar(${d.id})">🧭 Abrir rota até o cliente</button>
+  </div>
+
+  <div class="ficha-bloco">
+   <h3>🏠 Foto da fachada</h3>
+   ${d.fotoCasa ? `
+   <img src="${d.fotoCasa}" alt="Foto da fachada" class="ficha-foto">
+   ` : "<p>Nenhuma foto da fachada cadastrada.</p>"}
+  </div>
+
+  <div class="ficha-bloco">
+   <h3>📦 Histórico de encomendas</h3>
+   <p>${historico.length} encomenda(s) registrada(s).</p>
+
+   ${historico.map(e=>`
+    <div class="ficha-historico-item">
+     <strong>${seguro(e.produto||"Encomenda")}</strong>
+     <p>${seguro(e.plataforma||"")}</p>
+     <p>Rastreamento: ${seguro(e.codigoRastreio||"Não informado")}</p>
+     <p>Data: ${e.data?new Date(e.data).toLocaleDateString("pt-BR"):"Não informada"}</p>
+
+     <p><strong>Status:</strong> ${
+      e.status==="entregue"?"🟢 Entregue":
+      e.status==="nao_entregue"?"🔴 Não entregue":
+      "🟠 Pendente"
+     }</p>
+
+     <div class="ficha-acoes">
+      <button onclick="verEndereco(${e.id})">👁️ VER</button>
+      <button class="ficha-excluir" onclick="excluirCliente(${e.id})">🗑️ EXCLUIR</button>
+     </div>
+    </div>
+   `).join("")}
+  </div>
+
+  <button class="ficha-voltar" onclick="fecharDetalhesCliente()">⬅️ VOLTAR</button>
+
  </div>`;
-
 
  tela.style.display="block";
  adicionarHistoricoAndroid("overlay-cliente");
+
+ setTimeout(()=>{
+  tela.scrollIntoView({behavior:"smooth",block:"start"});
+ },100);
 }
 
 async function novaEncomendaCliente(id){
@@ -5838,6 +6010,24 @@ async function editarCliente(id){
   });
 
   await atualizar();
+
+  const telaDetalhes=document.getElementById("detalhesCliente");
+
+  if(telaDetalhes && telaDetalhes.style.display==="block"){
+   const chaveAtual=telaDetalhes.dataset.chaveCliente;
+   const listaAtualizada=await todas();
+
+   const restante=listaAtualizada.find(
+    item=>chaveUnicaCliente(item)===chaveAtual
+   );
+
+   if(restante){
+    await verEndereco(restante.id);
+   }else{
+    fecharDetalhesCliente();
+   }
+  }
+
   alert("Encomenda excluída e exclusão enviada à nuvem.");
 
  }catch(erro){
