@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>Compartilhar localização - ROTA FÁCIL PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:20px;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:#eef3f9;
+ font-family:Arial,sans-serif;
+ color:#102b50;
+}
+.card{
+ width:100%;
+ max-width:440px;
+ background:white;
+ padding:26px;
+ border-radius:18px;
+ box-shadow:0 5px 25px #102b5020;
+ text-align:center;
+}
+.logo{font-size:13px;font-weight:bold;letter-spacing:1px}
+h1{font-size:23px;margin:22px 0 12px}
+p{color:#52657a;line-height:1.6;font-size:15px}
+button{
+ width:100%;
+ padding:17px 12px;
+ margin-top:20px;
+ border:0;
+ border-radius:12px;
+ background:#ffc928;
+ color:#102b50;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:wait}
+#status{
+ margin-top:18px;
+ padding:12px;
+ border-radius:10px;
+ background:#f1f5f9;
+ font-size:14px;
+ overflow-wrap:anywhere;
+}
+.privacidade{font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="logo">ROTA FÁCIL PRO</div>
+ <h1>📍 Compartilhar minha localização</h1>
+ <p>
+  O entregador solicitou a localização do endereço desta entrega.
+  Para compartilhar, toque no botão abaixo e autorize o acesso
+  à localização do seu aparelho.
+ </p>
+
+ <button id="compartilhar" type="button">
+  📍 COMPARTILHAR MINHA LOCALIZAÇÃO
+ </button>
+
+ <div id="status" role="status">
+  Aguardando sua autorização.
+ </div>
+
+ <p class="privacidade">
+  Sua localização será utilizada para identificar o endereço
+  desta entrega. O compartilhamento só acontece após sua autorização.
+ </p>
+</main>
+
+<script>
+(function(){
+ const SUPABASE_URL =
+  "https://wqesdswttnhewooqmfyg.supabase.co";
+
+ const CHAVE_PUBLICA =
+  "sb_publishable_DezTcm14xTFQu2P12QUFLA_9ZhVKW4I";
+
+ const FUNCAO =
+  SUPABASE_URL + "/functions/v1/location-requests";
+
+ const parametros = new URLSearchParams(location.search);
+ const token = parametros.get("t");
+
+ const botao = document.getElementById("compartilhar");
+ const status = document.getElementById("status");
+
+ if(!token || !/^[a-f0-9]{64}$/i.test(token)){
+  botao.disabled = true;
+  status.textContent = "Este link é inválido. Solicite um novo link ao entregador.";
+  return;
+ }
+
+ function informar(mensagem){
+  status.textContent = mensagem;
+ }
+
+ botao.addEventListener("click", function(){
+  if(!navigator.geolocation){
+   informar("Este aparelho não disponibiliza localização pelo navegador.");
+   return;
+  }
+
+  botao.disabled = true;
+  informar("Aguardando autorização e leitura do GPS...");
+
+  navigator.geolocation.getCurrentPosition(
+   async function(posicao){
+    try{
+     informar("Localização obtida. Enviando com segurança...");
+
+     const resposta = await fetch(FUNCAO,{
+      method:"POST",
+      headers:{
+       "Content-Type":"application/json",
+       "apikey":CHAVE_PUBLICA
+      },
+      body:JSON.stringify({
+       action:"submit",
+       token:token,
+       latitude:posicao.coords.latitude,
+       longitude:posicao.coords.longitude
+      })
+     });
+
+     const resultado = await resposta.json();
+
+     if(!resposta.ok || !resultado.success){
+      throw new Error(
+       resultado.error || "Não foi possível enviar a localização."
+      );
+     }
+
+     informar("✅ Localização compartilhada com sucesso! Você já pode fechar esta página.");
+     botao.textContent = "LOCALIZAÇÃO ENVIADA";
+    }catch(erro){
+     console.error(erro);
+     informar(erro.message || "Erro ao enviar a localização. Tente novamente.");
+     botao.disabled = false;
+    }
+   },
+   function(erro){
+    let mensagem = "Não foi possível obter sua localização.";
+
+    if(erro.code === 1){
+     mensagem = "Permissão de localização negada. Autorize o GPS nas configurações do navegador.";
+    }else if(erro.code === 2){
+     mensagem = "Localização indisponível. Verifique o GPS do aparelho.";
+    }else if(erro.code === 3){
+     mensagem = "Tempo esgotado ao buscar o GPS. Tente novamente.";
+    }
+
+    informar(mensagem);
+    botao.disabled = false;
+   },
+   {
+    enableHighAccuracy:true,
+    timeout:25000,
+    maximumAge:0
+   }
+  );
+ });
+})();
+</script>
+</body>
+</html>

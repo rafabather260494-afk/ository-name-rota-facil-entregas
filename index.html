@@ -5092,6 +5092,11 @@ document.getElementById("listaBairros").innerHTML=
        }</strong></p>
 
        <button onclick="verEndereco(${e.id})">👁️ Abrir detalhes</button>
+       <p id="statusGpsCliente-${e.id}" style="font-size:13px;color:#52657a;">
+        Localização do cliente: ainda não consultada.
+       </p>
+       <button onclick="solicitarLocalizacaoWhatsApp(${e.id})">📲 Solicitar localização pelo WhatsApp</button>
+       <button onclick="verificarLocalizacaoCliente(${e.id})">🔄 Verificar localização recebida</button>
        <button onclick="alterarStatus(${e.id},'entregue')">✅ Entregue</button>
        <button onclick="alterarStatus(${e.id},'nao_entregue')">❌ Não entregue</button>
        <button onclick="alterarStatus(${e.id},'pendente')">🟠 Pendente</button>
@@ -5279,6 +5284,151 @@ function montarRelatorio(){
  `;
 
  document.getElementById("filtroRelatorio").value=periodo;
+}
+
+
+async function solicitarLocalizacaoWhatsApp(id){
+ const janela=window.open("about:blank","_blank");
+
+ try{
+  const supabase=window.rotaSupabase;
+  if(!supabase) throw new Error("Conexão com o servidor indisponível.");
+
+  const {data:sessao,error:erroSessao}=await supabase.auth.getSession();
+  const usuario=sessao?.session?.user;
+
+  if(erroSessao || !usuario){
+   throw new Error("Sua sessão expirou. Entre novamente na sua conta.");
+  }
+
+  const dados=await todas();
+  const encomenda=dados.find(d=>Number(d.id)===Number(id));
+
+  if(!encomenda || encomenda.user_id!==usuario.id){
+   throw new Error("Encomenda não encontrada nesta conta.");
+  }
+
+  if(!encomenda.local_id){
+   throw new Error("Esta encomenda ainda não possui identificação de sincronização. Atualize a lista e tente novamente.");
+  }
+
+  if(typeof window.rotaSincronizar==="function"){
+   await window.rotaSincronizar();
+  }
+
+  const {data:remota,error:erroRemoto}=await supabase
+   .from("deliveries")
+   .select("local_id")
+   .eq("user_id",usuario.id)
+   .eq("local_id",encomenda.local_id)
+   .maybeSingle();
+
+  if(erroRemoto) throw erroRemoto;
+
+  if(!remota){
+   throw new Error("A encomenda ainda não chegou ao servidor. Verifique sua internet, aguarde a sincronização e tente novamente.");
+  }
+
+  const {data:resultado,error}=await supabase.functions.invoke(
+   "location-requests",
+   {body:{action:"create",local_id:encomenda.local_id}}
+  );
+
+  if(error) throw error;
+  if(!resultado?.success || !resultado?.link){
+   throw new Error(resultado?.error||"Não foi possível criar o link.");
+  }
+
+  const endereco=[
+   encomenda.rua,
+   encomenda.numero,
+   encomenda.complemento,
+   encomenda.bairro,
+   encomenda.cidade,
+   encomenda.estado
+  ].filter(Boolean).join(", ");
+
+  const mensagem=
+   "Olá, "+(encomenda.nome||"tudo bem")+"! Para facilitar a entrega, preciso confirmar a localização exata do endereço."+
+   (endereco?"\nEndereço cadastrado: "+endereco:"")+
+   "\n\nPor favor, abra este link e toque em COMPARTILHAR MINHA LOCALIZAÇÃO:"+
+   "\n"+resultado.link+
+   "\n\nO compartilhamento só acontece após sua autorização.";
+
+  const telefone=String(encomenda.telefone||"").replace(/\D/g,"");
+  const numero=telefone?(telefone.startsWith("55")?telefone:"55"+telefone):"";
+  const destino="https://wa.me/"+numero+"?text="+encodeURIComponent(mensagem);
+
+  const status=document.getElementById("statusGpsCliente-"+id);
+  if(status) status.textContent="🟠 Solicitação enviada pelo WhatsApp. Aguardando localização.";
+
+  if(janela){
+   janela.location.href=destino;
+  }else{
+   window.location.href=destino;
+  }
+
+ }catch(erro){
+  if(janela) janela.close();
+  console.error("Erro ao solicitar localização:",erro);
+  alert(erro.message||"Não foi possível solicitar a localização.");
+ }
+}
+
+async function verificarLocalizacaoCliente(id){
+ try{
+  const supabase=window.rotaSupabase;
+  const {data:sessao,error:erroSessao}=await supabase.auth.getSession();
+  const usuario=sessao?.session?.user;
+
+  if(erroSessao || !usuario){
+   throw new Error("Sua sessão expirou. Entre novamente.");
+  }
+
+  const dados=await todas();
+  const encomenda=dados.find(d=>Number(d.id)===Number(id));
+
+  if(!encomenda || encomenda.user_id!==usuario.id){
+   throw new Error("Encomenda não encontrada nesta conta.");
+  }
+
+  const status=document.getElementById("statusGpsCliente-"+id);
+  if(status) status.textContent="Consultando localização...";
+
+  const {data,error}=await supabase
+   .from("location_requests")
+   .select("status,expires_at,received_at,created_at")
+   .eq("user_id",usuario.id)
+   .eq("local_id",encomenda.local_id)
+   .order("created_at",{ascending:false})
+   .limit(1);
+
+  if(error) throw error;
+
+  if(!data || !data.length){
+   if(status) status.textContent="Ainda não foi solicitada a localização.";
+   return;
+  }
+
+  const pedido=data[0];
+
+  if(pedido.status==="received"){
+   const quando=pedido.received_at
+    ?new Date(pedido.received_at).toLocaleString("pt-BR")
+    :"";
+   if(status) status.textContent="🟢 Localização recebida! "+quando;
+  }else if(pedido.status==="pending" && new Date(pedido.expires_at)>new Date()){
+   if(status) status.textContent="🟠 Aguardando o cliente compartilhar a localização.";
+  }else if(pedido.status==="revoked"){
+   if(status) status.textContent="Solicitação anterior cancelada. Gere um novo link.";
+  }else{
+   if(status) status.textContent="Solicitação expirada. Gere um novo link.";
+  }
+
+ }catch(erro){
+  console.error("Erro ao consultar localização:",erro);
+  alert(erro.message||"Não foi possível consultar a localização.");
+ }
 }
 
 async function registrarLocal(id){
