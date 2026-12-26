@@ -2557,6 +2557,46 @@ body.tema-escuro #home .home-pro-mapa * {
  border:1px solid #d3deeb;
 }
 
+
+.entregas-pro .cliente-entrega-concluido{
+ background:#e8f7ed !important;
+ border:2px solid #9bd5ad !important;
+ border-left:6px solid #16834a !important;
+ border-radius:14px;
+ padding:12px;
+ margin:10px 0;
+}
+
+.entregas-pro .cliente-entrega-concluido > .resumo-cliente{
+ background:#e8f7ed !important;
+}
+
+.entregas-pro .cliente-entrega-concluido > .resumo-cliente strong{
+ color:#176b3a !important;
+}
+
+.entregas-pro .status-cliente-concluido{
+ display:inline-block;
+ background:#16834a;
+ color:#fff !important;
+ border-radius:20px;
+ padding:5px 9px;
+ margin:5px;
+ font-size:11px;
+ font-weight:900;
+}
+
+.entregas-pro .status-cliente-parcial{
+ display:inline-block;
+ background:#fff0c2;
+ color:#805900 !important;
+ border-radius:20px;
+ padding:5px 9px;
+ margin:5px;
+ font-size:11px;
+ font-weight:900;
+}
+
 .entregas-pro .cliente-entrega .record.record-entregue{
  background:#e8f7ed !important;
  border:1px solid #9bd5ad !important;
@@ -4079,7 +4119,7 @@ const arquivo=new File(
 }
 
 
-async function alterarStatus(id,status){
+async function alterarStatus(id,status,opcoes={}){
 
  try{
 
@@ -4088,7 +4128,7 @@ async function alterarStatus(id,status){
 
   if(!encomenda){
    alert("Encomenda não encontrada.");
-   return;
+   return false;
   }
 
   if(status==="entregue" && !encomenda.comissaoRegistrada){
@@ -4115,10 +4155,15 @@ async function alterarStatus(id,status){
    encomenda.dataComissao=new Date().toISOString();
    encomenda.comissaoRegistrada=true;
   }
+
   encomenda.status=status;
 
   await atualizarRegistro(encomenda);
   await atualizar();
+
+  if(opcoes.origemRota){
+   return true;
+  }
 
   alert("Status atualizado com sucesso!");
 
@@ -4138,26 +4183,21 @@ async function alterarStatus(id,status){
      " encomenda(s) pendente(s).\n\n"+
      "Deseja ir para a próxima entrega?"
     )){
-
      await irParaProximaEntrega();
-
     }
 
    }else{
-
     alert("Parabéns! Todas as entregas foram concluídas!");
-
    }
-
   }
 
- }catch(erro){
+  return true;
 
+ }catch(erro){
   console.error(erro);
   alert("Não foi possível atualizar o status.");
-
+  return false;
  }
-
 }
 
 async function carregarDadosPainel(){
@@ -5617,10 +5657,18 @@ document.getElementById("listaBairros").innerHTML=
 
    ${grupo.clientes.map(c=>{
     const d=c.encomendas[0];
+    const todasEntregues=c.encomendas.length>0 &&
+     c.encomendas.every(e=>e.status==="entregue");
+    const algumaEntregue=c.encomendas.some(e=>e.status==="entregue");
     return `
-        <details class="cliente-entrega" data-nav-key="cliente:${encodeURIComponent(c.chave)}">
+        <details class="cliente-entrega ${todasEntregues?"cliente-entrega-concluido":""}" data-nav-key="cliente:${encodeURIComponent(c.chave)}">
      <summary class="resumo-cliente">
       <strong>👤 ${seguro(c.nome)}</strong>
+      ${todasEntregues ? `
+       <span class="status-cliente-concluido">✓ TODAS ENTREGUES</span>
+      ` : algumaEntregue ? `
+       <span class="status-cliente-parcial">ENTREGA PARCIAL</span>
+      ` : ""}
       <span class="contador-cliente">
        📦 ${c.encomendas.length} encomendas
       </span>
@@ -6392,7 +6440,23 @@ async function irParaProximaEntrega(){
   );
 
   if(pendentes.length===0){
-   alert("Não existem entregas pendentes.");
+   pararMonitoramentoChegada();
+   window.rotaEntregaAtual=null;
+   const fichaFinal=document.getElementById("fichaEntrega");
+   if(fichaFinal) fichaFinal.style.display="none";
+   alert("Parabéns! Todas as entregas foram concluídas!");
+   return;
+  }
+
+  // Fecha a ficha anterior enquanto procura a próxima parada.
+  pararMonitoramentoChegada();
+  window.rotaEntregaAtual=null;
+
+  const fichaAnterior=document.getElementById("fichaEntrega");
+  if(fichaAnterior) fichaAnterior.style.display="none";
+
+  if(!navigator.geolocation){
+   alert("GPS não disponível neste aparelho. Verifique a localização e tente novamente.");
    return;
   }
 
@@ -6419,12 +6483,16 @@ async function irParaProximaEntrega(){
 
    const comGPS=pendentes.filter(d=>
     d.latitude!=null &&
-    d.longitude!=null
+    d.longitude!=null &&
+    Number.isFinite(Number(d.latitude)) &&
+    Number.isFinite(Number(d.longitude))
    );
 
    const semGPS=pendentes.filter(d=>
     d.latitude==null ||
-    d.longitude==null
+    d.longitude==null ||
+    !Number.isFinite(Number(d.latitude)) ||
+    !Number.isFinite(Number(d.longitude))
    );
 
    comGPS.sort((a,b)=>
@@ -6441,8 +6509,10 @@ async function irParaProximaEntrega(){
    const proxima=comGPS[0]||semGPS[0];
 
    const destino=proxima.latitude!=null &&
-    proxima.longitude!=null
-    ? proxima.latitude+","+proxima.longitude
+    proxima.longitude!=null &&
+    Number.isFinite(Number(proxima.latitude)) &&
+    Number.isFinite(Number(proxima.longitude))
+    ? Number(proxima.latitude)+","+Number(proxima.longitude)
     : [
        proxima.rua,
        proxima.numero,
@@ -6452,7 +6522,7 @@ async function irParaProximaEntrega(){
       ].filter(Boolean).join(", ");
 
    if(!destino){
-    alert("Esta encomenda não possui endereço.");
+    alert("A próxima encomenda não possui endereço cadastrado.");
     return;
    }
 
@@ -6464,7 +6534,13 @@ async function irParaProximaEntrega(){
    mostrarFichaEntrega(proxima,url);
 
   },()=>{
-   alert("Não foi possível localizar seu GPS. Verifique a permissão de localização.");
+   pararMonitoramentoChegada();
+   window.rotaEntregaAtual=null;
+   alert("Não foi possível localizar seu GPS. Verifique a permissão de localização e tente iniciar a rota novamente.");
+  },{
+   enableHighAccuracy:true,
+   maximumAge:0,
+   timeout:20000
   });
 
  }catch(erro){
@@ -6473,6 +6549,161 @@ async function irParaProximaEntrega(){
  }
 
 }
+
+function pararMonitoramentoChegada(){
+ if(window.rotaEntregaWatchId!==undefined &&
+    window.rotaEntregaWatchId!==null &&
+    navigator.geolocation){
+  navigator.geolocation.clearWatch(window.rotaEntregaWatchId);
+ }
+ window.rotaEntregaWatchId=null;
+}
+
+function distanciaRotaMetros(lat1,lon1,lat2,lon2){
+ const rad=v=>v*Math.PI/180;
+ const dLat=rad(lat2-lat1);
+ const dLon=rad(lon2-lon1);
+
+ const a=Math.sin(dLat/2)**2+
+  Math.cos(rad(lat1))*Math.cos(rad(lat2))*
+  Math.sin(dLon/2)**2;
+
+ return 6371000*2*Math.atan2(
+  Math.sqrt(a),Math.sqrt(1-a)
+ );
+}
+
+function iniciarMonitoramentoChegada(d){
+
+ pararMonitoramentoChegada();
+
+ window.rotaEntregaAtual=d;
+
+ const aviso=document.getElementById("avisoChegadaRota");
+ const botao=document.getElementById("btnConfirmarEntregaRota");
+
+ if(botao) botao.style.display="none";
+
+ if(d.latitude==null || d.longitude==null ||
+    !Number.isFinite(Number(d.latitude)) ||
+    !Number.isFinite(Number(d.longitude))){
+  if(aviso){
+   aviso.textContent="Este cliente não possui coordenadas GPS cadastradas. Não é possível detectar automaticamente a chegada.";
+  }
+  return;
+ }
+
+ if(!navigator.geolocation){
+  if(aviso) aviso.textContent="GPS não disponível neste aparelho.";
+  return;
+ }
+
+ const destinoLat=Number(d.latitude);
+ const destinoLon=Number(d.longitude);
+
+ if(aviso){
+  aviso.textContent="Aguardando GPS para detectar a chegada a até 10 metros...";
+ }
+
+ window.rotaEntregaWatchId=navigator.geolocation.watchPosition(
+  function(pos){
+
+   const precisao=Number(pos.coords.accuracy);
+   const distancia=distanciaRotaMetros(
+    pos.coords.latitude,
+    pos.coords.longitude,
+    destinoLat,
+    destinoLon
+   );
+
+   if(aviso){
+    aviso.textContent=
+     "Distância aproximada: "+Math.round(distancia)+
+     " m • Precisão do GPS: ±"+Math.round(precisao)+" m";
+   }
+
+   if(distancia<=10 && precisao<=15){
+    if(aviso){
+     aviso.textContent="✓ VOCÊ CHEGOU AO DESTINO! Confirme a entrega abaixo.";
+     aviso.style.background="#e8f7ed";
+     aviso.style.color="#176b3a";
+    }
+    if(botao) botao.style.display="block";
+   }else{
+    if(botao) botao.style.display="none";
+    if(aviso){
+     aviso.style.background="#fff4cc";
+     aviso.style.color="#805900";
+     if(precisao>15){
+      aviso.textContent+=" • Aguardando maior precisão do GPS.";
+     }
+    }
+   }
+  },
+  function(erro){
+   console.warn("GPS da rota:",erro);
+   if(aviso){
+    aviso.textContent="Não foi possível acompanhar o GPS. Verifique a permissão de localização e tente novamente.";
+   }
+  },
+  {
+   enableHighAccuracy:true,
+   maximumAge:0,
+   timeout:20000
+  }
+ );
+}
+
+async function confirmarEntregaRota(id){
+
+ const botao=document.getElementById("btnConfirmarEntregaRota");
+
+ if(!confirm("Confirma que esta encomenda foi entregue ao cliente?")){
+  return;
+ }
+
+ if(botao){
+  botao.disabled=true;
+  botao.textContent="REGISTRANDO ENTREGA...";
+ }
+
+ pararMonitoramentoChegada();
+
+ const sucesso=await alterarStatus(id,"entregue",{origemRota:true});
+
+ if(!sucesso){
+  if(botao){
+   botao.disabled=false;
+   botao.textContent="✓ CONFIRMAR ENTREGA";
+  }
+  if(window.rotaEntregaAtual){
+   iniciarMonitoramentoChegada(window.rotaEntregaAtual);
+  }
+  return;
+ }
+
+ window.rotaEntregaAtual=null;
+ await irParaProximaEntrega();
+}
+
+function retomarMonitoramentoChegada(){
+ const ficha=document.getElementById("fichaEntrega");
+ if(ficha &&
+    ficha.style.display!=="none" &&
+    window.rotaEntregaAtual){
+  iniciarMonitoramentoChegada(window.rotaEntregaAtual);
+ }
+}
+
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden"){
+  pararMonitoramentoChegada();
+ }else{
+  retomarMonitoramentoChegada();
+ }
+});
+
+window.addEventListener("focus",retomarMonitoramentoChegada);
 
 function mostrarFichaEntrega(d,url){
 
@@ -6594,6 +6825,37 @@ function mostrarFichaEntrega(d,url){
      `
     }
 
+    <div id="avisoChegadaRota" style="
+     background:#fff4cc;
+     color:#805900;
+     border-radius:12px;
+     padding:13px;
+     margin:14px 0;
+     font-size:13px;
+     font-weight:800;
+     text-align:center;
+    ">
+     Aguardando GPS para detectar a chegada a até 10 metros...
+    </div>
+
+    <button id="btnConfirmarEntregaRota"
+     onclick="confirmarEntregaRota(${Number(d.id)})"
+     style="
+      display:none;
+      width:100%;
+      padding:18px;
+      margin-top:12px;
+      background:#16834a;
+      color:white;
+      border:0;
+      border-radius:13px;
+      font-size:16px;
+      font-weight:900;
+      cursor:pointer;
+     ">
+     ✓ CONFIRMAR ENTREGA
+    </button>
+
     <button onclick="abrirGpsFicha()" style="
      width:100%;
      padding:18px;
@@ -6628,12 +6890,18 @@ function mostrarFichaEntrega(d,url){
  `;
 
  adicionarHistoricoAndroid("overlay-ficha");
+ iniciarMonitoramentoChegada(d);
 }
 function abrirGpsFicha(){
- window.location.href=window.urlEntregaAtual;
+ const janela=window.open(window.urlEntregaAtual,"_blank");
+ if(!janela){
+  window.location.href=window.urlEntregaAtual;
+ }
 }
 
 function fecharFichaEntrega(){
+ pararMonitoramentoChegada();
+ window.rotaEntregaAtual=null;
  document.getElementById("fichaEntrega").style.display="none";
  sincronizarVoltaManual();
 }
