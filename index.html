@@ -2557,6 +2557,20 @@ body.tema-escuro #home .home-pro-mapa * {
  border:1px solid #d3deeb;
 }
 
+.entregas-pro .cliente-entrega .record.record-entregue{
+ background:#e8f7ed !important;
+ border:1px solid #9bd5ad !important;
+ border-left:5px solid #16834a !important;
+ border-radius:12px;
+ padding:12px;
+ margin:10px 0;
+}
+
+.entregas-pro .cliente-entrega .record.record-entregue strong,
+.entregas-pro .cliente-entrega .record.record-entregue p{
+ color:#176b3a !important;
+}
+
 .entregas-pro .cliente-entrega .record p{
  color:#40546b !important;
 }
@@ -5623,7 +5637,7 @@ document.getElementById("listaBairros").innerHTML=
      <h4>📦 Encomendas deste cliente</h4>
 
      ${c.encomendas.slice().reverse().map(e=>`
-      <div class="record">
+      <div class="record ${e.status==="entregue"?"record-entregue":""}">
        <strong>${seguro(e.produto||"Encomenda")}</strong>
        <p>${seguro(e.plataforma||"")} • ${
         new Date(e.data).toLocaleDateString("pt-BR")
@@ -5639,7 +5653,6 @@ document.getElementById("listaBairros").innerHTML=
        <p id="statusGpsCliente-${e.id}" style="font-size:13px;color:#52657a;">
         Localização do cliente: ainda não consultada.
        </p>
-       <button onclick="solicitarLocalizacaoWhatsApp(${e.id})">📲 Solicitar localização pelo WhatsApp</button>
        <button onclick="verificarLocalizacaoCliente(${e.id})">🔄 Verificar localização recebida</button>
        <button onclick="alterarStatus(${e.id},'entregue')">✅ Entregue</button>
        <button onclick="alterarStatus(${e.id},'nao_entregue')">❌ Não entregue</button>
