@@ -1107,6 +1107,49 @@ button.secondary {
   border-radius: 16px;
 }
 
+#clientesLista .cliente-card {
+  background: #ffffff;
+  border: 1px solid #dce4ef;
+  border-left: 5px solid #ffc928;
+  border-radius: 15px;
+  padding: 15px;
+  margin: 12px 0;
+  box-shadow: 0 3px 12px rgba(16,43,80,.08);
+  color: #17243a;
+}
+
+#clientesLista .cliente-card h3 {
+  color: #102b50;
+  font-size: 17px;
+  font-weight: 900;
+  margin: 0 0 8px;
+}
+
+#clientesLista .cliente-card p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+#clientesLista .cliente-card-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+#clientesLista .cliente-card-acoes button {
+  flex: 1 1 130px;
+  min-height: 42px;
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+#clientesLista .btn-excluir-cliente {
+  background: #b42318;
+  color: #ffffff;
+  border: 0;
+}
+
 
 /* CENTRAL DE RELATORIOS - VISUAL PROFISSIONAL */
 #relatorioLista {
@@ -4970,6 +5013,49 @@ for(const encomenda of backup.encomendas){
  }
 }
 
+async function ocultarClienteSalvo(id){
+ const confirmar=confirm(
+  "Excluir este cliente somente da pasta de clientes salvos?\n\nAs encomendas antigas, fotos, comprovantes e histórico serão preservados."
+ );
+ if(!confirmar)return;
+
+ try{
+  const userId=window.rotaUsuarioAtualId;
+  const supabase=window.rotaSupabase;
+
+  if(!userId || !supabase){
+   throw new Error("Conta ou conexão não disponível.");
+  }
+
+  const registros=await todas();
+  const cliente=registros.find(d=>d.id===Number(id));
+
+  if(!cliente || cliente.user_id!==userId){
+   throw new Error("Cliente não encontrado nesta conta.");
+  }
+
+  const customerKey=chaveUnicaCliente(cliente);
+
+  const {error}=await supabase
+   .from("hidden_customers")
+   .upsert({
+    user_id:userId,
+    customer_key:customerKey
+   },{onConflict:"user_id,customer_key"});
+
+  if(error)throw error;
+
+  fecharDetalhesCliente();
+  await atualizar();
+
+  alert("Cliente removido da pasta. O histórico de entregas foi preservado.");
+
+ }catch(erro){
+  console.error("Erro ao ocultar cliente:",erro);
+  alert("Não foi possível excluir o cliente da pasta: "+(erro.message||erro));
+ }
+}
+
 async function atualizar(){
  if(!banco)return;
  const listaBairros=document.getElementById("listaBairros");
@@ -4979,12 +5065,37 @@ async function atualizar(){
   : [];
  const dados=await todas();
  document.getElementById("total").textContent=dados.length;
+
+ const supabase=window.rotaSupabase;
+ const userId=window.rotaUsuarioAtualId;
+ let chavesOcultas=new Set();
+ let erroClientesOcultos=false;
+
+ if(supabase && userId){
+  const {data:ocultos,error}=await supabase
+   .from("hidden_customers")
+   .select("customer_key")
+   .eq("user_id",userId);
+
+  if(error){
+   console.error("Erro ao carregar clientes ocultos:",error);
+   erroClientesOcultos=true;
+  }else{
+   chavesOcultas=new Set((ocultos||[]).map(item=>item.customer_key));
+  }
+ }
+
  const clientesUnicos=new Map();
  dados.slice().reverse().forEach(d=>{
   const chave=chaveUnicaCliente(d);
   if(!clientesUnicos.has(chave)) clientesUnicos.set(chave,d);
  });
- document.getElementById("clientes").textContent=clientesUnicos.size;
+
+ const clientesVisiveis=[...clientesUnicos.entries()]
+  .filter(([chave])=>!chavesOcultas.has(chave));
+
+ document.getElementById("clientes").textContent=
+  clientesVisiveis.length;
 
 document.getElementById("pendentes").textContent=
  dados.filter(d=>!d.status || d.status==="pendente").length;
@@ -5001,14 +5112,18 @@ document.getElementById("naoEntregues").textContent=
 
 
  document.getElementById("clientesLista").innerHTML=
- [...clientesUnicos.values()].map(d=>`
- <div class="record">
- <strong>${seguro(d.nome)}</strong>
- <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
- <p>${seguro(d.rua)}, ${seguro(d.numero)} - ${seguro(d.bairro)}</p>
- <button onclick="novaEncomendaCliente(${d.id})">📦 Nova encomenda</button>
- <button onclick="verEndereco(${d.id})">👁️ Ver dados do cliente</button>
- </div>`).join("")||"Nenhum cliente cadastrado.";
+ erroClientesOcultos
+ ? "<p>Não foi possível carregar a pasta de clientes. Verifique sua conexão e tente novamente.</p>"
+ : clientesVisiveis.map(([chave,d])=>`
+ <div class="cliente-card">
+  <h3>${seguro(d.nome||"Cliente sem nome")}</h3>
+  <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
+  <p>📍 ${seguro(d.rua||"Rua não informada")}, ${seguro(d.numero||"S/N")} - ${seguro(d.bairro||"Bairro não informado")}</p>
+  <div class="cliente-card-acoes">
+   <button onclick="verEndereco(${d.id})">👁️ Ver dados</button>
+   <button class="btn-excluir-cliente" onclick="ocultarClienteSalvo(${d.id})">🗑️ Excluir da pasta</button>
+  </div>
+ </div>`).join("")||"Nenhum cliente salvo na pasta.";
 
   const grupos=new Map();
 
@@ -5559,9 +5674,6 @@ ${d.latitude && d.longitude ? `
 <button>🗺️ Abrir localização no Google Maps</button>
 </a>` : "<p>Localização GPS ainda não registrada.</p>"}
   <button onclick="navegar(${d.id})">🗺️ Abrir no mapa</button>
-  <button onclick="novaEncomendaCliente(${d.id})">
-📦 NOVA ENCOMENDA PARA ESTE CLIENTE
-</button>
   <button onclick="fecharDetalhesCliente()">Voltar</button>
  </div>`;
 
