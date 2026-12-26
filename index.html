@@ -6577,18 +6577,28 @@ function iniciarMonitoramentoChegada(d){
 
  pararMonitoramentoChegada();
 
+ const idEntrega=String(d.id);
+ const mesmaEntrega=window.rotaEntregaChegadaId===idEntrega;
+
  window.rotaEntregaAtual=d;
+
+ if(!mesmaEntrega){
+  window.rotaEntregaChegadaId=idEntrega;
+  window.rotaEntregaChegadaDetectada=false;
+ }
 
  const aviso=document.getElementById("avisoChegadaRota");
  const botao=document.getElementById("btnConfirmarEntregaRota");
 
- if(botao) botao.style.display="none";
+ if(botao){
+  botao.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
+ }
 
  if(d.latitude==null || d.longitude==null ||
     !Number.isFinite(Number(d.latitude)) ||
     !Number.isFinite(Number(d.longitude))){
   if(aviso){
-   aviso.textContent="Este cliente não possui coordenadas GPS cadastradas. Não é possível detectar automaticamente a chegada.";
+   aviso.textContent="Este cliente não possui coordenadas GPS cadastradas. Não é possível detectar a chegada automaticamente.";
   }
   return;
  }
@@ -6601,8 +6611,8 @@ function iniciarMonitoramentoChegada(d){
  const destinoLat=Number(d.latitude);
  const destinoLon=Number(d.longitude);
 
- if(aviso){
-  aviso.textContent="Aguardando GPS para detectar a chegada a até 10 metros...";
+ if(aviso && !window.rotaEntregaChegadaDetectada){
+  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 10 metros.";
  }
 
  window.rotaEntregaWatchId=navigator.geolocation.watchPosition(
@@ -6616,44 +6626,44 @@ function iniciarMonitoramentoChegada(d){
     destinoLon
    );
 
-   if(aviso){
-    aviso.textContent=
-     "Distância aproximada: "+Math.round(distancia)+
-     " m • Precisão do GPS: ±"+Math.round(precisao)+" m";
+   if(!Number.isFinite(distancia)) return;
+
+   if(distancia<=10){
+    window.rotaEntregaChegadaDetectada=true;
+   }else if(distancia>15){
+    window.rotaEntregaChegadaDetectada=false;
    }
 
-   if(distancia<=10 && precisao<=15){
-    if(aviso){
-     aviso.textContent="✓ VOCÊ CHEGOU AO DESTINO! Confirme a entrega abaixo.";
+   if(aviso){
+    if(window.rotaEntregaChegadaDetectada){
+     aviso.textContent="✓ VOCÊ CHEGOU AO DESTINO! Confirme a entrega abaixo. Precisão GPS: ±"+Math.round(precisao)+" m";
      aviso.style.background="#e8f7ed";
      aviso.style.color="#176b3a";
-    }
-    if(botao) botao.style.display="block";
-   }else{
-    if(botao) botao.style.display="none";
-    if(aviso){
+    }else{
+     aviso.textContent="Distância aproximada: "+Math.round(distancia)+
+      " m • Precisão do GPS: ±"+Math.round(precisao)+" m";
      aviso.style.background="#fff4cc";
      aviso.style.color="#805900";
-     if(precisao>15){
-      aviso.textContent+=" • Aguardando maior precisão do GPS.";
-     }
     }
+   }
+
+   if(botao){
+    botao.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
    }
   },
   function(erro){
    console.warn("GPS da rota:",erro);
    if(aviso){
-    aviso.textContent="Não foi possível acompanhar o GPS. Verifique a permissão de localização e tente novamente.";
+    aviso.textContent="GPS temporariamente indisponível. Ative a localização do celular e volte a aguardar o sinal.";
    }
   },
   {
    enableHighAccuracy:true,
-   maximumAge:0,
-   timeout:20000
+   maximumAge:3000,
+   timeout:30000
   }
  );
 }
-
 async function confirmarEntregaRota(id){
 
  const botao=document.getElementById("btnConfirmarEntregaRota");
@@ -6688,13 +6698,14 @@ async function confirmarEntregaRota(id){
 
 function retomarMonitoramentoChegada(){
  const ficha=document.getElementById("fichaEntrega");
+
  if(ficha &&
     ficha.style.display!=="none" &&
-    window.rotaEntregaAtual){
+    window.rotaEntregaAtual &&
+    window.rotaEntregaWatchId==null){
   iniciarMonitoramentoChegada(window.rotaEntregaAtual);
  }
 }
-
 document.addEventListener("visibilitychange",function(){
  if(document.visibilityState==="hidden"){
   pararMonitoramentoChegada();
