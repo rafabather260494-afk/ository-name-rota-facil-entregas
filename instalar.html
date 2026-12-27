@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>Instalar ROTA FÁCIL PRO</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192-v2.png">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+ padding:24px;background:#102b50;
+ font-family:Arial,sans-serif;color:white;text-align:center
+}
+.card{
+ width:100%;max-width:390px;padding:32px 24px;
+ border-radius:25px;background:#17385f;
+ box-shadow:0 12px 35px #0005
+}
+.logo{
+ width:132px;height:132px;object-fit:contain;
+ border-radius:25px;margin-bottom:18px
+}
+h1{font-size:27px;margin:8px 0}
+p{color:#d5e2f2;line-height:1.6;font-size:15px}
+button{
+ width:100%;padding:18px;margin-top:20px;
+ border:0;border-radius:14px;background:#ffc928;
+ color:#102b50;font-size:18px;font-weight:bold;
+ cursor:pointer
+}
+#mensagem{
+ margin-top:20px;padding:15px;border-radius:12px;
+ background:#102b50;line-height:1.6;font-size:14px;
+ display:none;text-align:left
+}
+#mensagem strong{color:#ffc928}
+small{display:block;margin-top:22px;color:#b9cde0}
+</style>
+</head>
+<body>
+<main class="card">
+ <img class="logo" src="./icon-192-v2.png" alt="Ícone ROTA FÁCIL PRO">
+ <h1>ROTA FÁCIL PRO</h1>
+ <p>Instale o aplicativo no seu celular e tenha suas entregas sempre à mão.</p>
+
+ <button id="instalar">INSTALAR APP</button>
+
+ <div id="mensagem" aria-live="polite"></div>
+
+ <small>Aplicativo oficial ROTA FÁCIL PRO</small>
+</main>
+
+<script>
+let instalacaoDisponivel = null;
+
+const botao = document.getElementById("instalar");
+const mensagem = document.getElementById("mensagem");
+
+function mostrar(texto){
+ mensagem.innerHTML = texto;
+ mensagem.style.display = "block";
+}
+
+window.addEventListener("beforeinstallprompt", evento => {
+ evento.preventDefault();
+ instalacaoDisponivel = evento;
+ botao.textContent = "INSTALAR APP";
+});
+
+window.addEventListener("appinstalled", () => {
+ instalacaoDisponivel = null;
+ botao.style.display = "none";
+ mostrar("<strong>Aplicativo instalado!</strong><br>O ROTA FÁCIL PRO já está disponível na tela inicial do seu celular.");
+});
+
+botao.addEventListener("click", async () => {
+ if(instalacaoDisponivel){
+  instalacaoDisponivel.prompt();
+  const resultado = await instalacaoDisponivel.userChoice;
+  instalacaoDisponivel = null;
+
+  if(resultado.outcome === "accepted"){
+   mostrar("<strong>Instalação iniciada!</strong><br>Aguarde a confirmação do celular.");
+  }else{
+   mostrar("A instalação foi cancelada. Você pode tentar novamente.");
+  }
+  return;
+ }
+
+ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+ const android = /android/i.test(navigator.userAgent);
+
+ if(ios){
+  mostrar("<strong>Como instalar no iPhone:</strong><br>1. Abra esta página no Safari.<br>2. Toque em Compartilhar.<br>3. Escolha Adicionar à Tela de Início.<br>4. Confirme em Adicionar.");
+ }else if(android){
+  mostrar("<strong>Como instalar no Android:</strong><br>1. Abra esta página no Google Chrome.<br>2. Toque no menu ⋮.<br>3. Escolha Instalar aplicativo ou Adicionar à tela inicial.<br>4. Confirme a instalação.");
+ }else{
+  mostrar("Abra este endereço no navegador do seu celular para instalar o aplicativo.");
+ }
+});
+</script>
+</body>
+</html>

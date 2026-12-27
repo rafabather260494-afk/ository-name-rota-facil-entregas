@@ -1,9 +1,10 @@
-const CACHE_NAME = "rota-facil-v11";
+const CACHE_NAME = "rota-facil-v12";
 
 const ARQUIVOS = [
  "./",
  "./index.html",
  "./localizacao.html",
+ "./instalar.html",
  "./manifest.json",
  "./icon-192-v2.png",
  "./icon-512-v2.png",
@@ -57,6 +58,27 @@ self.addEventListener("fetch", event => {
  if(url.origin !== self.location.origin) return;
 
  if(event.request.mode === "navigate"){
+  const paginaInstalar =
+   url.pathname.endsWith("/instalar") ||
+   url.pathname.endsWith("/instalar.html");
+
+  if(paginaInstalar){
+   event.respondWith(
+    fetch(event.request).then(response => {
+     if(response.ok){
+      const copia = response.clone();
+      caches.open(CACHE_NAME).then(cache =>
+       cache.put("./instalar.html", copia)
+      );
+     }
+     return response;
+    }).catch(() =>
+     caches.match("./instalar.html")
+    )
+   );
+   return;
+  }
+
   const paginaLocalizacao =
    url.pathname.endsWith("/localizacao.html");
 
