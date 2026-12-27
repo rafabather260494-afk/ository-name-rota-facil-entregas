@@ -8036,12 +8036,21 @@ function restaurarEstadoDepoisDaAutenticacao(){
   });
 
   telaAtual=estado.tela;
-  pilhaTelas=Array.isArray(estado.pilha)?estado.pilha:[];
+  pilhaTelas=Array.isArray(estado.pilha)
+   ? estado.pilha.filter(tela=>
+      typeof tela==="string" &&
+      tela!=="telaLogin" &&
+      !!document.getElementById(tela)
+     )
+   : [];
+
   mostrarTela(telaAtual);
 
   window.rotaEstadoRestaurado=true;
-  sessionStorage.removeItem("rotaEstadoCamera");
-  sessionStorage.removeItem("rotaNavegacao");
+
+  guardarEstadoAntesDaCamera();
+  salvarNavegacaoAtual();
+
   return true;
  }catch(erro){
   console.error("Erro ao restaurar a tela:",erro);
