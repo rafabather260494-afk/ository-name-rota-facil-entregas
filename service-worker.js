@@ -1,12 +1,12 @@
-const CACHE_NAME = "rota-facil-v10";
+const CACHE_NAME = "rota-facil-v11";
 
 const ARQUIVOS = [
  "./",
  "./index.html",
  "./localizacao.html",
  "./manifest.json",
- "./icon-192.png",
- "./icon-512.png",
+ "./icon-192-v2.png",
+ "./icon-512-v2.png",
  "./splash-rota-facil.png"
 ];
 
