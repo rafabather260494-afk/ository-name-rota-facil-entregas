@@ -5292,8 +5292,8 @@ async function salvar(){
  const numero = document.getElementById("numero").value.trim();
  const bairro = document.getElementById("bairro").value.trim();
 
- if(!nome || !rua || !numero || !bairro){
-   alert("Preencha nome, rua, número e bairro.");
+ if(!nome || !rua){
+   alert("Preencha pelo menos o nome do cliente e a rua.");
    return;
  }
 
@@ -5610,7 +5610,6 @@ async function atualizar(){
  const supabase=window.rotaSupabase;
  const userId=window.rotaUsuarioAtualId;
  let chavesOcultas=new Set();
- let erroClientesOcultos=false;
 
  if(supabase && userId){
   const {data:ocultos,error}=await supabase
@@ -5620,7 +5619,6 @@ async function atualizar(){
 
   if(error){
    console.error("Erro ao carregar clientes ocultos:",error);
-   erroClientesOcultos=true;
   }else{
    chavesOcultas=new Set((ocultos||[]).map(item=>item.customer_key));
   }
@@ -5653,9 +5651,7 @@ document.getElementById("naoEntregues").textContent=
 
 
  document.getElementById("clientesLista").innerHTML=
- erroClientesOcultos
- ? "<p>Não foi possível carregar a pasta de clientes. Verifique sua conexão e tente novamente.</p>"
- : clientesVisiveis.map(([chave,d])=>`
+ clientesVisiveis.map(([chave,d])=>`
  <div class="cliente-card">
   <h3>${seguro(d.nome||"Cliente sem nome")}</h3>
   <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
@@ -6049,8 +6045,8 @@ async function verificarLocalizacaoCliente(id){
    throw new Error("Sua sessão expirou. Entre novamente.");
   }
 
-  const dados=await todas();
-  const encomenda=dados.find(d=>Number(d.id)===Number(id));
+  let dados=await todas();
+  let encomenda=dados.find(d=>Number(d.id)===Number(id));
 
   if(!encomenda || encomenda.user_id!==usuario.id){
    throw new Error("Encomenda não encontrada nesta conta.");
@@ -6077,10 +6073,34 @@ async function verificarLocalizacaoCliente(id){
   const pedido=data[0];
 
   if(pedido.status==="received"){
+
+   // Importa os dados recebidos do Supabase para o cadastro local.
+   if(typeof window.rotaSincronizar==="function"){
+    await window.rotaSincronizar();
+   }
+
+   dados=await todas();
+   encomenda=dados.find(d=>Number(d.id)===Number(id));
+
+   // A sincronização pode reconstruir a lista; busca o elemento novamente.
+   const statusAtualizado=document.getElementById("statusGpsCliente-"+id);
+
    const quando=pedido.received_at
     ?new Date(pedido.received_at).toLocaleString("pt-BR")
     :"";
-   if(status) status.textContent="🟢 Localização recebida! "+quando;
+
+   const numero=encomenda?.numero||"Não informado";
+   const bairro=encomenda?.bairro||"Não informado";
+
+   if(statusAtualizado){
+    statusAtualizado.textContent=
+     "🟢 LOCALIZAÇÃO RECEBIDA! Número: "+
+     numero+
+     " • Bairro: "+
+     bairro+
+     (quando?" • "+quando:"");
+   }
+
   }else if(pedido.status==="pending" && new Date(pedido.expires_at)>new Date()){
    if(status) status.textContent="🟠 Aguardando o cliente compartilhar a localização.";
   }else if(pedido.status==="revoked"){
