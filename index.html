@@ -6016,21 +6016,32 @@ async function solicitarLocalizacaoWhatsApp(id){
    throw new Error(resultado?.error||"Não foi possível criar o link.");
   }
 
-  const endereco=[
-   encomenda.rua,
-   encomenda.numero,
-   encomenda.complemento,
-   encomenda.bairro,
-   encomenda.cidade,
-   encomenda.estado
-  ].filter(Boolean).join(", ");
+  let perfil={};
+  try{
+   const salvo=localStorage.getItem(chavePerfilEntregador(usuario.id));
+   if(salvo) perfil=JSON.parse(salvo)||{};
+  }catch(erro){
+   console.warn("Erro ao ler perfil:",erro);
+  }
+
+  const nomeEntregador=String(
+   perfil.nome||usuario.user_metadata?.full_name||"seu entregador"
+  ).trim();
+
+  const transportadora=String(
+   encomenda.empresaComissaoNome||encomenda.plataforma||""
+  ).trim();
+
+  const apresentacao=transportadora
+   ? "Aqui é "+nomeEntregador+", da equipe de entregas da "+transportadora+"."
+   : "Aqui é "+nomeEntregador+", responsável pela entrega da sua encomenda.";
 
   const mensagem=
-   "Olá, "+(encomenda.nome||"tudo bem")+"! Para facilitar a entrega, preciso confirmar a localização exata do endereço."+
-   (endereco?"\nEndereço cadastrado: "+endereco:"")+
-   "\n\nPor favor, abra este link e toque em COMPARTILHAR MINHA LOCALIZAÇÃO:"+
+   "Olá, "+(encomenda.nome||"tudo bem")+"! "+apresentacao+
+   " Estou com sua encomenda e preciso confirmar o local exato da entrega."+
+   "\n\nPor favor, abra este link e informe o BAIRRO e o NÚMERO da casa. Depois, toque no botão para compartilhar o GPS atual do seu aparelho:"+
    "\n"+resultado.link+
-   "\n\nO compartilhamento só acontece após sua autorização.";
+   "\n\nNão é necessário preencher a rua. O GPS só será compartilhado após sua autorização.";
 
   const telefone=String(encomenda.telefone||"").replace(/\D/g,"");
   const numero=telefone?(telefone.startsWith("55")?telefone:"55"+telefone):"";
