@@ -6808,7 +6808,7 @@ function iniciarMonitoramentoChegada(d){
  const destinoLon=Number(d.longitude);
 
  if(aviso && !window.rotaEntregaChegadaDetectada){
-  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 50 metros.";
+  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 20 metros.";
  }
 
  window.rotaEntregaWatchId=navigator.geolocation.watchPosition(
@@ -6831,7 +6831,7 @@ function iniciarMonitoramentoChegada(d){
     distancia
    );
 
-   if(distancia<=50){
+   if(distancia<=20){
     window.rotaEntregaChegadaDetectada=true;
 
     if(window.rotaEntregaChegadaNotificadaId!==idEntrega &&
@@ -6849,7 +6849,7 @@ function iniciarMonitoramentoChegada(d){
       console.warn("Não foi possível exibir a notificação de chegada:",erro);
      });
     }
-   }else if(distancia>60){
+   }else if(distancia>30){
     window.rotaEntregaChegadaDetectada=false;
    }
 
