@@ -3086,6 +3086,19 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
   📍 REGISTRAR LOCALIZAÇÃO
  </button>
  <p id="statusGPS" style="font-size:13px;margin-top:12px;">Localização ainda não registrada.</p>
+
+ <button type="button" class="secondary" style="width:100%;margin-top:12px;"
+  onclick="abrirSeletorMapaEntrega()">🗺️ ESCOLHER PONTO NO MAPA</button>
+
+ <div id="seletorMapaEntrega" style="display:none;margin-top:14px;padding:12px;background:#fff;border:1px solid #d5dfeb;border-radius:14px;">
+  <strong style="color:#102b50;">Marque a localização da casa</strong>
+  <p style="font-size:12px;color:#64748b;margin:6px 0 10px;">Toque no mapa ou arraste o marcador até a entrada da residência.</p>
+  <div id="mapaSeletorEntrega" style="height:320px;width:100%;border-radius:12px;overflow:hidden;background:#e5e7eb;"></div>
+  <p id="statusMapaSeletorEntrega" style="font-size:12px;color:#334155;margin:10px 0;"></p>
+  <button type="button" class="secondary" style="width:100%;" onclick="centralizarGpsMapaEntrega()">📍 USAR MEU GPS</button>
+  <button type="button" style="width:100%;margin-top:8px;" onclick="confirmarPontoMapaEntrega()">✓ CONFIRMAR PONTO DA CASA</button>
+  <button type="button" class="secondary" style="width:100%;margin-top:8px;" onclick="fecharSeletorMapaEntrega()">FECHAR MAPA</button>
+ </div>
 </div>
 
 <label>Referência do local</label>
@@ -3478,6 +3491,232 @@ let banco;
 let latitudeEntrega = null;
 let longitudeEntrega = null;
 
+window.pontoMapaEntrega = null;
+window.pontoMapaEntregaConfirmado = false;
+window.mapaSeletorEntrega = null;
+window.marcadorSeletorEntrega = null;
+
+async function garantirLeafletSeletor(){
+ if(typeof L!=="undefined") return true;
+
+ if(!window.rotaLeafletSeletorCarregando){
+  window.rotaLeafletSeletorCarregando=new Promise(resolve=>{
+   if(!document.querySelector('link[href*="leaflet"]')){
+    const css=document.createElement("link");
+    css.rel="stylesheet";
+    css.href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css";
+    document.head.appendChild(css);
+   }
+
+   const script=document.createElement("script");
+   script.src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+   script.onload=resolve;
+   script.onerror=resolve;
+   document.head.appendChild(script);
+  });
+ }
+
+ await window.rotaLeafletSeletorCarregando;
+ return typeof L!=="undefined";
+}
+
+function definirPontoMapaEntrega(lat,lng,zoom){
+ lat=Number(lat);
+ lng=Number(lng);
+ if(!Number.isFinite(lat)||!Number.isFinite(lng)) return;
+
+ window.pontoMapaEntrega={lat,lng};
+ window.pontoMapaEntregaConfirmado=false;
+
+ const status=document.getElementById("statusMapaSeletorEntrega");
+ if(status) status.textContent="Ponto selecionado: "+lat.toFixed(6)+", "+lng.toFixed(6);
+
+ if(window.mapaSeletorEntrega){
+  if(!window.marcadorSeletorEntrega){
+   window.marcadorSeletorEntrega=L.marker([lat,lng],{draggable:true})
+    .addTo(window.mapaSeletorEntrega);
+
+   window.marcadorSeletorEntrega.on("dragend",()=>{
+    const ponto=window.marcadorSeletorEntrega.getLatLng();
+    definirPontoMapaEntrega(ponto.lat,ponto.lng);
+   });
+  }else{
+   window.marcadorSeletorEntrega.setLatLng([lat,lng]);
+  }
+
+  if(zoom) window.mapaSeletorEntrega.setView([lat,lng],zoom);
+ }
+}
+
+async function abrirSeletorMapaEntrega(){
+ const painel=document.getElementById("seletorMapaEntrega");
+ if(!painel) return;
+ painel.style.display="block";
+
+ if(!await garantirLeafletSeletor()){
+  alert("Não foi possível carregar o mapa. Verifique sua conexão.");
+  return;
+ }
+
+ if(!window.mapaSeletorEntrega){
+  let centro=[-15.78,-47.93];
+  let zoom=5;
+
+  if(latitudeEntrega!==null && longitudeEntrega!==null){
+   centro=[Number(latitudeEntrega),Number(longitudeEntrega)];
+   zoom=18;
+  }
+
+  window.mapaSeletorEntrega=L.map("mapaSeletorEntrega").setView(centro,zoom);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+   attribution:"© OpenStreetMap",
+   maxZoom:19
+  }).addTo(window.mapaSeletorEntrega);
+
+  window.mapaSeletorEntrega.on("click",evento=>{
+   definirPontoMapaEntrega(evento.latlng.lat,evento.latlng.lng);
+  });
+ }
+
+ if(latitudeEntrega!==null && longitudeEntrega!==null){
+  window.pontoMapaEntrega={
+   lat:Number(latitudeEntrega),
+   lng:Number(longitudeEntrega)
+  };
+  window.pontoMapaEntregaConfirmado=true;
+  definirMarcadorSalvoMapaEntrega();
+ }else if(window.pontoMapaEntrega){
+  definirPontoMapaEntrega(
+   window.pontoMapaEntrega.lat,
+   window.pontoMapaEntrega.lng
+  );
+ }else{
+  if(window.marcadorSeletorEntrega){
+   window.marcadorSeletorEntrega.remove();
+   window.marcadorSeletorEntrega=null;
+  }
+
+  const status=document.getElementById("statusMapaSeletorEntrega");
+  if(status) status.textContent="Toque no mapa ou use seu GPS para escolher a casa.";
+ }
+
+ setTimeout(()=>{
+  if(window.mapaSeletorEntrega){
+   window.mapaSeletorEntrega.invalidateSize();
+  }
+ },250);
+}
+
+function definirMarcadorSalvoMapaEntrega(){
+ if(!window.pontoMapaEntrega || !window.mapaSeletorEntrega) return;
+
+ const p=window.pontoMapaEntrega;
+
+ if(window.marcadorSeletorEntrega){
+  window.marcadorSeletorEntrega.setLatLng([p.lat,p.lng]);
+ }else{
+  window.marcadorSeletorEntrega=L.marker([p.lat,p.lng],{
+   draggable:true
+  }).addTo(window.mapaSeletorEntrega);
+
+  window.marcadorSeletorEntrega.on("dragend",()=>{
+   const ponto=window.marcadorSeletorEntrega.getLatLng();
+   definirPontoMapaEntrega(ponto.lat,ponto.lng);
+  });
+ }
+
+ window.mapaSeletorEntrega.setView([p.lat,p.lng],18);
+}
+function centralizarGpsMapaEntrega(){
+ if(!navigator.geolocation){
+  alert("GPS não disponível neste aparelho.");
+  return;
+ }
+
+ const status=document.getElementById("statusMapaSeletorEntrega");
+ if(status) status.textContent="Obtendo posição do GPS...";
+
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=pos.coords.latitude;
+  const lng=pos.coords.longitude;
+  const precisao=Math.round(pos.coords.accuracy);
+
+  definirPontoMapaEntrega(lat,lng,19);
+
+  if(status){
+   status.textContent="GPS do aparelho: precisão aproximada de "+precisao+" metros. Confira e ajuste o marcador até a casa.";
+  }
+ },erro=>{
+  if(status) status.textContent="Não foi possível obter o GPS. Confira a permissão de localização.";
+  console.error("GPS do mapa:",erro);
+ },{
+  enableHighAccuracy:true,
+  maximumAge:0,
+  timeout:30000
+ });
+}
+
+function confirmarPontoMapaEntrega(){
+ if(!window.pontoMapaEntrega){
+  alert("Escolha um ponto no mapa primeiro.");
+  return;
+ }
+
+ latitudeEntrega=window.pontoMapaEntrega.lat;
+ longitudeEntrega=window.pontoMapaEntrega.lng;
+ window.pontoMapaEntregaConfirmado=true;
+
+ const status=document.getElementById("statusGPS");
+ if(status){
+  status.textContent="Ponto da casa confirmado! 📍 "+
+   latitudeEntrega.toFixed(6)+", "+longitudeEntrega.toFixed(6);
+ }
+
+ fecharSeletorMapaEntrega();
+ alert("Localização registrada! Agora salve a encomenda.");
+}
+
+function fecharSeletorMapaEntrega(){
+ const painel=document.getElementById("seletorMapaEntrega");
+ if(painel) painel.style.display="none";
+}
+
+function restaurarPontoMapaEntrega(){
+ if(latitudeEntrega!==null && longitudeEntrega!==null &&
+    Number.isFinite(Number(latitudeEntrega)) &&
+    Number.isFinite(Number(longitudeEntrega))){
+
+  window.pontoMapaEntrega={
+   lat:Number(latitudeEntrega),
+   lng:Number(longitudeEntrega)
+  };
+  window.pontoMapaEntregaConfirmado=true;
+
+  if(window.mapaSeletorEntrega){
+   definirMarcadorSalvoMapaEntrega();
+  }
+
+  const status=document.getElementById("statusGPS");
+  if(status){
+   status.textContent="Localização já cadastrada. Abra o mapa para conferir ou ajustar o ponto.";
+  }
+ }else{
+  limparPontoMapaEntrega();
+ }
+}
+
+function limparPontoMapaEntrega(){
+ window.pontoMapaEntrega=null;
+ window.pontoMapaEntregaConfirmado=false;
+
+ if(window.marcadorSeletorEntrega){
+  window.marcadorSeletorEntrega.remove();
+  window.marcadorSeletorEntrega=null;
+ }
+
+ fecharSeletorMapaEntrega();
+}
 
 function capturarGPS(){
 
@@ -3884,6 +4123,7 @@ async function preencherDadosClienteEncontrado(cliente){
 
  latitudeEntrega=cliente.latitude||null;
  longitudeEntrega=cliente.longitude||null;
+ restaurarPontoMapaEntrega();
 
  const sugestoes=document.getElementById("sugestoesTelefone");
  if(sugestoes){
@@ -5444,6 +5684,7 @@ document.getElementById("fachada").value = "";
 
    latitudeEntrega = null;
    longitudeEntrega = null;
+   limparPontoMapaEntrega();
 
    document.getElementById("statusGPS").textContent =
      "Localização ainda não registrada.";
@@ -6404,6 +6645,7 @@ async function editarCliente(id){
 
  latitudeEntrega=d.latitude||null;
  longitudeEntrega=d.longitude||null;
+ restaurarPontoMapaEntrega();
 
  window.fotoCasaAtual=d.fotoCasa||"";
 
@@ -7746,6 +7988,7 @@ async function lerEtiquetaAoVivo(){
 
        latitudeEntrega=cliente.latitude||null;
        longitudeEntrega=cliente.longitude||null;
+       restaurarPontoMapaEntrega();
 
        fecharLeitorRastreio();
        alert("Dados do cliente recuperados!");
