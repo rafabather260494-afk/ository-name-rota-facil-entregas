@@ -1,4 +1,4 @@
-const CACHE_NAME = "rota-facil-v8";
+const CACHE_NAME = "rota-facil-v9";
 
 const ARQUIVOS = [
  "./",
@@ -27,6 +27,25 @@ self.addEventListener("activate", event => {
   )
  );
  self.clients.claim();
+});
+
+
+self.addEventListener("notificationclick", event => {
+ event.notification.close();
+
+ event.waitUntil(
+  self.clients.matchAll({
+   type:"window",
+   includeUncontrolled:true
+  }).then(lista=>{
+   for(const cliente of lista){
+    if("focus" in cliente){
+     return cliente.focus();
+    }
+   }
+   return self.clients.openWindow("./");
+  })
+ );
 });
 
 self.addEventListener("fetch", event => {

@@ -6680,6 +6680,89 @@ function distanciaRotaMetros(lat1,lon1,lat2,lon2){
  );
 }
 
+async function capturarFotoFachadaRota(input){
+ const arquivo=input.files && input.files[0];
+ if(!arquivo) return;
+
+ if(!arquivo.type.startsWith("image/")){
+  alert("Selecione uma imagem válida.");
+  input.value="";
+  return;
+ }
+
+ if(arquivo.size>10*1024*1024){
+  alert("A foto deve ter no máximo 10 MB.");
+  input.value="";
+  return;
+ }
+
+ const atual=window.rotaEntregaAtual;
+ if(!atual){
+  alert("Não foi possível identificar a entrega atual.");
+  input.value="";
+  return;
+ }
+
+ const status=document.getElementById("statusFotoFachadaRota");
+ if(status) status.textContent="Lendo foto...";
+
+ try{
+  const imagem=await new Promise((resolve,reject)=>{
+   const leitor=new FileReader();
+   leitor.onload=()=>resolve(leitor.result);
+   leitor.onerror=()=>reject(new Error("Não foi possível ler a foto."));
+   leitor.readAsDataURL(arquivo);
+  });
+
+  const registros=await todas();
+  const telefone=String(atual.telefone||"").replace(/\D/g,"");
+  const nome=normalizarTexto(atual.nome);
+  const rua=normalizarTexto(atual.rua);
+  const cep=String(atual.cep||"").replace(/\D/g,"");
+  const identidadeForte=telefone.length>=8 ||
+   (nome.length>0 && (rua.length>0 || cep.length>=8));
+
+  const chave=chaveUnicaCliente(atual);
+  const relacionados=registros.filter(r=>{
+   if(identidadeForte) return chaveUnicaCliente(r)===chave;
+   return String(r.id)===String(atual.id);
+  });
+
+  if(!relacionados.some(r=>String(r.id)===String(atual.id))){
+   throw new Error("A entrega atual não foi encontrada no cadastro local.");
+  }
+
+  if(status) status.textContent="Salvando foto no cadastro do cliente...";
+
+  for(const registro of relacionados){
+   const atualizado={...registro,fotoCasa:imagem};
+   delete atualizado.fotoCasaPath;
+   await atualizarRegistro(atualizado);
+  }
+
+  window.rotaEntregaAtual={...atual,fotoCasa:imagem};
+
+  const preview=document.getElementById("previewFotoFachadaRota");
+  if(preview){
+   preview.src=imagem;
+   preview.style.display="block";
+  }
+
+  const semFoto=document.getElementById("semFotoFachadaRota");
+  if(semFoto) semFoto.remove();
+
+  if(status){
+   status.textContent="✓ Foto salva no cadastro do cliente e nas entregas relacionadas.";
+  }
+ }catch(erro){
+  console.error("Erro ao salvar foto da fachada:",erro);
+  if(status) status.textContent="Não foi possível salvar a foto: "+erro.message;
+  alert("Erro ao salvar a foto. Verifique a conexão e tente novamente.");
+ }finally{
+  input.value="";
+ }
+}
+
 function iniciarMonitoramentoChegada(d){
 
  pararMonitoramentoChegada();
@@ -6692,6 +6775,7 @@ function iniciarMonitoramentoChegada(d){
  if(!mesmaEntrega){
   window.rotaEntregaChegadaId=idEntrega;
   window.rotaEntregaChegadaDetectada=false;
+  window.rotaEntregaChegadaNotificadaId=null;
  }
 
  const aviso=document.getElementById("avisoChegadaRota");
@@ -6742,6 +6826,22 @@ function iniciarMonitoramentoChegada(d){
 
    if(distancia<=50){
     window.rotaEntregaChegadaDetectada=true;
+
+    if(window.rotaEntregaChegadaNotificadaId!==idEntrega &&
+       "Notification" in window &&
+       Notification.permission==="granted" &&
+       "serviceWorker" in navigator){
+     window.rotaEntregaChegadaNotificadaId=idEntrega;
+     navigator.serviceWorker.ready.then(registro=>{
+      return registro.showNotification("ROTA FÁCIL PRO",{
+       body:"Você chegou ao endereço da entrega. Abra o aplicativo para conferir a fachada e confirmar.",
+       tag:"rota-chegada-"+idEntrega,
+       data:{url:"./"}
+      });
+     }).catch(erro=>{
+      console.warn("Não foi possível exibir a notificação de chegada:",erro);
+     });
+    }
    }else if(distancia>60){
     window.rotaEntregaChegadaDetectada=false;
    }
@@ -6823,9 +6923,7 @@ function retomarMonitoramentoChegada(){
  }
 }
 document.addEventListener("visibilitychange",function(){
- if(document.visibilityState==="hidden"){
-  pararMonitoramentoChegada();
- }else{
+ if(document.visibilityState==="visible"){
   retomarMonitoramentoChegada();
  }
 });
@@ -6937,20 +7035,24 @@ function mostrarFichaEntrega(d,url){
      </div>
     ` : ""}
 
-    ${d.fotoCasa
-     ? `
-      <div id="areaFotoEntrega" style="margin:16px 0">
-       <strong>🏠 FOTO DA FACHADA</strong>
-       <img src="${d.fotoCasa}" alt="Foto da fachada para identificação do endereço"
-        style="display:block;width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:10px">
-      </div>
-     `
-     : `
-      <p style="color:#64748b;font-size:13px">
-       📷 Nenhuma foto da fachada cadastrada.
+    <div id="areaFotoEntrega" style="margin:16px 0">
+     <strong>🏠 FOTO DA FACHADA</strong>
+     ${d.fotoCasa ? `
+      <img id="previewFotoFachadaRota" src="${d.fotoCasa}" alt="Foto da fachada para identificação do endereço"
+       style="display:block;width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:10px">
+     ` : `
+      <p id="semFotoFachadaRota" style="color:#64748b;font-size:13px">
+       📷 Nenhuma foto cadastrada. Ao chegar, tire uma foto da fachada.
       </p>
-     `
-    }
+      <img id="previewFotoFachadaRota" alt="Prévia da fachada"
+       style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:10px">
+     `}
+     <label for="capturaFotoFachadaRota" style="display:block;text-align:center;padding:13px;margin-top:12px;background:#fff4cc;color:#172b45;border-radius:10px;font-weight:800;cursor:pointer">
+      📷 TIRAR FOTO DA FACHADA
+     </label>
+     <input id="capturaFotoFachadaRota" type="file" accept="image/*" capture="environment" onchange="capturarFotoFachadaRota(this)" style="display:none">
+     <p id="statusFotoFachadaRota" style="font-size:13px;color:#176b45;margin-top:10px"></p>
+    </div>
 
     <div id="avisoChegadaRota" style="
      background:#fff4cc;
@@ -7028,6 +7130,12 @@ function mostrarFichaEntrega(d,url){
  iniciarMonitoramentoChegada(d);
 }
 function abrirGpsFicha(){
+ if("Notification" in window && Notification.permission==="default"){
+  Notification.requestPermission().catch(erro=>{
+   console.warn("Permissão de notificação:",erro);
+  });
+ }
+
  const janela=window.open(window.urlEntregaAtual,"_blank");
  if(!janela){
   window.location.href=window.urlEntregaAtual;
