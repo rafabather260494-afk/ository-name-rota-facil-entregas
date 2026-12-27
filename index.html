@@ -6588,7 +6588,7 @@ async function irParaProximaEntrega(){
    const url=
     "https://www.google.com/maps/dir/?api=1&destination="+
     encodeURIComponent(destino)+
-    "&travelmode=driving";
+    "&travelmode=driving&dir_action=navigate";
 
    mostrarFichaEntrega(proxima,url);
 
@@ -6671,7 +6671,7 @@ function iniciarMonitoramentoChegada(d){
  const destinoLon=Number(d.longitude);
 
  if(aviso && !window.rotaEntregaChegadaDetectada){
-  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 15 metros.";
+  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 25 metros.";
  }
 
  window.rotaEntregaWatchId=navigator.geolocation.watchPosition(
@@ -6687,9 +6687,9 @@ function iniciarMonitoramentoChegada(d){
 
    if(!Number.isFinite(distancia)) return;
 
-   if(distancia<=15){
+   if(distancia<=25){
     window.rotaEntregaChegadaDetectada=true;
-   }else if(distancia>20){
+   }else if(distancia>30){
     window.rotaEntregaChegadaDetectada=false;
    }
 
@@ -6905,7 +6905,7 @@ function mostrarFichaEntrega(d,url){
      font-weight:800;
      text-align:center;
     ">
-     Aguardando GPS para detectar a chegada a até 15 metros...
+     Aguardando GPS para detectar a chegada a até 25 metros...
     </div>
 
     <button id="btnConfirmarEntregaRota"
