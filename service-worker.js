@@ -1,4 +1,4 @@
-const CACHE_NAME = "rota-facil-v9";
+const CACHE_NAME = "rota-facil-v10";
 
 const ARQUIVOS = [
  "./",
@@ -6,7 +6,8 @@ const ARQUIVOS = [
  "./localizacao.html",
  "./manifest.json",
  "./icon-192.png",
- "./icon-512.png"
+ "./icon-512.png",
+ "./splash-rota-facil.png"
 ];
 
 self.addEventListener("install", event => {
