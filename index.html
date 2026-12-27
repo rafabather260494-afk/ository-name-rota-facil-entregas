@@ -6824,6 +6824,13 @@ function iniciarMonitoramentoChegada(d){
 
    if(!Number.isFinite(distancia)) return;
 
+   atualizarMapaFichaEntrega(
+    pos.coords.latitude,
+    pos.coords.longitude,
+    precisao,
+    distancia
+   );
+
    if(distancia<=50){
     window.rotaEntregaChegadaDetectada=true;
 
@@ -6865,6 +6872,18 @@ function iniciarMonitoramentoChegada(d){
 
    if(botao){
     botao.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
+   }
+
+   const painel=document.getElementById("painelChegadaFlutuante");
+   const distanciaPainel=document.getElementById("distanciaPainelChegada");
+
+   if(painel){
+    painel.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
+   }
+
+   if(distanciaPainel){
+    distanciaPainel.textContent=
+     "Você está a aproximadamente "+Math.round(distancia)+" metros do endereço.";
    }
   },
   function(erro){
@@ -6930,6 +6949,132 @@ document.addEventListener("visibilitychange",function(){
 
 window.addEventListener("focus",retomarMonitoramentoChegada);
 
+
+function inicializarMapaFichaEntrega(d){
+ const elemento=document.getElementById("mapaFichaEntrega");
+ if(!elemento) return;
+
+ if(typeof L==="undefined"){
+  setTimeout(()=>inicializarMapaFichaEntrega(d),500);
+  return;
+ }
+
+ if(d.latitude==null || d.longitude==null ||
+    !Number.isFinite(Number(d.latitude)) ||
+    !Number.isFinite(Number(d.longitude))){
+  elemento.innerHTML='<div style="padding:25px;text-align:center;color:#334155">Este cliente ainda não possui coordenadas GPS cadastradas.</div>';
+  return;
+ }
+
+ if(window.rotaMapaFicha){
+  try{window.rotaMapaFicha.remove();}catch(e){}
+  window.rotaMapaFicha=null;
+ }
+
+ const destino=[Number(d.latitude),Number(d.longitude)];
+
+ window.rotaMapaFicha=L.map(elemento).setView(destino,16);
+
+ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  attribution:"© OpenStreetMap",
+  maxZoom:19
+ }).addTo(window.rotaMapaFicha);
+
+ window.rotaMarcadorDestinoFicha=L.marker(destino)
+  .addTo(window.rotaMapaFicha)
+  .bindPopup("📍 Endereço da entrega");
+
+ window.rotaMarcadorEntregadorFicha=null;
+ window.rotaMapaFichaCentralizado=false;
+
+ setTimeout(()=>{
+  if(window.rotaMapaFicha) window.rotaMapaFicha.invalidateSize();
+ },300);
+}
+
+function atualizarMapaFichaEntrega(lat,lon,precisao,distancia){
+ const mapa=window.rotaMapaFicha;
+ if(!mapa || typeof L==="undefined") return;
+
+ const posicao=[lat,lon];
+
+ if(!window.rotaMarcadorEntregadorFicha){
+  window.rotaMarcadorEntregadorFicha=L.circleMarker(posicao,{
+   radius:9,color:"#ffffff",weight:3,
+   fillColor:"#1677e8",fillOpacity:1
+  }).addTo(mapa).bindPopup("Sua posição atual");
+ }else{
+  window.rotaMarcadorEntregadorFicha.setLatLng(posicao);
+ }
+
+ const distanciaPainel=document.getElementById("distanciaPainelChegada");
+ if(distanciaPainel && Number.isFinite(distancia)){
+  distanciaPainel.textContent=
+   "Distância: "+Math.round(distancia)+" m • Precisão GPS: ±"+Math.round(precisao)+" m";
+ }
+
+ if(!window.rotaMapaFichaCentralizado){
+  const destino=window.rotaMarcadorDestinoFicha;
+  if(destino){
+   const limites=L.latLngBounds([posicao,destino.getLatLng()]);
+   mapa.fitBounds(limites,{padding:[35,35],maxZoom:17});
+  }else{
+   mapa.setView(posicao,17);
+  }
+  window.rotaMapaFichaCentralizado=true;
+ }
+}
+
+function inicializarArrastePainelChegada(){
+ const painel=document.getElementById("painelChegadaFlutuante");
+ const alca=document.getElementById("arrastarPainelChegada");
+ const mapa=document.getElementById("mapaFichaEntrega");
+
+ if(!painel || !alca || !mapa || alca.dataset.arrasteAtivo==="1") return;
+ alca.dataset.arrasteAtivo="1";
+
+ let arrastando=false;
+ let inicioX=0,inicioY=0,painelX=0,painelY=0;
+
+ alca.addEventListener("pointerdown",function(e){
+  const mapaRect=mapa.getBoundingClientRect();
+  const painelRect=painel.getBoundingClientRect();
+
+  arrastando=true;
+  inicioX=e.clientX;
+  inicioY=e.clientY;
+  painelX=painelRect.left-mapaRect.left;
+  painelY=painelRect.top-mapaRect.top;
+
+  painel.style.left=painelX+"px";
+  painel.style.top=painelY+"px";
+  painel.style.right="auto";
+  painel.style.bottom="auto";
+
+  alca.style.cursor="grabbing";
+  try{alca.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+ });
+
+ alca.addEventListener("pointermove",function(e){
+  if(!arrastando) return;
+
+  const maxX=Math.max(0,mapa.clientWidth-painel.offsetWidth);
+  const maxY=Math.max(0,mapa.clientHeight-painel.offsetHeight);
+
+  painel.style.left=Math.min(maxX,Math.max(0,painelX+e.clientX-inicioX))+"px";
+  painel.style.top=Math.min(maxY,Math.max(0,painelY+e.clientY-inicioY))+"px";
+ });
+
+ function terminarArraste(){
+  arrastando=false;
+  alca.style.cursor="grab";
+ }
+
+ alca.addEventListener("pointerup",terminarArraste);
+ alca.addEventListener("pointercancel",terminarArraste);
+}
+
 function mostrarFichaEntrega(d,url){
 
  window.urlEntregaAtual=url;
@@ -6987,6 +7132,30 @@ function mostrarFichaEntrega(d,url){
     <p style="margin:0;color:#dceaf5;font-size:14px">
      Próxima parada da sua rota inteligente
     </p>
+   </div>
+
+   <div style="position:relative;background:#e8eef5">
+    <div id="mapaFichaEntrega" style="width:100%;height:390px;min-height:340px;background:#dce5ed"></div>
+    <div id="painelChegadaFlutuante" style="
+     display:none;position:absolute;z-index:1000;
+     left:12px;right:12px;bottom:12px;
+     background:#102b50;color:white;
+     border:2px solid #ffc928;border-radius:16px;
+     padding:13px;box-shadow:0 5px 22px rgba(0,0,0,.35);
+     box-sizing:border-box;touch-action:pan-y">
+     <div id="arrastarPainelChegada" style="
+      text-align:center;padding:3px 8px 12px;
+      cursor:grab;touch-action:none;user-select:none;
+      font-size:12px;font-weight:900;color:#ffc928">
+      ⠿ ARRASTE ESTE PAINEL
+     </div>
+     <div style="font-size:16px;font-weight:900;text-align:center;margin-bottom:5px">
+      ✓ VOCÊ CHEGOU AO DESTINO
+     </div>
+     <div id="distanciaPainelChegada" style="font-size:12px;text-align:center;color:#dce8f5;margin-bottom:10px">
+      Destino localizado
+     </div>
+    </div>
    </div>
 
    <div style="padding:22px">
@@ -7120,11 +7289,25 @@ function mostrarFichaEntrega(d,url){
 
  const areaFoto=ficha.querySelector("#areaFotoEntrega");
  const botaoEntrega=ficha.querySelector("#btnConfirmarEntregaRota");
+ const painel=ficha.querySelector("#painelChegadaFlutuante");
 
- if(areaFoto && botaoEntrega){
-  areaFoto.appendChild(botaoEntrega);
+ if(areaFoto){
   areaFoto.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
  }
+
+ if(painel){
+  painel.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
+ }
+
+ if(painel && botaoEntrega){
+  painel.appendChild(botaoEntrega);
+  botaoEntrega.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
+  botaoEntrega.style.width="100%";
+  botaoEntrega.style.margin="0";
+ }
+
+ inicializarArrastePainelChegada();
+ inicializarMapaFichaEntrega(d);
 
  adicionarHistoricoAndroid("overlay-ficha");
  iniciarMonitoramentoChegada(d);
