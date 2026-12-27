@@ -6724,7 +6724,7 @@ function iniciarMonitoramentoChegada(d){
  const destinoLon=Number(d.longitude);
 
  if(aviso && !window.rotaEntregaChegadaDetectada){
-  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 25 metros.";
+  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 50 metros.";
  }
 
  window.rotaEntregaWatchId=navigator.geolocation.watchPosition(
@@ -6740,9 +6740,9 @@ function iniciarMonitoramentoChegada(d){
 
    if(!Number.isFinite(distancia)) return;
 
-   if(distancia<=25){
+   if(distancia<=50){
     window.rotaEntregaChegadaDetectada=true;
-   }else if(distancia>30){
+   }else if(distancia>60){
     window.rotaEntregaChegadaDetectada=false;
    }
 
@@ -6962,7 +6962,7 @@ function mostrarFichaEntrega(d,url){
      font-weight:800;
      text-align:center;
     ">
-     Aguardando GPS para detectar a chegada a até 25 metros...
+     Aguardando GPS para detectar a chegada a até 50 metros...
     </div>
 
     <button id="btnConfirmarEntregaRota"
