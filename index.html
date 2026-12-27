@@ -6648,6 +6648,11 @@ function iniciarMonitoramentoChegada(d){
 
  const aviso=document.getElementById("avisoChegadaRota");
  const botao=document.getElementById("btnConfirmarEntregaRota");
+ const areaFoto=document.getElementById("areaFotoEntrega");
+
+ if(areaFoto){
+  areaFoto.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
+ }
 
  if(botao){
   botao.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
@@ -6704,6 +6709,10 @@ function iniciarMonitoramentoChegada(d){
      aviso.style.background="#fff4cc";
      aviso.style.color="#805900";
     }
+   }
+
+   if(areaFoto){
+    areaFoto.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
    }
 
    if(botao){
@@ -6961,8 +6970,10 @@ function mostrarFichaEntrega(d,url){
 
  const areaFoto=ficha.querySelector("#areaFotoEntrega");
  const botaoEntrega=ficha.querySelector("#btnConfirmarEntregaRota");
+
  if(areaFoto && botaoEntrega){
   areaFoto.appendChild(botaoEntrega);
+  areaFoto.style.display=window.rotaEntregaChegadaDetectada?"block":"none";
  }
 
  adicionarHistoricoAndroid("overlay-ficha");
