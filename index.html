@@ -6671,7 +6671,7 @@ function iniciarMonitoramentoChegada(d){
  const destinoLon=Number(d.longitude);
 
  if(aviso && !window.rotaEntregaChegadaDetectada){
-  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 50 metros.";
+  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 15 metros.";
  }
 
  window.rotaEntregaWatchId=navigator.geolocation.watchPosition(
@@ -6687,9 +6687,9 @@ function iniciarMonitoramentoChegada(d){
 
    if(!Number.isFinite(distancia)) return;
 
-   if(distancia<=50){
+   if(distancia<=15){
     window.rotaEntregaChegadaDetectada=true;
-   }else if(distancia>55){
+   }else if(distancia>20){
     window.rotaEntregaChegadaDetectada=false;
    }
 
@@ -6882,7 +6882,7 @@ function mostrarFichaEntrega(d,url){
 
     ${d.fotoCasa
      ? `
-      <div style="margin:16px 0">
+      <div id="areaFotoEntrega" style="margin:16px 0">
        <strong>🏠 FOTO DA FACHADA</strong>
        <img src="${d.fotoCasa}" alt="Foto da fachada para identificação do endereço"
         style="display:block;width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:10px">
@@ -6905,7 +6905,7 @@ function mostrarFichaEntrega(d,url){
      font-weight:800;
      text-align:center;
     ">
-     Aguardando GPS para detectar a chegada a até 10 metros...
+     Aguardando GPS para detectar a chegada a até 15 metros...
     </div>
 
     <button id="btnConfirmarEntregaRota"
@@ -6958,6 +6958,12 @@ function mostrarFichaEntrega(d,url){
    </div>
   </div>
  `;
+
+ const areaFoto=ficha.querySelector("#areaFotoEntrega");
+ const botaoEntrega=ficha.querySelector("#btnConfirmarEntregaRota");
+ if(areaFoto && botaoEntrega){
+  areaFoto.appendChild(botaoEntrega);
+ }
 
  adicionarHistoricoAndroid("overlay-ficha");
  iniciarMonitoramentoChegada(d);
