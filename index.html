@@ -7773,7 +7773,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  }catch(erro){
   console.error("Erro na inicialização:",erro);
  }finally{
-  const espera=Math.max(0,1400-(Date.now()-inicioSplash));
+  const espera=Math.max(0,3000-(Date.now()-inicioSplash));
 
   setTimeout(()=>{
    const splash=document.getElementById("splashRotaFacil");
