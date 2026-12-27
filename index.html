@@ -5389,6 +5389,23 @@ if(clienteEditando){
  dados.etiqueta=document.getElementById("etiqueta").files[0] || null;
  novoRegistroId=await salvarRegistro(dados);
 
+ const supabase=window.rotaSupabase;
+ const userId=window.rotaUsuarioAtualId;
+
+ if(supabase && userId){
+  const customerKey=chaveUnicaCliente(dados);
+
+  const {error}=await supabase
+   .from("hidden_customers")
+   .delete()
+   .eq("user_id",userId)
+   .eq("customer_key",customerKey);
+
+  if(error){
+   console.error("Não foi possível reexibir o cliente salvo:",error);
+  }
+ }
+
 }
 window.fotoCasaAtual = "";
 window.fotoCasaNova = false;
