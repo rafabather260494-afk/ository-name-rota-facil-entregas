@@ -6987,9 +6987,124 @@ function inicializarMapaFichaEntrega(d){
  window.rotaMarcadorEntregadorFicha=null;
  window.rotaMapaFichaCentralizado=false;
 
+ if(window.rotaLinhaFicha){
+  try{window.rotaMapaFicha.removeLayer(window.rotaLinhaFicha);}catch(e){}
+ }
+ window.rotaLinhaFicha=null;
+ window.rotaUltimaConsultaFicha=null;
+ window.rotaUltimaConsultaTempo=0;
+ window.rotaTrajetoAjustado=false;
+ window.rotaPedidoFichaId=(window.rotaPedidoFichaId||0)+1;
+
+ const resumo=document.getElementById("resumoRotaFicha");
+ if(resumo) resumo.textContent="Aguardando GPS para calcular o trajeto...";
+
  setTimeout(()=>{
   if(window.rotaMapaFicha) window.rotaMapaFicha.invalidateSize();
  },300);
+}
+
+async function solicitarRotaPelasRuas(lat,lon){
+ const mapa=window.rotaMapaFicha;
+ const entrega=window.rotaEntregaAtual;
+
+ if(!mapa || !entrega ||
+    !Number.isFinite(Number(entrega.latitude)) ||
+    !Number.isFinite(Number(entrega.longitude))) return;
+
+ const agora=Date.now();
+ const origem=[Number(lat),Number(lon)];
+
+ if(window.rotaUltimaConsultaFicha){
+  const deslocamento=distanciaRotaMetros(
+   window.rotaUltimaConsultaFicha[0],
+   window.rotaUltimaConsultaFicha[1],
+   origem[0],
+   origem[1]
+  );
+
+  const tempoDecorrido=agora-window.rotaUltimaConsultaTempo;
+
+  // Evita consultar o serviço de rotas em excesso.
+  if(tempoDecorrido<45000) return;
+  if(deslocamento<120 && tempoDecorrido<120000) return;
+ }
+
+ window.rotaUltimaConsultaFicha=origem;
+ window.rotaUltimaConsultaTempo=agora;
+
+ const pedido=++window.rotaPedidoFichaId;
+ const resumo=document.getElementById("resumoRotaFicha");
+
+ if(resumo) resumo.textContent="Calculando trajeto pelas ruas...";
+
+ try{
+  const destinoLat=Number(entrega.latitude);
+  const destinoLon=Number(entrega.longitude);
+
+  const url="https://router.project-osrm.org/route/v1/driving/"+
+   origem[1]+","+origem[0]+";"+
+   destinoLon+","+destinoLat+
+   "?overview=full&geometries=geojson";
+
+  const resposta=await fetch(url,{
+   headers:{"Accept":"application/json"}
+  });
+
+  if(!resposta.ok) throw new Error("Serviço de rotas indisponível");
+
+  const dados=await resposta.json();
+
+  if(pedido!==window.rotaPedidoFichaId ||
+     mapa!==window.rotaMapaFicha) return;
+
+  if(!dados.routes || !dados.routes.length){
+   throw new Error("Nenhuma rota encontrada");
+  }
+
+  const rota=dados.routes[0];
+
+  if(window.rotaLinhaFicha){
+   mapa.removeLayer(window.rotaLinhaFicha);
+  }
+
+  window.rotaLinhaFicha=L.geoJSON(rota.geometry,{
+   style:{
+    color:"#1267d6",
+    weight:7,
+    opacity:.9,
+    lineCap:"round",
+    lineJoin:"round"
+   }
+  }).addTo(mapa);
+
+  // Enquadra o trajeto completo pelas ruas na primeira resposta.
+  if(!window.rotaTrajetoAjustado){
+   const limitesRota=window.rotaLinhaFicha.getBounds();
+   if(limitesRota.isValid()){
+    mapa.fitBounds(limitesRota,{padding:[35,35],maxZoom:17});
+    window.rotaTrajetoAjustado=true;
+   }
+  }
+
+  if(window.rotaLinhaFicha.bringToBack){
+   window.rotaLinhaFicha.bringToBack();
+  }
+
+  const km=(rota.distance/1000).toFixed(1).replace(".",",");
+  const minutos=Math.max(1,Math.round(rota.duration/60));
+
+  if(resumo){
+   resumo.textContent="🛣️ "+km+" km pelas ruas  •  ⏱️ Aproximadamente "+minutos+" min";
+  }
+
+ }catch(erro){
+  console.warn("Não foi possível calcular a rota pelas ruas:",erro);
+
+  if(pedido===window.rotaPedidoFichaId && resumo){
+   resumo.textContent="Trajeto indisponível no momento • GPS e chegada continuam ativos";
+  }
+ }
 }
 
 function atualizarMapaFichaEntrega(lat,lon,precisao,distancia){
@@ -7006,6 +7121,8 @@ function atualizarMapaFichaEntrega(lat,lon,precisao,distancia){
  }else{
   window.rotaMarcadorEntregadorFicha.setLatLng(posicao);
  }
+
+ solicitarRotaPelasRuas(lat,lon);
 
  const distanciaPainel=document.getElementById("distanciaPainelChegada");
  if(distanciaPainel && Number.isFinite(distancia)){
@@ -7101,41 +7218,56 @@ function mostrarFichaEntrega(d,url){
   "position:fixed",
   "inset:0",
   "z-index:99999",
-  "background:rgba(4,15,32,.94)",
-  "overflow-y:auto",
-  "padding:18px",
-  "box-sizing:border-box"
+  "background:#fff",
+  "overflow:hidden",
+  "padding:0",
+  "box-sizing:border-box",
+  "height:100vh",
+  "height:100dvh"
  ].join(";");
 
  ficha.innerHTML=`
   <div style="
    background:#fff;
    color:#172b45;
-   max-width:460px;
-   margin:18px auto;
-   border-radius:22px;
+   width:100%;
+   max-width:none;
+   height:100%;
+   margin:0;
+   border-radius:0;
    overflow:hidden;
-   box-shadow:0 18px 55px rgba(0,0,0,.4);
+   display:flex;
+   flex-direction:column;
+   box-shadow:none;
   ">
 
    <div style="
     background:linear-gradient(135deg,#092747,#12617c);
     color:white;
-    padding:25px 22px;
+    padding:12px 18px;
+    flex-shrink:0;
    ">
     <small style="letter-spacing:2px;font-weight:800;color:#facc15">
      ROTA FÁCIL PRO
     </small>
-    <h2 style="margin:12px 0 5px;font-size:24px">
+    <h2 style="margin:5px 0;font-size:20px">
      CENTRAL DE NAVEGAÇÃO
     </h2>
-    <p style="margin:0;color:#dceaf5;font-size:14px">
-     Próxima parada da sua rota inteligente
+    <p style="margin:0;color:#dceaf5;font-size:12px">
+     Navegação GPS dentro do ROTA FÁCIL PRO
     </p>
    </div>
 
-   <div style="position:relative;background:#e8eef5">
-    <div id="mapaFichaEntrega" style="width:100%;height:390px;min-height:340px;background:#dce5ed"></div>
+   <div style="position:relative;background:#e8eef5;flex-shrink:0">
+    <div id="mapaFichaEntrega" style="width:100%;height:52vh;height:52dvh;min-height:280px;max-height:620px;background:#dce5ed"></div>
+    <div id="resumoRotaFicha" style="
+     position:absolute;z-index:900;top:12px;left:12px;right:12px;
+     padding:11px 14px;background:#102b50;color:white;
+     border:1px solid #ffc928;border-radius:12px;
+     box-shadow:0 3px 14px rgba(0,0,0,.25);
+     font-size:13px;font-weight:800;text-align:center">
+     Aguardando GPS para calcular o trajeto...
+    </div>
     <div id="painelChegadaFlutuante" style="
      display:none;position:absolute;z-index:1000;
      left:12px;right:12px;bottom:12px;
@@ -7158,7 +7290,7 @@ function mostrarFichaEntrega(d,url){
     </div>
    </div>
 
-   <div style="padding:22px">
+   <div style="padding:14px 18px;flex:1;min-height:0;overflow-y:auto">
 
     <div style="
      display:inline-block;
@@ -7266,7 +7398,7 @@ function mostrarFichaEntrega(d,url){
      font-weight:900;
      cursor:pointer;
     ">
-     🗺️ INICIAR NAVEGAÇÃO
+     ↗ ABRIR NO GOOGLE MAPS (OPCIONAL)
     </button>
 
     <button onclick="fecharFichaEntrega()" style="
