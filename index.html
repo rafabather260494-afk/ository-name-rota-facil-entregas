@@ -4121,12 +4121,23 @@ const arquivo=new File(
 
 async function alterarStatus(id,status,opcoes={}){
 
+ let janelaWhatsApp=null;
+
+ if(status==="entregue"){
+  try{
+   janelaWhatsApp=window.open("about:blank","_blank");
+  }catch(e){
+   console.warn("Não foi possível abrir o WhatsApp antecipadamente.",e);
+  }
+ }
+
  try{
 
   const dados=await todas();
   const encomenda=dados.find(d=>d.id===Number(id));
 
   if(!encomenda){
+   if(janelaWhatsApp) janelaWhatsApp.close();
    alert("Encomenda não encontrada.");
    return false;
   }
@@ -4147,11 +4158,7 @@ async function alterarStatus(id,status,opcoes={}){
    }
 
    encomenda.valorComissao=empresa ? Number(empresa.comissao||0) : 0;
-
-   encomenda.empresaComissaoNome=empresa
-    ? empresa.nome
-    : nomeSelecionado;
-
+   encomenda.empresaComissaoNome=empresa ? empresa.nome : nomeSelecionado;
    encomenda.dataComissao=new Date().toISOString();
    encomenda.comissaoRegistrada=true;
   }
@@ -4160,6 +4167,60 @@ async function alterarStatus(id,status,opcoes={}){
 
   await atualizarRegistro(encomenda);
   await atualizar();
+
+  if(status==="entregue" && janelaWhatsApp){
+
+   const telefone=String(encomenda.telefone||"").replace(/\D/g,"");
+   const numero=telefone
+    ? (telefone.startsWith("55") ? telefone : "55"+telefone)
+    : "";
+
+   if(numero){
+    let nomeEntregador="Entregador";
+
+    try{
+     const chave=chavePerfilEntregador(encomenda.user_id);
+     const perfil=JSON.parse(localStorage.getItem(chave)||"{}");
+
+     if(perfil.nome && perfil.nome.trim()){
+      nomeEntregador=perfil.nome.trim();
+     }else if(window.rotaSupabase){
+      const {data}=await window.rotaSupabase.auth.getUser();
+      const usuario=data && data.user;
+
+      if(usuario && usuario.id===encomenda.user_id){
+       const nomeConta=usuario.user_metadata &&
+        usuario.user_metadata.full_name;
+
+       if(nomeConta && nomeConta.trim()){
+        nomeEntregador=nomeConta.trim();
+       }
+      }
+     }
+    }catch(e){
+     console.warn("Não foi possível carregar o nome do entregador.",e);
+    }
+
+    const transportadora=
+     encomenda.empresaComissaoNome ||
+     encomenda.plataforma ||
+     "ROTA FÁCIL PRO";
+
+    const mensagem=
+     "📦 SEU PEDIDO FOI ENTREGUE!\n\n"+
+     "Olá! Tudo bem? 😊\n\n"+
+     "Aqui é "+nomeEntregador+". Passando para informar que sua encomenda foi entregue com sucesso!\n\n"+
+     "Agradecemos pela preferência e confiança.\n\n"+
+     "🚚 "+transportadora+"\n"+
+     "Sua entrega concluída!";
+
+    janelaWhatsApp.location.href=
+     "https://wa.me/"+numero+"?text="+encodeURIComponent(mensagem);
+
+   }else{
+    janelaWhatsApp.close();
+   }
+  }
 
   if(opcoes.origemRota){
    return true;
@@ -4170,13 +4231,9 @@ async function alterarStatus(id,status,opcoes={}){
   if(status==="entregue"){
 
    const restantes=await todas();
-
-   const pendentes=restantes.filter(d=>
-    !d.status || d.status==="pendente"
-   );
+   const pendentes=restantes.filter(d=>!d.status || d.status==="pendente");
 
    if(pendentes.length>0){
-
     if(confirm(
      "Entrega concluída!\n\n"+
      "Existem "+pendentes.length+
@@ -4185,7 +4242,6 @@ async function alterarStatus(id,status,opcoes={}){
     )){
      await irParaProximaEntrega();
     }
-
    }else{
     alert("Parabéns! Todas as entregas foram concluídas!");
    }
@@ -4194,6 +4250,9 @@ async function alterarStatus(id,status,opcoes={}){
   return true;
 
  }catch(erro){
+  if(janelaWhatsApp){
+   try{janelaWhatsApp.close();}catch(e){}
+  }
   console.error(erro);
   alert("Não foi possível atualizar o status.");
   return false;
@@ -6612,7 +6671,7 @@ function iniciarMonitoramentoChegada(d){
  const destinoLon=Number(d.longitude);
 
  if(aviso && !window.rotaEntregaChegadaDetectada){
-  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 10 metros.";
+  aviso.textContent="Aguardando GPS. O botão aparecerá quando você estiver a até 50 metros.";
  }
 
  window.rotaEntregaWatchId=navigator.geolocation.watchPosition(
@@ -6628,9 +6687,9 @@ function iniciarMonitoramentoChegada(d){
 
    if(!Number.isFinite(distancia)) return;
 
-   if(distancia<=10){
+   if(distancia<=50){
     window.rotaEntregaChegadaDetectada=true;
-   }else if(distancia>15){
+   }else if(distancia>55){
     window.rotaEntregaChegadaDetectada=false;
    }
 
