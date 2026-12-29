@@ -3393,11 +3393,32 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
 </div>
 
 <div id="areaContratacao" style="display:none;">
- <button id="botaoContratarAssinatura" type="button" onclick="mostrarFormularioCartao()"
-  style="width:100%;padding:17px;background:#ffc928;color:#102b50;border:0;border-radius:13px;font-weight:900;font-size:16px;box-shadow:0 5px 14px #102b5022;">
-  💳 CONTRATAR ASSINATURA
+ <button id="botaoPagarPix" type="button" onclick="iniciarPagamentoPix()"
+  style="width:100%;padding:17px;background:#ffc928;color:#102b50;border:0;border-radius:13px;font-weight:900;font-size:16px;margin-bottom:10px;">
+  ⚡ PAGAR COM PIX
+ </button>
+ <button id="botaoContratarAssinatura" type="button" onclick="mostrarFormularioCartao();document.getElementById('botaoPagarPix').style.display='none';"
+  style="width:100%;padding:17px;background:#102b50;color:#fff;border:0;border-radius:13px;font-weight:900;font-size:16px;box-shadow:0 5px 14px #102b5022;">
+  💳 CARTÃO DE CRÉDITO RECORRENTE
  </button>
  <p style="font-size:12px;color:#64748b;text-align:center;">Pagamento processado com segurança pelo Mercado Pago.</p>
+</div>
+
+<div id="painelPagamentoPix" style="display:none;margin-top:18px;background:#fff;border:1px solid #dce3ec;border-radius:16px;padding:20px;color:#102b50;text-align:center;">
+ <h3>⚡ Pagamento com PIX</h3>
+ <p id="pixValor" style="font-size:23px;font-weight:900;color:#102b50;">Aguardando cobrança...</p>
+ <div id="pixQrArea" style="display:none;">
+  <img id="pixQrImagem" alt="QR Code para pagamento PIX" style="display:block;width:220px;max-width:100%;height:auto;margin:15px auto;">
+  <p style="font-size:13px;color:#526174;">Abra o aplicativo do seu banco e escaneie o QR Code.</p>
+  <textarea id="pixCodigoCopiaCola" readonly rows="4" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:9px;color:#102b50;font-size:12px;resize:vertical;"></textarea>
+  <button type="button" onclick="copiarCodigoPix()" style="width:100%;padding:14px;margin-top:10px;background:#ffc928;color:#102b50;border:0;border-radius:10px;font-weight:900;">
+   📋 COPIAR CÓDIGO PIX
+  </button>
+ </div>
+ <div id="pixAguardando" style="padding:15px;background:#eef2f7;border-radius:10px;margin-top:12px;">
+  Aguardando confirmação do pagamento pelo Mercado Pago...
+ </div>
+ <p style="font-size:12px;color:#64748b;margin-top:15px;">O acesso será liberado automaticamente após a confirmação do pagamento.</p>
 </div>
 
 <div id="formularioCartao" style="display:none;margin-top:18px;background:#fff;border:1px solid #dce3ec;border-radius:16px;padding:18px;color:#102b50;">
@@ -9824,6 +9845,147 @@ function mostrarFormularioCartao(){
   if(status) status.textContent="Não foi possível abrir o formulário do cartão.";
  }
 }
+
+let rotaPixAguardando = false;
+let rotaPixTentativas = 0;
+
+async function iniciarPagamentoPix(){
+ const botao=document.getElementById("botaoPagarPix");
+ const painel=document.getElementById("painelPagamentoPix");
+ const qrArea=document.getElementById("pixQrArea");
+ const aguardando=document.getElementById("pixAguardando");
+
+ if(rotaPixAguardando) return;
+
+ if(!window.rotaSupabase){
+  exibirResultadoAssinatura("erro","Conexão com o servidor indisponível.");
+  return;
+ }
+
+ rotaPixAguardando=true;
+ rotaPixTentativas=0;
+
+ if(botao){
+  botao.disabled=true;
+  botao.textContent="GERANDO PIX...";
+ }
+ if(painel) painel.style.display="block";
+ if(qrArea) qrArea.style.display="none";
+ if(aguardando) aguardando.textContent="Gerando cobrança PIX com segurança...";
+
+ try{
+  const {data,error}=await window.rotaSupabase.functions.invoke(
+   "mercado-pago-pagamentos",
+   {body:{metodo:"pix"}}
+  );
+
+  if(error){
+   let detalhe={};
+   try{
+    if(error.context) detalhe=await error.context.json();
+   }catch(e){}
+   throw new Error(detalhe.error || detalhe.message || error.message || "Não foi possível gerar o PIX.");
+  }
+
+  if(!data?.success){
+   throw new Error(data?.error || "O Mercado Pago não conseguiu gerar o PIX.");
+  }
+
+  if(!data.qr_code || !data.qr_code_base64){
+   throw new Error("A cobrança foi criada, mas o Mercado Pago não retornou o QR Code. Não tente gerar outra cobrança. Consulte o suporte.");
+  }
+
+  const valor=document.getElementById("pixValor");
+  const imagem=document.getElementById("pixQrImagem");
+  const codigo=document.getElementById("pixCodigoCopiaCola");
+
+  if(valor) valor.textContent="R$ "+Number(data.amount).toFixed(2).replace(".",",");
+  if(imagem) imagem.src="data:image/png;base64,"+data.qr_code_base64;
+  if(codigo) codigo.value=data.qr_code;
+
+  if(qrArea) qrArea.style.display="block";
+  if(aguardando) aguardando.textContent="PIX gerado. Após pagar, aguarde a confirmação automática.";
+
+  if(botao) botao.style.display="none";
+
+  exibirResultadoAssinatura("info","PIX gerado. O acesso será liberado somente após a confirmação do pagamento.");
+
+  consultarConfirmacaoPix();
+
+ }catch(erro){
+  console.error("Erro ao gerar PIX:",erro);
+  rotaPixAguardando=false;
+  if(botao){
+   botao.disabled=false;
+   botao.textContent="⚡ TENTAR GERAR PIX";
+  }
+  if(aguardando) aguardando.textContent=erro.message || "Não foi possível gerar o PIX.";
+  exibirResultadoAssinatura("erro",erro.message || "Não foi possível gerar o PIX.");
+ }
+}
+
+async function copiarCodigoPix(){
+ const campo=document.getElementById("pixCodigoCopiaCola");
+ if(!campo || !campo.value) return;
+
+ try{
+  await navigator.clipboard.writeText(campo.value);
+  exibirResultadoAssinatura("sucesso","Código PIX copiado. Cole no aplicativo do seu banco.");
+ }catch(erro){
+  campo.focus();
+  campo.select();
+  const copiou=document.execCommand("copy");
+  exibirResultadoAssinatura(
+   copiou ? "sucesso" : "erro",
+   copiou ? "Código PIX copiado." : "Não foi possível copiar automaticamente. Selecione e copie o código."
+  );
+ }
+}
+
+async function consultarConfirmacaoPix(){
+ if(!rotaPixAguardando) return;
+
+ rotaPixTentativas++;
+
+ try{
+  const {data,error}=await window.rotaSupabase
+   .from("subscriptions")
+   .select("status,current_period_end")
+   .eq("user_id",window.rotaUsuarioAtualId)
+   .maybeSingle();
+
+  if(error) throw error;
+
+  const fim=data?.current_period_end
+   ? new Date(data.current_period_end).getTime()
+   : 0;
+
+  if(data?.status==="active" && fim>Date.now()){
+   rotaPixAguardando=false;
+   const aguardando=document.getElementById("pixAguardando");
+   if(aguardando) aguardando.textContent="Pagamento confirmado! Sua assinatura está ativa.";
+   exibirResultadoAssinatura("sucesso","Pagamento confirmado! Seu acesso foi liberado.");
+   await atualizarContadorTeste();
+   return;
+  }
+
+  if(rotaPixTentativas>=360){
+   rotaPixAguardando=false;
+   const aguardandoPausa=document.getElementById("pixAguardando");
+   if(aguardandoPausa) aguardandoPausa.textContent="A consulta automática foi pausada. Se você já pagou, aguarde a confirmação ou atualize a tela mais tarde.";
+   return;
+  }
+
+ }catch(erro){
+  console.warn("Aguardando confirmação PIX:",erro);
+ }
+
+ if(rotaPixAguardando){
+  setTimeout(consultarConfirmacaoPix,5000);
+ }
+}
+
+
 // Listener extra de diagnóstico removido.
 
 </script>
