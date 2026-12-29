@@ -3564,7 +3564,7 @@ const DB = "RotaFacilDB";
 let banco;
   function abrirBanco(){
  return new Promise((resolve,reject)=>{
-  const pedido=indexedDB.open(DB,1);
+  const pedido=indexedDB.open(DB,2);
 
   pedido.onupgradeneeded=function(){
    const db=pedido.result;
@@ -3575,10 +3575,17 @@ let banco;
      autoIncrement:true
     });
    }
+
+   if(!db.objectStoreNames.contains("clientes")){
+    db.createObjectStore("clientes",{
+     keyPath:"id"
+    });
+   }
   };
 
   pedido.onsuccess=function(){
    banco=pedido.result;
+   banco.onversionchange=()=>banco.close();
    resolve(banco);
   };
 
@@ -4080,6 +4087,89 @@ function chaveUnicaCliente(c){
  const cep=String(c.cep||"").replace(/\D/g,"");
 
  return "endereco:"+[nome,rua,numero,cep].join("|");
+}
+
+async function todosClientes(){
+ if(!window.rotaUsuarioAtualId) return [];
+
+ return new Promise((resolve,reject)=>{
+  const tx=banco.transaction("clientes","readonly");
+  const req=tx.objectStore("clientes").getAll();
+
+  req.onsuccess=()=>{
+   resolve((req.result||[]).filter(c=>
+    c.user_id===window.rotaUsuarioAtualId
+   ));
+  };
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+async function buscarClienteLocal(chave){
+ const lista=await todosClientes();
+ const registro=lista.find(c=>c.customer_key===chave);
+
+ if(!registro) return null;
+
+ return {
+  ...registro.data,
+  id:registro.id,
+  user_id:registro.user_id,
+  customer_key:registro.customer_key,
+  atualizado_em:registro.atualizado_em
+ };
+}
+
+async function salvarClienteLocal(dados){
+ const userId=window.rotaUsuarioAtualId;
+ if(!userId || !dados) return null;
+
+ const chave=chaveUnicaCliente(dados);
+ if(!chave) return null;
+
+ const existentes=await todosClientes();
+ const anterior=existentes.find(c=>c.customer_key===chave);
+
+ const campos=[
+  "nome","telefone","cep","rua","numero","bairro",
+  "complemento","cidade","estado","referencia",
+  "latitude","longitude","fotoCasa","fotoCasaPath"
+ ];
+
+ const dadosCliente={};
+ for(const campo of campos){
+  if(dados[campo]!==undefined){
+   dadosCliente[campo]=dados[campo];
+  }
+ }
+
+ const agora=new Date().toISOString();
+ const registro={
+  id:anterior?.id || (
+   typeof crypto!=="undefined" && typeof crypto.randomUUID==="function"
+    ? crypto.randomUUID()
+    : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+     const r=Math.random()*16|0;
+     return (c==="x"?r:(r&3|8)).toString(16);
+    })
+  ),
+  user_id:userId,
+  customer_key:chave,
+  atualizado_em:agora,
+  data:{
+   ...(anterior?.data||{}),
+   ...dadosCliente,
+   atualizado_em:agora
+  }
+ };
+
+ return new Promise((resolve,reject)=>{
+  const tx=banco.transaction("clientes","readwrite");
+  tx.objectStore("clientes").put(registro);
+  tx.oncomplete=()=>resolve(registro);
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
+ });
 }
 
 async function sugerirClientes(texto){
@@ -5710,6 +5800,10 @@ if(clienteEditando){
 
  if(window.fotoCasaNova) delete atualizado.fotoCasaPath;
  await atualizarRegistro(atualizado);
+
+ dados.fotoCasa=atualizado.fotoCasa || "";
+ dados.fotoCasaPath=atualizado.fotoCasaPath || "";
+
  window.fotoCasaNova=false;
  clienteEditando=null;
 
@@ -5756,6 +5850,13 @@ if(clienteEditando){
  }
 
 }
+
+await salvarClienteLocal(dados);
+
+if(window.rotaSincronizar){
+ window.rotaSincronizar();
+}
+
 window.fotoCasaAtual = "";
 window.fotoCasaNova = false;
 
@@ -5923,7 +6024,7 @@ for(const encomenda of backup.encomendas){
 
 async function ocultarClienteSalvo(id){
  const confirmar=confirm(
-  "Excluir este cliente somente da pasta de clientes salvos?\n\nAs encomendas antigas, fotos, comprovantes e histórico serão preservados."
+  "Excluir este cliente somente da pasta de clientes salvos?\\n\\nAs encomendas antigas, fotos, comprovantes e histórico serão preservados."
  );
  if(!confirmar)return;
 
@@ -5935,14 +6036,22 @@ async function ocultarClienteSalvo(id){
    throw new Error("Conta ou conexão não disponível.");
   }
 
-  const registros=await todas();
-  const cliente=registros.find(d=>d.id===Number(id));
+  let cliente=null;
+  let customerKey="";
 
-  if(!cliente || cliente.user_id!==userId){
-   throw new Error("Cliente não encontrado nesta conta.");
+  if(typeof id==="string" &&
+     /^(telefone|endereco):/.test(id)){
+   customerKey=id;
+   cliente=await buscarClienteLocal(customerKey);
+  }else{
+   const registros=await todas();
+   cliente=registros.find(d=>Number(d.id)===Number(id));
+   if(cliente) customerKey=chaveUnicaCliente(cliente);
   }
 
-  const customerKey=chaveUnicaCliente(cliente);
+  if(!cliente || cliente.user_id!==userId || !customerKey){
+   throw new Error("Cliente não encontrado nesta conta.");
+  }
 
   const {error}=await supabase
    .from("hidden_customers")
@@ -5956,7 +6065,7 @@ async function ocultarClienteSalvo(id){
   fecharDetalhesCliente();
   await atualizar();
 
-  alert("Cliente removido da pasta. O histórico de entregas foi preservado.");
+  alert("Cliente removido da pasta. O cadastro e o histórico foram preservados.");
 
  }catch(erro){
   console.error("Erro ao ocultar cliente:",erro);
@@ -5991,10 +6100,17 @@ async function atualizar(){
   }
  }
 
+ const clientesSalvos=await todosClientes();
  const clientesUnicos=new Map();
- dados.slice().reverse().forEach(d=>{
-  const chave=chaveUnicaCliente(d);
-  if(!clientesUnicos.has(chave)) clientesUnicos.set(chave,d);
+
+ clientesSalvos.forEach(registro=>{
+  const chave=registro.customer_key;
+  const d={
+   ...(registro.data||{}),
+   id:registro.id,
+   customer_key:chave
+  };
+  clientesUnicos.set(chave,d);
  });
 
  const clientesVisiveis=[...clientesUnicos.entries()]
@@ -6057,8 +6173,8 @@ document.getElementById("naoEntregues").textContent=
       <p>📞 ${seguro(d.telefone||"Telefone não cadastrado")}</p>
       <p>📍 ${seguro(d.rua||"Rua não informada")}, ${seguro(d.numero||"S/N")} - ${seguro(d.bairro||"Bairro não informado")}</p>
       <div class="cliente-card-acoes">
-       <button onclick="verEndereco(${d.id})">👁️ Ver dados</button>
-       <button class="btn-excluir-cliente" onclick="ocultarClienteSalvo(${d.id})">🗑️ Excluir da pasta</button>
+       <button onclick="verEndereco('${chave}')">👁️ Ver dados</button>
+       <button class="btn-excluir-cliente" onclick="ocultarClienteSalvo('${chave}')">🗑️ Excluir da pasta</button>
       </div>
      </div>`).join("")}
    </details>`).join("")||"Nenhum cliente salvo na pasta.";
@@ -6608,11 +6724,33 @@ function fecharDetalhesCliente(){
 
 async function verEndereco(id){
  const dados=await todas();
- const d=dados.find(item=>Number(item.id)===Number(id));
+ let d=null;
+ let chave="";
+
+ if(typeof id==="string" &&
+    /^(telefone|endereco):/.test(id)){
+  chave=id;
+  d=await buscarClienteLocal(chave);
+ }else{
+  d=dados.find(item=>Number(item.id)===Number(id));
+  if(d) chave=chaveUnicaCliente(d);
+ }
 
  if(!d){
   alert("Cliente não encontrado.");
   return;
+ }
+
+ const historico=dados
+  .filter(item=>chaveUnicaCliente(item)===chave)
+  .sort((a,b)=>new Date(b.data||0)-new Date(a.data||0));
+
+ if(historico.length){
+  d={
+   ...historico[0],
+   ...d,
+   id:historico[0].id
+  };
  }
 
  const tela=document.getElementById("detalhesCliente");
@@ -6621,12 +6759,6 @@ async function verEndereco(id){
   alert("Tela de detalhes não encontrada.");
   return;
  }
-
- const chave=chaveUnicaCliente(d);
-
- const historico=dados
-  .filter(item=>chaveUnicaCliente(item)===chave)
-  .sort((a,b)=>new Date(b.data||0)-new Date(a.data||0));
 
  tela.dataset.chaveCliente=chave;
 
@@ -6660,7 +6792,9 @@ async function verEndereco(id){
     <button>🗺️ Abrir localização no Google Maps</button>
    </a>` : "<p>📍 Localização GPS ainda não registrada.</p>"}
 
-   <button onclick="navegar(${d.id})">🧭 Abrir rota até o cliente</button>
+   ${historico.length ? `
+   <button onclick="navegar(${historico[0].id})">🧭 Abrir rota até o cliente</button>
+   ` : ""}
   </div>
 
   <div class="ficha-bloco">
@@ -6878,7 +7012,7 @@ async function editarCliente(id){
    if(restante){
     await verEndereco(restante.id);
    }else{
-    fecharDetalhesCliente();
+    await verEndereco(chaveAtual);
    }
   }
 
