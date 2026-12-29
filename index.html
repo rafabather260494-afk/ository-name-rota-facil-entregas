@@ -4178,31 +4178,42 @@ async function salvarClienteLocal(dados){
  });
 }
 
+async function obterClientesSalvosParaBusca(){
+ const registros=await todosClientes();
+ return (registros||[]).map(registro=>({
+  ...(registro.data||{}),
+  id:registro.id,
+  user_id:registro.user_id,
+  customer_key:registro.customer_key,
+  atualizado_em:registro.atualizado_em
+ }));
+}
+
 async function sugerirClientes(texto){
- const lista = document.getElementById("listaClientes");
+ const lista=document.getElementById("listaClientes");
  if(!lista) return;
 
- const dados = await todas();
- const busca = normalizarTexto(texto);
- const clientes = new Map();
+ const dados=await obterClientesSalvosParaBusca();
+ const busca=normalizarTexto(texto);
+ const clientes=new Map();
 
  for(const c of dados.slice().reverse()){
-  const nome = String(c.nome || "").trim();
-  const chave = normalizarTexto(nome);
+  const nome=String(c.nome||"").trim();
+  const chave=normalizarTexto(nome);
   if(nome && chave && !clientes.has(chave)){
    clientes.set(chave,nome);
   }
  }
 
- lista.innerHTML = "";
+ lista.innerHTML="";
 
  [...clientes.values()]
-  .filter(nome => !busca || normalizarTexto(nome).includes(busca))
+  .filter(nome=>!busca || normalizarTexto(nome).includes(busca))
   .sort((a,b)=>a.localeCompare(b,"pt-BR"))
   .slice(0,20)
   .forEach(nome=>{
-   const opcao = document.createElement("option");
-   opcao.value = nome;
+   const opcao=document.createElement("option");
+   opcao.value=nome;
    lista.appendChild(opcao);
   });
 }
@@ -4227,7 +4238,7 @@ async function buscarClientesPorTelefone(valor){
  if(busca.length<8) return;
 
  try{
-  const dados=await todas();
+  const dados=await obterClientesSalvosParaBusca();
   const encontrados=new Map();
 
   for(const c of dados.slice().reverse()){
@@ -4237,9 +4248,8 @@ async function buscarClientesPorTelefone(valor){
    }
 
    if(telefone.length>=8 && telefone.includes(busca)){
-    const chave=telefone;
-    if(!encontrados.has(chave)){
-     encontrados.set(chave,c);
+    if(!encontrados.has(telefone)){
+     encontrados.set(telefone,c);
     }
    }
   }
@@ -4258,8 +4268,7 @@ async function buscarClientesPorTelefone(valor){
   window.rotaClientesTelefoneEncontrados.forEach((cliente,indice)=>{
    const botao=document.createElement("button");
    botao.type="button";
-   botao.textContent=(cliente.nome||"Cliente")+
-    " — "+(cliente.telefone||"");
+   botao.textContent=(cliente.nome||"Cliente")+" — "+(cliente.telefone||"");
    botao.style.cssText="display:block;width:100%;padding:12px;margin:5px 0;border:1px solid #b8c9dc;border-radius:8px;background:white;color:#173b60;text-align:left;font-weight:bold";
    botao.addEventListener("click",()=>selecionarClientePorTelefone(indice));
    area.appendChild(botao);
@@ -4397,7 +4406,7 @@ async function selecionarClientePorTelefone(indice){
 }
 
 async function selecionarClientePorNome(nomeDigitado){
- const dados=await todas();
+ const dados=await obterClientesSalvosParaBusca();
  const nomeBusca=normalizarTexto(nomeDigitado);
 
  const cliente=dados.slice().reverse().find(c=>
