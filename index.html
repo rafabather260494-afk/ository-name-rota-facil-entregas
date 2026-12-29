@@ -4134,7 +4134,36 @@ async function salvarClienteLocal(dados){
  if(!chave) return null;
 
  const existentes=await todosClientes();
- const anterior=existentes.find(c=>c.customer_key===chave);
+
+ const telefoneBusca=String(dados.telefone||"").replace(/\D/g,"");
+ const telefoneNormalizado=telefoneBusca.startsWith("55") && telefoneBusca.length>=12
+  ? telefoneBusca.slice(2)
+  : telefoneBusca;
+ const nomeBusca=normalizarTexto(dados.nome);
+ const ruaBusca=normalizarTexto(dados.rua);
+ const cepBusca=String(dados.cep||"").replace(/\D/g,"");
+
+ const anterior=existentes.find(c=>c.customer_key===chave) ||
+  existentes.find(c=>{
+   const antigo=c.data||{};
+   let telefoneAntigo=String(antigo.telefone||"").replace(/\D/g,"");
+   if(telefoneAntigo.startsWith("55") && telefoneAntigo.length>=12){
+    telefoneAntigo=telefoneAntigo.slice(2);
+   }
+
+   if(telefoneNormalizado.length>=8){
+    return telefoneAntigo===telefoneNormalizado;
+   }
+
+   return nomeBusca.length>0 &&
+    ruaBusca.length>0 &&
+    cepBusca.length>=8 &&
+    normalizarTexto(antigo.nome)===nomeBusca &&
+    normalizarTexto(antigo.rua)===ruaBusca &&
+    String(antigo.cep||"").replace(/\D/g,"")===cepBusca;
+  });
+
+ const chaveClienteFinal=anterior?.customer_key||chave;
 
  const campos=[
   "nome","telefone","cep","rua","numero","bairro",
@@ -4160,7 +4189,7 @@ async function salvarClienteLocal(dados){
     })
   ),
   user_id:userId,
-  customer_key:chave,
+  customer_key:chaveClienteFinal,
   atualizado_em:agora,
   data:{
    ...(anterior?.data||{}),
@@ -6626,6 +6655,15 @@ async function verificarLocalizacaoCliente(id){
    dados=await todas();
    encomenda=dados.find(d=>Number(d.id)===Number(id));
 
+   // Atualiza também o cadastro independente do cliente.
+   if(encomenda){
+    await salvarClienteLocal(encomenda);
+
+    if(typeof window.rotaSincronizar==="function"){
+     await window.rotaSincronizar();
+    }
+   }
+
    // A sincronização pode reconstruir a lista; busca o elemento novamente.
    const statusAtualizado=document.getElementById("statusGpsCliente-"+id);
 
@@ -7491,6 +7529,17 @@ async function capturarFotoFachadaRota(input){
    const atualizado={...registro,fotoCasa:imagem};
    delete atualizado.fotoCasaPath;
    await atualizarRegistro(atualizado);
+  }
+
+  // Atualiza a foto permanente do cadastro independente do cliente.
+  await salvarClienteLocal({
+   ...atual,
+   fotoCasa:imagem,
+   fotoCasaPath:null
+  });
+
+  if(typeof window.rotaSincronizar==="function"){
+   await window.rotaSincronizar();
   }
 
   window.rotaEntregaAtual={...atual,fotoCasa:imagem};
