@@ -2991,6 +2991,8 @@ function mudarSlideLogin(d){
       <th>SITUAÇÃO</th>
       <th>FIM DO TESTE</th>
       <th>FIM DO PERÍODO</th>
+      <th>PRESENÇA</th>
+      <th>ÚLTIMA ATIVIDADE</th>
      </tr>
     </thead>
     <tbody id="adminUsuariosCorpo"></tbody>
@@ -3810,6 +3812,13 @@ function dataPainelAdmin(valor){
  return d.toLocaleDateString("pt-BR");
 }
 
+function dataHoraPainelAdmin(valor){
+ if(!valor) return "Nunca acessou";
+ const d=new Date(valor);
+ if(Number.isNaN(d.getTime())) return "—";
+ return d.toLocaleString("pt-BR");
+}
+
 function classificarStatusPainelAdmin(assinatura){
  if(!assinatura) return {label:"Sem assinatura",tipo:"outro"};
 
@@ -3873,24 +3882,31 @@ async function carregarPainelAdminUsuarios(){
  corpo.innerHTML="";
 
  try{
-  const [resultadoPerfis,resultadoAssinaturas]=await Promise.all([
+  const [resultadoPerfis,resultadoAssinaturas,resultadoAtividades]=await Promise.all([
    window.rotaSupabase
     .from("profiles")
     .select("id,full_name,role,created_at")
     .order("created_at",{ascending:false}),
    window.rotaSupabase
     .from("subscriptions")
-    .select("user_id,status,trial_started_at,trial_ends_at,current_period_end,created_at,mp_preapproval_id,mp_first_payment_paid_at")
+    .select("user_id,status,trial_started_at,trial_ends_at,current_period_end,created_at,mp_preapproval_id,mp_first_payment_paid_at"),
+   window.rotaSupabase
+    .from("user_activity")
+    .select("user_id,last_seen_at")
   ]);
 
   if(resultadoPerfis.error) throw resultadoPerfis.error;
   if(resultadoAssinaturas.error) throw resultadoAssinaturas.error;
+  if(resultadoAtividades.error) throw resultadoAtividades.error;
 
   const clientes=(resultadoPerfis.data||[]).filter(p=>p.role!=="admin");
   const assinaturas=resultadoAssinaturas.data||[];
+  const atividades=resultadoAtividades.data||[];
   const porUsuario=new Map();
+  const atividadePorUsuario=new Map();
 
   assinaturas.forEach(a=>porUsuario.set(a.user_id,a));
+  atividades.forEach(a=>atividadePorUsuario.set(a.user_id,a.last_seen_at));
 
   let ativos=0;
   let testes=0;
@@ -3914,6 +3930,13 @@ async function carregarPainelAdminUsuarios(){
     "<td>"+escaparTextoPainelAdmin(situacao.label)+"</td>"+
     "<td>"+dataPainelAdmin(assinatura&&assinatura.trial_ends_at)+"</td>"+
     "<td>"+dataPainelAdmin(assinatura&&assinatura.current_period_end)+"</td>"+
+    (function(){
+     const ultima=atividadePorUsuario.get(cliente.id);
+     const tempo=ultima?Date.now()-new Date(ultima).getTime():Infinity;
+     const usando=Number.isFinite(tempo)&&tempo>=0&&tempo<=300000;
+     return "<td>"+(usando?"Usando agora":"Sem atividade recente")+"</td>"+
+      "<td>"+dataHoraPainelAdmin(ultima)+"</td>";
+    })()+
    "</tr>";
   });
 
@@ -3932,6 +3955,70 @@ async function carregarPainelAdminUsuarios(){
   console.error("Erro ao carregar painel administrativo:",erro);
   mensagem.textContent="Não foi possível carregar os usuários. Verifique sua conexão e as permissões do Supabase.";
  }
+}
+
+async function registrarAtividadeUsuario(){
+ const userId=window.rotaUsuarioAtualId;
+ if(!userId || document.visibilityState!=="visible") return;
+
+ const agora=Date.now();
+ if(agora-(window.rotaAtividadeUltimoEnvio||0)<55000) return;
+
+ window.rotaAtividadeUltimoEnvio=agora;
+
+ const {error}=await window.rotaSupabase
+  .from("user_activity")
+  .upsert({
+   user_id:userId,
+   last_seen_at:new Date().toISOString()
+  },{onConflict:"user_id"});
+
+ if(error){
+  console.error("Erro ao registrar atividade:",error);
+ }
+}
+
+function pararMonitoramentoAtividade(){
+ if(window.rotaAtividadeIntervalo){
+  clearInterval(window.rotaAtividadeIntervalo);
+  window.rotaAtividadeIntervalo=null;
+ }
+ window.rotaAtividadeUltimoEnvio=0;
+}
+
+function iniciarMonitoramentoAtividade(userId){
+ pararMonitoramentoAtividade();
+ if(!userId) return;
+
+ registrarAtividadeUsuario();
+
+ if(!window.rotaAtividadeListenersIniciados){
+  document.addEventListener("visibilitychange",function(){
+   if(document.visibilityState==="visible"){
+    window.rotaAtividadeUltimoEnvio=0;
+    registrarAtividadeUsuario();
+   }
+  });
+
+  window.addEventListener("focus",function(){
+   window.rotaAtividadeUltimoEnvio=0;
+   registrarAtividadeUsuario();
+  });
+
+  window.rotaAtividadeListenersIniciados=true;
+ }
+
+ window.rotaAtividadeIntervalo=setInterval(function(){
+  registrarAtividadeUsuario();
+
+  const painel=document.getElementById("adminUsuarios");
+  if(window.rotaUsuarioEhAdmin===true &&
+     painel &&
+     !painel.classList.contains("hidden") &&
+     document.visibilityState==="visible"){
+   carregarPainelAdminUsuarios();
+  }
+ },60000);
 }
 
 function todas(){
@@ -8115,6 +8202,7 @@ async function iniciarAutenticacao(){
    window.rotaEmRecuperacao = true;
    abrirFormularioNovaSenha();
   }else if(evento==="SIGNED_OUT"){
+   pararMonitoramentoAtividade();
    window.rotaAssinaturaBloqueada=false;
    window.rotaUsuarioAtualId=null;
    window.rotaUsuarioEhAdmin=false;
@@ -8343,6 +8431,7 @@ async function liberarPainelAuth(userId,isAdmin){
   return;
  }
  await prepararDadosConta(userId,isAdmin);
+ iniciarMonitoramentoAtividade(userId);
  await restaurarFotoPerfilCabecalho();
  aplicarVisualPadrao();
  document.getElementById("telaLogin").style.display="none";
