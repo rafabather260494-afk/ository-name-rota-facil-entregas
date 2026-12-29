@@ -6189,6 +6189,7 @@ document.getElementById("naoEntregues").textContent=
       <p>📍 ${seguro(d.rua||"Rua não informada")}, ${seguro(d.numero||"S/N")} - ${seguro(d.bairro||"Bairro não informado")}</p>
       <div class="cliente-card-acoes">
        <button onclick="verEndereco('${chave}')">👁️ Ver dados</button>
+       <button onclick='editarClienteSalvo(${JSON.stringify(chave)})'>✏️ Editar cadastro</button>
        <button class="btn-excluir-cliente" onclick="ocultarClienteSalvo('${chave}')">🗑️ Excluir da pasta</button>
       </div>
      </div>`).join("")}
@@ -6735,6 +6736,215 @@ function fecharDetalhesCliente(){
  const tela=document.getElementById("detalhesCliente");
  if(tela) tela.style.display="none";
  sincronizarVoltaManual();
+}
+
+
+async function editarClienteSalvo(chave){
+ try{
+  const d=await buscarClienteLocal(chave);
+
+  if(!d){
+   alert("Cadastro salvo não encontrado.");
+   return;
+  }
+
+  const tela=document.getElementById("detalhesCliente");
+  if(!tela){
+   alert("Tela de detalhes não encontrada.");
+   return;
+  }
+
+  tela.dataset.chaveCliente=chave;
+  tela.innerHTML=`
+   <div class="ficha-cliente">
+    <h2>✏️ Editar cadastro do cliente</h2>
+    <p>Estas alterações serão feitas somente no cadastro salvo. O histórico de encomendas será preservado.</p>
+
+    <div class="ficha-bloco">
+     <label>Nome</label>
+     <input id="editaSalvoNome" value="${seguro(d.nome||"")}" maxlength="120">
+
+     <label>Telefone</label>
+     <input id="editaSalvoTelefone" value="${seguro(d.telefone||"")}" maxlength="30" inputmode="tel">
+
+     <label>CEP</label>
+     <input id="editaSalvoCep" value="${seguro(d.cep||"")}" maxlength="12">
+
+     <label>Rua</label>
+     <input id="editaSalvoRua" value="${seguro(d.rua||"")}" maxlength="180">
+
+     <label>Número</label>
+     <input id="editaSalvoNumero" value="${seguro(d.numero||"")}" maxlength="30">
+
+     <label>Complemento</label>
+     <input id="editaSalvoComplemento" value="${seguro(d.complemento||"")}" maxlength="120">
+
+     <label>Bairro</label>
+     <input id="editaSalvoBairro" value="${seguro(d.bairro||"")}" maxlength="120">
+
+     <label>Cidade</label>
+     <input id="editaSalvoCidade" value="${seguro(d.cidade||"")}" maxlength="120">
+
+     <label>Estado</label>
+     <input id="editaSalvoEstado" value="${seguro(d.estado||"")}" maxlength="2">
+
+     <label>Referência</label>
+     <input id="editaSalvoReferencia" value="${seguro(d.referencia||"")}" maxlength="180">
+    </div>
+
+    <div class="ficha-acoes">
+     <button onclick='salvarEdicaoClienteSalvo(${JSON.stringify(chave)})'>💾 SALVAR ALTERAÇÕES</button>
+     <button class="ficha-voltar" onclick='verEndereco(${JSON.stringify(chave)})'>CANCELAR</button>
+    </div>
+   </div>`;
+
+  tela.style.display="block";
+  adicionarHistoricoAndroid("overlay-cliente");
+  setTimeout(()=>{
+   tela.scrollIntoView({behavior:"smooth",block:"start"});
+  },100);
+
+ }catch(erro){
+  console.error("Erro ao abrir edição do cadastro:",erro);
+  alert("Não foi possível abrir a edição: "+(erro.message||erro));
+ }
+}
+
+async function salvarEdicaoClienteSalvo(chaveAntiga){
+ try{
+  const userId=window.rotaUsuarioAtualId;
+  if(!userId) throw new Error("Conta não identificada.");
+
+  const lista=await todosClientes();
+  const registro=lista.find(c=>
+   c.customer_key===chaveAntiga &&
+   c.user_id===userId
+  );
+
+  if(!registro) throw new Error("Cadastro original não encontrado.");
+
+  const campos={
+   nome:"editaSalvoNome",
+   telefone:"editaSalvoTelefone",
+   cep:"editaSalvoCep",
+   rua:"editaSalvoRua",
+   numero:"editaSalvoNumero",
+   complemento:"editaSalvoComplemento",
+   bairro:"editaSalvoBairro",
+   cidade:"editaSalvoCidade",
+   estado:"editaSalvoEstado",
+   referencia:"editaSalvoReferencia"
+  };
+
+  const dadosAtualizados={...(registro.data||{})};
+
+  for(const [campo,id] of Object.entries(campos)){
+   const elemento=document.getElementById(id);
+   if(!elemento) throw new Error("Campo não encontrado: "+campo);
+   dadosAtualizados[campo]=elemento.value.trim();
+  }
+
+  if(!dadosAtualizados.nome){
+   alert("Informe o nome do cliente.");
+   return;
+  }
+
+  const chaveNova=chaveUnicaCliente(dadosAtualizados);
+
+  if(!chaveNova || chaveNova==="endereco:|||"){
+   alert("Informe um telefone ou endereço para identificar o cliente.");
+   return;
+  }
+
+  const duplicado=lista.find(c=>
+   c.id!==registro.id &&
+   c.customer_key===chaveNova
+  );
+
+  if(duplicado){
+   alert("Já existe outro cadastro salvo com esse telefone ou endereço. Verifique os dados antes de salvar.");
+   return;
+  }
+
+  const mudouChave=chaveNova!==chaveAntiga;
+  const supabase=window.rotaSupabase;
+
+  if(mudouChave && !supabase){
+   throw new Error("É necessário estar conectado à internet para alterar telefone ou endereço e sincronizar a identificação do cliente.");
+  }
+
+  const agora=new Date().toISOString();
+  dadosAtualizados.atualizado_em=agora;
+
+  const novoRegistro={
+   ...registro,
+   user_id:userId,
+   customer_key:chaveNova,
+   atualizado_em:agora,
+   data:dadosAtualizados
+  };
+
+  if(mudouChave){
+   const dadosRemotos={...dadosAtualizados};
+   delete dadosRemotos.fotoCasa;
+
+   const {data:remotos,error}=await supabase
+    .from("customers")
+    .update({
+     customer_key:chaveNova,
+     data:dadosRemotos
+    })
+    .eq("user_id",userId)
+    .eq("customer_key",chaveAntiga)
+    .select("id");
+
+   if(error) throw error;
+
+   if(!remotos || !remotos.length){
+    const {error:erroUpsert}=await supabase
+     .from("customers")
+     .upsert({
+      id:registro.id,
+      user_id:userId,
+      customer_key:chaveNova,
+      data:dadosRemotos
+     },{onConflict:"user_id,customer_key"});
+
+    if(erroUpsert) throw erroUpsert;
+   }
+
+   await supabase
+    .from("hidden_customers")
+    .delete()
+    .eq("user_id",userId)
+    .eq("customer_key",chaveAntiga);
+  }
+
+  await new Promise((resolve,reject)=>{
+   const tx=banco.transaction("clientes","readwrite");
+   tx.objectStore("clientes").put(novoRegistro);
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error);
+  });
+
+  if(typeof window.rotaSincronizar==="function"){
+   try{
+    await window.rotaSincronizar();
+   }catch(erroSync){
+    console.warn("Cadastro salvo localmente; sincronização será repetida:",erroSync);
+   }
+  }
+
+  alert("Cadastro do cliente atualizado com sucesso. O histórico de encomendas foi preservado.");
+
+  await atualizar();
+  await verEndereco(chaveNova);
+
+ }catch(erro){
+  console.error("Erro ao salvar cadastro do cliente:",erro);
+  alert("Não foi possível salvar as alterações: "+(erro.message||erro));
+ }
 }
 
 async function verEndereco(id){
