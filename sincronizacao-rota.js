@@ -505,6 +505,27 @@
       atualizado_em:remoto.updated_at||new Date().toISOString()
      };
 
+     const gpsRemotoValido=
+      dadosRemotos.latitude!==null&&dadosRemotos.latitude!==undefined&&
+      String(dadosRemotos.latitude).trim()!==""&&
+      Number.isFinite(Number(dadosRemotos.latitude))&&
+      dadosRemotos.longitude!==null&&dadosRemotos.longitude!==undefined&&
+      String(dadosRemotos.longitude).trim()!==""&&
+      Number.isFinite(Number(dadosRemotos.longitude));
+
+     const gpsLocalValido=!!local&&
+      local.latitude!==null&&local.latitude!==undefined&&
+      String(local.latitude).trim()!==""&&
+      Number.isFinite(Number(local.latitude))&&
+      local.longitude!==null&&local.longitude!==undefined&&
+      String(local.longitude).trim()!==""&&
+      Number.isFinite(Number(local.longitude));
+
+     if(local&&!gpsRemotoValido&&gpsLocalValido){
+      novo.latitude=local.latitude;
+      novo.longitude=local.longitude;
+     }
+
      if(local){
       novo.id=local.id;
       if(local.etiqueta) novo.etiqueta=local.etiqueta;
