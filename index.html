@@ -528,6 +528,42 @@ main>section:not(#home) button.secondary{
  box-shadow:0 4px 12px #102b5010;font-size:12px;
 }
 .home-pro-atalho span{display:block;font-size:25px;margin-bottom:8px}
+
+.admin-usuarios-topo{
+ background:#102b50;color:#fff;padding:20px;border-radius:17px;
+ border-bottom:5px solid #ffc928;margin-bottom:15px;
+}
+.admin-usuarios-topo small{color:#ffc928;font-weight:bold;font-size:10px}
+.admin-usuarios-topo h2{font-size:20px;margin:10px 0}
+.admin-usuarios-topo p{font-size:12px;color:#d4dfed}
+.admin-usuarios-topo button{
+ background:#ffc928;color:#102b50;font-weight:bold;margin-top:8px;
+}
+.admin-usuarios-resumo{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px;
+}
+.admin-usuarios-resumo>div{
+ background:#102b50;color:#fff;padding:14px;border-radius:13px;
+ border-bottom:3px solid #ffc928;min-width:0;
+}
+.admin-usuarios-resumo small{display:block;font-size:10px;color:#d4dfed}
+.admin-usuarios-resumo strong{display:block;font-size:25px;color:#ffc928;margin-top:7px}
+.admin-usuarios-lista{
+ background:#fff;border:1px solid #e1e8f0;border-radius:15px;
+ padding:14px;margin-bottom:18px;
+}
+.admin-usuarios-lista h3{color:#102b50}
+.admin-usuarios-lista p{font-size:12px;color:#64748b}
+.admin-usuarios-tabela-wrap{width:100%;overflow-x:auto}
+.admin-usuarios-tabela{width:100%;min-width:650px;border-collapse:collapse;font-size:12px}
+.admin-usuarios-tabela th{
+ background:#102b50;color:#fff;text-align:left;padding:11px 8px;
+}
+.admin-usuarios-tabela td{
+ padding:11px 8px;border-bottom:1px solid #e1e8f0;color:#26384d;
+}
+.admin-usuarios-tabela td:first-child{font-weight:bold}
+
 .home-pro-rota,.home-pro-mapa,.home-pro-backup{
  background:#fff;border:1px solid #e1e8f0;border-radius:17px;
  padding:16px;margin-bottom:14px;box-shadow:0 4px 13px #102b5010;
@@ -2909,6 +2945,7 @@ function mudarSlideLogin(d){
     <button class="home-pro-atalho" onclick="abrir('assinatura')"><span>💳</span>ASSINATURA</button>
     <button class="home-pro-atalho" onclick="abrir('como-usar')"><span>📚</span>COMO USAR</button>
     <button class="home-pro-atalho" onclick="abrir('ajuda')"><span>🆘</span>AJUDA E SUPORTE</button>
+    <button id="atalhoAdminUsuarios" class="home-pro-atalho" style="display:none" onclick="abrir('adminUsuarios')"><span>👑</span>USUÁRIOS CADASTRADOS</button>
     <button class="home-pro-atalho" onclick="sairDaConta()"><span>🚪</span>SAIR DA CONTA</button>
   </div>
 
@@ -2923,6 +2960,44 @@ function mudarSlideLogin(d){
 
 </section>
 
+
+
+<section id="adminUsuarios" class="hidden">
+ <button class="secondary" onclick="voltarTela()">← Voltar</button>
+
+ <div class="admin-usuarios-topo">
+  <small>ROTA FÁCIL PRO • ADMINISTRAÇÃO</small>
+  <h2>👑 USUÁRIOS CADASTRADOS</h2>
+  <p>Acompanhamento das contas e assinaturas dos clientes.</p>
+  <button onclick="carregarPainelAdminUsuarios()">🔄 ATUALIZAR DADOS</button>
+ </div>
+
+ <div class="admin-usuarios-resumo">
+  <div><small>TOTAL DE CLIENTES</small><strong id="adminTotalUsuarios">—</strong></div>
+  <div><small>ASSINATURAS ATIVAS</small><strong id="adminTotalAtivos">—</strong></div>
+  <div><small>TESTES GRÁTIS</small><strong id="adminTotalTestes">—</strong></div>
+  <div><small>EXPIRADAS</small><strong id="adminTotalExpirados">—</strong></div>
+ </div>
+
+ <div class="admin-usuarios-lista">
+  <h3>📋 RELAÇÃO DE CLIENTES</h3>
+  <p id="adminUsuariosMensagem">Carregando informações...</p>
+  <div class="admin-usuarios-tabela-wrap">
+   <table class="admin-usuarios-tabela">
+    <thead>
+     <tr>
+      <th>CLIENTE</th>
+      <th>CADASTRO</th>
+      <th>SITUAÇÃO</th>
+      <th>FIM DO TESTE</th>
+      <th>FIM DO PERÍODO</th>
+     </tr>
+    </thead>
+    <tbody id="adminUsuariosCorpo"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
 
 
 <section id="espacoEntregador" class="hidden">
@@ -3691,6 +3766,9 @@ async function prepararDadosConta(userId,isAdmin){
  window.rotaUsuarioAtualId=userId;
  window.rotaUsuarioEhAdmin=!!isAdmin;
 
+ const atalhoAdmin=document.getElementById("atalhoAdminUsuarios");
+ if(atalhoAdmin) atalhoAdmin.style.display=isAdmin?"":"none";
+
  if(!isAdmin) return;
 
  const registros=await new Promise((resolve,reject)=>{
@@ -3717,6 +3795,143 @@ async function prepararDadosConta(userId,isAdmin){
   tx.onerror=()=>reject(tx.error);
   tx.onabort=()=>reject(tx.error);
  });
+}
+
+function escaparTextoPainelAdmin(valor){
+ return String(valor==null?"":valor).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+function dataPainelAdmin(valor){
+ if(!valor) return "—";
+ const d=new Date(valor);
+ if(Number.isNaN(d.getTime())) return "—";
+ return d.toLocaleDateString("pt-BR");
+}
+
+function classificarStatusPainelAdmin(assinatura){
+ if(!assinatura) return {label:"Sem assinatura",tipo:"outro"};
+
+ const status=String(assinatura.status||"").toLowerCase();
+ const agora=Date.now();
+ const fimTeste=assinatura.trial_ends_at
+  ? new Date(assinatura.trial_ends_at).getTime() : 0;
+ const fimPago=assinatura.current_period_end
+  ? new Date(assinatura.current_period_end).getTime() : 0;
+
+ if(status==="trialing"){
+  return fimTeste>agora
+   ? {label:"Teste grátis ativo",tipo:"teste"}
+   : {label:"Teste expirado",tipo:"expirado"};
+ }
+
+ if(status==="active"){
+  return fimPago>agora
+   ? {label:"Assinatura ativa",tipo:"ativo"}
+   : {label:"Período vencido",tipo:"expirado"};
+ }
+
+ if(status==="cancelled" || status==="canceled"){
+  return fimPago>agora
+   ? {label:"Cancelamento agendado",tipo:"outro"}
+   : {label:"Cancelada / expirada",tipo:"expirado"};
+ }
+
+ if(status==="paused"){
+  return fimPago>agora
+   ? {label:"Pausada",tipo:"outro"}
+   : {label:"Pausada / expirada",tipo:"expirado"};
+ }
+
+ if(status==="past_due" || status==="unpaid"){
+  return {label:"Pagamento pendente",tipo:"pendente"};
+ }
+
+ if(status==="pending"){
+  return {label:"Aguardando pagamento",tipo:"pendente"};
+ }
+
+ if(status==="expired"){
+  return {label:"Expirada",tipo:"expirado"};
+ }
+
+ return {label:status||"Não informada",tipo:"outro"};
+}
+
+async function carregarPainelAdminUsuarios(){
+ if(window.rotaUsuarioEhAdmin!==true){
+  alert("Acesso restrito ao administrador.");
+  return;
+ }
+
+ const mensagem=document.getElementById("adminUsuariosMensagem");
+ const corpo=document.getElementById("adminUsuariosCorpo");
+ if(!mensagem || !corpo) return;
+
+ mensagem.textContent="Carregando informações dos clientes...";
+ corpo.innerHTML="";
+
+ try{
+  const [resultadoPerfis,resultadoAssinaturas]=await Promise.all([
+   window.rotaSupabase
+    .from("profiles")
+    .select("id,full_name,role,created_at")
+    .order("created_at",{ascending:false}),
+   window.rotaSupabase
+    .from("subscriptions")
+    .select("user_id,status,trial_started_at,trial_ends_at,current_period_end,created_at,mp_preapproval_id,mp_first_payment_paid_at")
+  ]);
+
+  if(resultadoPerfis.error) throw resultadoPerfis.error;
+  if(resultadoAssinaturas.error) throw resultadoAssinaturas.error;
+
+  const clientes=(resultadoPerfis.data||[]).filter(p=>p.role!=="admin");
+  const assinaturas=resultadoAssinaturas.data||[];
+  const porUsuario=new Map();
+
+  assinaturas.forEach(a=>porUsuario.set(a.user_id,a));
+
+  let ativos=0;
+  let testes=0;
+  let expirados=0;
+
+  const linhas=clientes.map(cliente=>{
+   const assinatura=porUsuario.get(cliente.id)||null;
+   const situacao=classificarStatusPainelAdmin(assinatura);
+
+   if(situacao.tipo==="ativo") ativos++;
+   if(situacao.tipo==="teste") testes++;
+   if(situacao.tipo==="expirado") expirados++;
+
+   const nome=escaparTextoPainelAdmin(
+    cliente.full_name||"Nome não informado"
+   );
+
+   return "<tr>"+
+    "<td>"+nome+"</td>"+
+    "<td>"+dataPainelAdmin(cliente.created_at)+"</td>"+
+    "<td>"+escaparTextoPainelAdmin(situacao.label)+"</td>"+
+    "<td>"+dataPainelAdmin(assinatura&&assinatura.trial_ends_at)+"</td>"+
+    "<td>"+dataPainelAdmin(assinatura&&assinatura.current_period_end)+"</td>"+
+   "</tr>";
+  });
+
+  document.getElementById("adminTotalUsuarios").textContent=clientes.length;
+  document.getElementById("adminTotalAtivos").textContent=ativos;
+  document.getElementById("adminTotalTestes").textContent=testes;
+  document.getElementById("adminTotalExpirados").textContent=expirados;
+
+  corpo.innerHTML=linhas.join("");
+
+  mensagem.textContent=clientes.length
+   ? "Dados atualizados. Total de contas de clientes: "+clientes.length+"."
+   : "Nenhum cliente cadastrado foi encontrado.";
+
+ }catch(erro){
+  console.error("Erro ao carregar painel administrativo:",erro);
+  mensagem.textContent="Não foi possível carregar os usuários. Verifique sua conexão e as permissões do Supabase.";
+ }
 }
 
 function todas(){
@@ -4969,6 +5184,10 @@ async function atualizarContadorTeste(){
 }
 
 function mostrarTela(tela){
+ if(tela==="adminUsuarios" && window.rotaUsuarioEhAdmin!==true){
+  alert("Acesso restrito ao administrador.");
+  tela="home";
+ }
  iniciarPainelDeslizanteHome();
  if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
   tela="assinatura";
@@ -4983,6 +5202,7 @@ function mostrarTela(tela){
  if(destino){
   destino.classList.remove("hidden");
   if(tela==="espacoEntregador") carregarPerfilEntregador();
+  if(tela==="adminUsuarios") carregarPainelAdminUsuarios();
   if(tela==="cadastro") carregarEmpresasNoCadastro();
 
   if(tela==="assinatura"){
@@ -5087,6 +5307,11 @@ function voltarTela(){
 }
 
 function abrir(tela){
+ if(tela==="adminUsuarios" && window.rotaUsuarioEhAdmin!==true){
+  alert("Acesso restrito ao administrador.");
+  return;
+ }
+
  if(tela==="cadastro") ocultarSolicitacaoGpsNovoCliente();
 
  if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
@@ -8164,6 +8389,8 @@ async function sairDaConta(){
 
  window.rotaUsuarioAtualId=null;
  window.rotaUsuarioEhAdmin=false;
+ const atalhoAdmin=document.getElementById("atalhoAdminUsuarios");
+ if(atalhoAdmin) atalhoAdmin.style.display="none";
  aplicarVisualPadrao();
  mostrarTelaLoginAuth();
  document.getElementById("formLogin").style.display="block";
