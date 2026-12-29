@@ -6302,44 +6302,60 @@ document.getElementById("listaBairros").innerHTML=
      <h4>📦 Encomendas deste cliente</h4>
 
      ${c.encomendas.slice().reverse().map(e=>`
-      <div class="record ${e.status==="entregue"?"record-entregue":""}">
-       <strong>${seguro(e.produto||"Encomenda")}</strong>
-       <p>${seguro(e.plataforma||"")} • ${
-        new Date(e.data).toLocaleDateString("pt-BR")
-       }</p>
+      <details class="record ${e.status==="entregue"?"record-entregue":""}"
+       ontoggle="if(this.open){this.parentElement.querySelectorAll('details.record[open]').forEach(x=>{if(x!==this)x.open=false})}"
+       style="margin:10px 0;padding:12px;border-radius:12px;">
 
-       <p>Status: <strong>${
-        e.status==="entregue"?"🟢 Entregue":
-        e.status==="nao_entregue"?"🔴 Não entregue":"🟠 Pendente"
-       }</strong></p>
+       <summary style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span>
+         <strong>${seguro(e.produto||"Encomenda")}</strong>
+         <small style="display:block;color:#64748b;margin-top:4px;">
+          ${seguro(e.plataforma||"")} • ${new Date(e.data).toLocaleDateString("pt-BR")}
+         </small>
+        </span>
+        <strong style="font-size:12px;white-space:nowrap;">
+         ${e.status==="entregue"?"🟢 Entregue":e.status==="nao_entregue"?"🔴 Não entregue":"🟠 Pendente"}
+        </strong>
+       </summary>
 
-       <button onclick="verEndereco(${e.id})">👁️ Abrir detalhes</button>
-       <button onclick="excluirCliente(${e.id})" style="background:#b42318;color:white;">🗑️ Excluir encomenda</button>
-       <p id="statusGpsCliente-${e.id}" style="font-size:13px;color:#52657a;">
-        Localização do cliente: ainda não consultada.
-       </p>
-       <button onclick="verificarLocalizacaoCliente(${e.id})">🔄 Verificar localização recebida</button>
-       <button onclick="alterarStatus(${e.id},'entregue')">✅ Entregue</button>
-       <button onclick="alterarStatus(${e.id},'nao_entregue')">❌ Não entregue</button>
-       <button onclick="alterarStatus(${e.id},'pendente')">🟠 Pendente</button>
-       <button onclick="compartilharFoto(${e.id})">📸 Compartilhar comprovante</button>
+       <div style="margin-top:14px;">
+        <button onclick="verEndereco(${e.id})" style="width:100%;margin-bottom:10px;">👁️ Abrir detalhes completos</button>
 
-       ${e.comprovanteEntrega ? `
-        <p>📸 Comprovante:</p>
-        <img src="${e.comprovanteEntrega}"
-         style="width:100%;max-width:300px;border-radius:12px;">
-        <p>Data: ${e.dataComprovante?new Date(e.dataComprovante).toLocaleString("pt-BR"):""}</p>
-        <a href="https://wa.me/?text=${encodeURIComponent('Comprovante de entrega - Cliente: '+e.nome+' - Data: '+(e.dataComprovante||''))}" target="_blank">
-         <button>📲 Compartilhar pelo WhatsApp</button>
-        </a>
-       ` : ""}
+        <p id="statusGpsCliente-${e.id}" style="font-size:13px;color:#52657a;">
+         Localização do cliente: ainda não consultada.
+        </p>
+        <button onclick="verificarLocalizacaoCliente(${e.id})" style="width:100%;margin-bottom:12px;">📍 Verificar localização recebida</button>
 
-       ${e.status==="entregue" ? `
-        <p>📸 Fotografar comprovante:</p>
-        <input type="file" accept="image/*" capture="environment"
-         onchange="guardarComprovante(${e.id},this)">
-       ` : ""}
-            </div>
+        <p style="font-size:13px;font-weight:600;margin-bottom:6px;">STATUS DA ENCOMENDA</p>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+         <button style="padding:9px 3px;font-size:12px;" onclick="alterarStatus(${e.id},'entregue')">✅ Entregue</button>
+         <button style="padding:9px 3px;font-size:12px;" onclick="alterarStatus(${e.id},'nao_entregue')">❌ Não entregue</button>
+         <button style="padding:9px 3px;font-size:12px;" onclick="alterarStatus(${e.id},'pendente')">🟠 Pendente</button>
+        </div>
+
+        <button onclick="compartilharFoto(${e.id})" style="width:100%;margin-top:10px;">📸 Compartilhar comprovante</button>
+
+        ${e.comprovanteEntrega ? `
+         <p>📸 Comprovante:</p>
+         <img src="${e.comprovanteEntrega}" style="width:100%;max-width:300px;border-radius:12px;">
+         <p>Data: ${e.dataComprovante?new Date(e.dataComprovante).toLocaleString("pt-BR"):""}</p>
+         <a href="https://wa.me/?text=${encodeURIComponent('Comprovante de entrega - Cliente: '+e.nome+' - Data: '+(e.dataComprovante||''))}" target="_blank">
+          <button style="width:100%;">📲 Compartilhar pelo WhatsApp</button>
+         </a>
+        ` : ""}
+
+        ${e.status==="entregue" ? `
+         <p>📸 Fotografar comprovante:</p>
+         <input type="file" accept="image/*" capture="environment"
+          onchange="guardarComprovante(${e.id},this)">
+        ` : ""}
+
+        <button onclick="excluirCliente(${e.id})"
+         style="width:100%;margin-top:14px;background:#b42318;color:white;">
+         🗑️ Excluir encomenda
+        </button>
+       </div>
+      </details>
      `).join("")}
     </details>
         `;
