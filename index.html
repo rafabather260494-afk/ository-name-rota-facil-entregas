@@ -3450,6 +3450,7 @@ placeholder="O texto identificado aparecerá aqui..."></textarea>
  <h3>⚡ Pagamento com PIX</h3>
  <p id="pixValor" style="font-size:23px;font-weight:900;color:#102b50;">Aguardando cobrança...</p>
  <div id="pixQrArea" style="display:none;">
+  <p id="pixTempoExpiracao" style="padding:12px;background:#fff4cf;border:1px solid #ffc928;border-radius:10px;color:#102b50;font-weight:900;font-size:15px;">TEMPO RESTANTE: 30:00</p>
   <img id="pixQrImagem" alt="QR Code para pagamento PIX" style="display:block;width:220px;max-width:100%;height:auto;margin:15px auto;">
   <p style="font-size:13px;color:#526174;">Abra o aplicativo do seu banco e escaneie o QR Code.</p>
   <textarea id="pixCodigoCopiaCola" readonly rows="4" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:9px;color:#102b50;font-size:12px;resize:vertical;"></textarea>
@@ -9890,6 +9891,82 @@ function mostrarFormularioCartao(){
 
 let rotaPixAguardando = false;
 let rotaPixTentativas = 0;
+let rotaPixExpiraEm = 0;
+let rotaPixTimer = null;
+let rotaPixConsultaTimer = null;
+
+function expirarPagamentoPix(){
+ if(rotaPixTimer){
+  clearInterval(rotaPixTimer);
+  rotaPixTimer=null;
+ }
+
+ rotaPixExpiraEm=0;
+
+ const qrArea=document.getElementById("pixQrArea");
+ const codigo=document.getElementById("pixCodigoCopiaCola");
+ const imagem=document.getElementById("pixQrImagem");
+ const aguardando=document.getElementById("pixAguardando");
+ const tempo=document.getElementById("pixTempoExpiracao");
+ const botao=document.getElementById("botaoPagarPix");
+
+ if(qrArea) qrArea.style.display="none";
+ if(codigo) codigo.value="";
+ if(imagem) imagem.removeAttribute("src");
+
+ if(tempo){
+  tempo.textContent="PIX EXPIRADO";
+  tempo.style.background="#fee2e2";
+  tempo.style.borderColor="#ef4444";
+  tempo.style.color="#991b1b";
+ }
+
+ if(aguardando){
+  aguardando.textContent="O prazo deste PIX terminou. Gere uma nova cobrança para realizar o pagamento.";
+ }
+
+ if(botao){
+  botao.style.display="block";
+  botao.disabled=false;
+  botao.textContent="⚡ GERAR NOVO PIX";
+ }
+}
+
+function iniciarContagemRegressivaPix(expiresAt){
+ const dataExpiracao=Date.parse(expiresAt);
+
+ if(!Number.isFinite(dataExpiracao) || dataExpiracao<=Date.now()){
+  throw new Error("A data de validade do PIX não foi recebida corretamente. Consulte o suporte antes de gerar outra cobrança.");
+ }
+
+ rotaPixExpiraEm=dataExpiracao;
+
+ if(rotaPixTimer) clearInterval(rotaPixTimer);
+
+ const atualizar=function(){
+  const restante=Math.max(0,Math.floor((rotaPixExpiraEm-Date.now())/1000));
+  const minutos=String(Math.floor(restante/60)).padStart(2,"0");
+  const segundos=String(restante%60).padStart(2,"0");
+  const tempo=document.getElementById("pixTempoExpiracao");
+
+  if(tempo){
+   tempo.textContent="TEMPO RESTANTE: "+minutos+":"+segundos;
+   tempo.style.background="#fff4cf";
+   tempo.style.borderColor="#ffc928";
+   tempo.style.color="#102b50";
+  }
+
+  if(restante<=0){
+   expirarPagamentoPix();
+  }
+ };
+
+ atualizar();
+
+ if(rotaPixExpiraEm>Date.now()){
+  rotaPixTimer=setInterval(atualizar,1000);
+ }
+}
 
 async function iniciarPagamentoPix(){
  const botao=document.getElementById("botaoPagarPix");
@@ -9898,18 +9975,23 @@ async function iniciarPagamentoPix(){
  const aguardando=document.getElementById("pixAguardando");
  const codigo=document.getElementById("pixCodigoCopiaCola");
 
- // Se já existe um PIX gerado, apenas mostrar a mesma cobrança.
- if(codigo && codigo.value){
+ // Se existe um PIX válido, mostrar a mesma cobrança.
+ if(codigo && codigo.value && rotaPixExpiraEm>Date.now()){
   if(painel) painel.style.display="block";
   if(qrArea) qrArea.style.display="block";
   if(botao){
    botao.disabled=false;
    botao.textContent="VER PIX GERADO";
   }
+  iniciarContagemRegressivaPix(new Date(rotaPixExpiraEm).toISOString());
   return;
  }
 
- if(rotaPixAguardando) return;
+ if(codigo && codigo.value && rotaPixExpiraEm<=Date.now()){
+  expirarPagamentoPix();
+ }
+
+ if(rotaPixAguardando && rotaPixExpiraEm>Date.now()) return;
 
  if(!window.rotaSupabase){
   exibirResultadoAssinatura("erro","Conexão com o servidor indisponível.");
@@ -9953,9 +10035,15 @@ async function iniciarPagamentoPix(){
   const imagem=document.getElementById("pixQrImagem");
   const codigo=document.getElementById("pixCodigoCopiaCola");
 
+  if(!data.expires_at){
+   throw new Error("O servidor não informou a validade do PIX. Não tente gerar outra cobrança; consulte o suporte.");
+  }
+
   if(valor) valor.textContent="R$ "+Number(data.amount).toFixed(2).replace(".",",");
   if(imagem) imagem.src="data:image/png;base64,"+data.qr_code_base64;
   if(codigo) codigo.value=data.qr_code;
+
+  iniciarContagemRegressivaPix(data.expires_at);
 
   if(qrArea) qrArea.style.display="block";
   if(aguardando) aguardando.textContent="PIX gerado. Após pagar, aguarde a confirmação automática.";
@@ -10002,6 +10090,10 @@ async function copiarCodigoPix(){
 
 async function consultarConfirmacaoPix(){
  if(!rotaPixAguardando) return;
+ if(rotaPixConsultaTimer){
+  clearTimeout(rotaPixConsultaTimer);
+  rotaPixConsultaTimer=null;
+ }
 
  rotaPixTentativas++;
 
@@ -10020,11 +10112,26 @@ async function consultarConfirmacaoPix(){
 
   if(data?.status==="active" && fim>Date.now()){
    rotaPixAguardando=false;
+   if(rotaPixTimer){
+    clearInterval(rotaPixTimer);
+    rotaPixTimer=null;
+   }
    const aguardando=document.getElementById("pixAguardando");
+   const tempo=document.getElementById("pixTempoExpiracao");
    if(aguardando) aguardando.textContent="Pagamento confirmado! Sua assinatura está ativa.";
+   if(tempo){
+    tempo.textContent="PIX PAGO";
+    tempo.style.background="#dcfce7";
+    tempo.style.borderColor="#22c55e";
+    tempo.style.color="#166534";
+   }
    exibirResultadoAssinatura("sucesso","Pagamento confirmado! Seu acesso foi liberado.");
    await atualizarContadorTeste();
    return;
+  }
+
+  if(rotaPixExpiraEm && Date.now()>=rotaPixExpiraEm){
+   expirarPagamentoPix();
   }
 
   if(rotaPixTentativas>=360){
@@ -10038,8 +10145,11 @@ async function consultarConfirmacaoPix(){
   console.warn("Aguardando confirmação PIX:",erro);
  }
 
- if(rotaPixAguardando){
-  setTimeout(consultarConfirmacaoPix,5000);
+ if(rotaPixAguardando && !rotaPixConsultaTimer){
+  rotaPixConsultaTimer=setTimeout(function(){
+   rotaPixConsultaTimer=null;
+   consultarConfirmacaoPix();
+  },5000);
  }
 }
 
