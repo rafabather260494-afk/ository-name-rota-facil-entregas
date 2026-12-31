@@ -9862,6 +9862,18 @@ async function iniciarPagamentoPix(){
  const painel=document.getElementById("painelPagamentoPix");
  const qrArea=document.getElementById("pixQrArea");
  const aguardando=document.getElementById("pixAguardando");
+ const codigo=document.getElementById("pixCodigoCopiaCola");
+
+ // Se já existe um PIX gerado, apenas mostrar a mesma cobrança.
+ if(codigo && codigo.value){
+  if(painel) painel.style.display="block";
+  if(qrArea) qrArea.style.display="block";
+  if(botao){
+   botao.disabled=false;
+   botao.textContent="VER PIX GERADO";
+  }
+  return;
+ }
 
  if(rotaPixAguardando) return;
 
@@ -9914,7 +9926,11 @@ async function iniciarPagamentoPix(){
   if(qrArea) qrArea.style.display="block";
   if(aguardando) aguardando.textContent="PIX gerado. Após pagar, aguarde a confirmação automática.";
 
-  if(botao) botao.style.display="none";
+  if(botao){
+   botao.style.display="block";
+   botao.disabled=false;
+   botao.textContent="VER PIX GERADO";
+  }
 
   exibirResultadoAssinatura("info","PIX gerado. O acesso será liberado somente após a confirmação do pagamento.");
 
