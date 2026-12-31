@@ -5492,6 +5492,7 @@ function mostrarTela(tela){
 
   if(tela==="assinatura"){
    atualizarContadorTeste();
+   restaurarPagamentoPixPendente();
   }
 
   if(tela==="home"){
@@ -9965,6 +9966,93 @@ function iniciarContagemRegressivaPix(expiresAt){
 
  if(rotaPixExpiraEm>Date.now()){
   rotaPixTimer=setInterval(atualizar,1000);
+ }
+}
+
+let rotaPixRestauracaoEmAndamento = false;
+
+async function restaurarPagamentoPixPendente(){
+ if(rotaPixRestauracaoEmAndamento) return;
+ if(!window.rotaSupabase) return;
+
+ const painel=document.getElementById("painelPagamentoPix");
+ const qrArea=document.getElementById("pixQrArea");
+ const botao=document.getElementById("botaoPagarPix");
+ const aguardando=document.getElementById("pixAguardando");
+ const codigo=document.getElementById("pixCodigoCopiaCola");
+
+ if(codigo && codigo.value && rotaPixExpiraEm>Date.now()){
+  if(painel) painel.style.display="block";
+  if(qrArea) qrArea.style.display="block";
+  if(!rotaPixAguardando){
+   rotaPixAguardando=true;
+   rotaPixTentativas=0;
+   consultarConfirmacaoPix();
+  }
+  return;
+ }
+
+ rotaPixRestauracaoEmAndamento=true;
+
+ try{
+  const {data,error}=await window.rotaSupabase.functions.invoke(
+   "mercado-pago-pagamentos",
+   {body:{metodo:"pix",acao:"consultar"}}
+  );
+
+  if(error){
+   console.warn("Não foi possível consultar PIX pendente:",error);
+   return;
+  }
+
+  if(!data?.success || !data.exists) return;
+
+  if(!data.qr_code || !data.qr_code_base64 || !data.expires_at){
+   if(painel) painel.style.display="block";
+   if(aguardando){
+    aguardando.textContent="Existe um PIX pendente, mas os dados do QR Code não puderam ser recuperados. Aguarde o vencimento ou entre em contato com o suporte.";
+   }
+   return;
+  }
+
+  const imagem=document.getElementById("pixQrImagem");
+  const valor=document.getElementById("pixValor");
+
+  if(Date.parse(data.expires_at)<=Date.now()) return;
+
+  if(valor){
+   valor.textContent="R$ "+Number(data.amount).toFixed(2).replace(".",",");
+  }
+
+  if(imagem){
+   imagem.src="data:image/png;base64,"+data.qr_code_base64;
+  }
+
+  if(codigo) codigo.value=data.qr_code;
+
+  rotaPixAguardando=true;
+  rotaPixTentativas=0;
+
+  if(painel) painel.style.display="block";
+  if(qrArea) qrArea.style.display="block";
+
+  if(aguardando){
+   aguardando.textContent="PIX recuperado. Após pagar, aguarde a confirmação automática.";
+  }
+
+  if(botao){
+   botao.style.display="block";
+   botao.disabled=false;
+   botao.textContent="VER PIX GERADO";
+  }
+
+  iniciarContagemRegressivaPix(data.expires_at);
+  consultarConfirmacaoPix();
+
+ }catch(erro){
+  console.warn("Erro ao recuperar PIX:",erro);
+ }finally{
+  rotaPixRestauracaoEmAndamento=false;
  }
 }
 
