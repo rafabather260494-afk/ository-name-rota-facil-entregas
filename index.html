@@ -5439,7 +5439,7 @@ function mostrarTela(tela){
   tela="home";
  }
  iniciarPainelDeslizanteHome();
- if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
+ if(window.rotaAssinaturaBloqueada && tela!=="assinatura" && tela!=="espacoEntregador"){
   tela="assinatura";
  }
 
@@ -5564,7 +5564,7 @@ function abrir(tela){
 
  if(tela==="cadastro") ocultarSolicitacaoGpsNovoCliente();
 
- if(window.rotaAssinaturaBloqueada && tela!=="assinatura"){
+ if(window.rotaAssinaturaBloqueada && tela!=="assinatura" && tela!=="espacoEntregador"){
   mostrarTela("assinatura");
   telaAtual="assinatura";
   return;
